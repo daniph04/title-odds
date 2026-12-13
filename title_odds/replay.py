@@ -1,0 +1,126 @@
+"""Invented fantasy leagues played on real NBA seasons.
+
+Draft, weekly pickups and matchups are made up. Every point scored is a real box score.
+"""
+import random
+
+from .lineup import best_lineup
+from .model import Forecast
+from .sim import bracket, seeds
+
+
+def round_robin(teams, weeks, rng):
+    """Everybody plays everybody, then again, until the weeks run out."""
+    t, out, games = list(teams), [], []
+    rng.shuffle(t)
+    for _ in range(len(t) - 1):
+        games.append([(t[i], t[-1 - i]) for i in range(len(t) // 2)])
+        t = [t[0]] + [t[-1]] + t[1:-1]
+    for k, w in enumerate(weeks):
+        out += [(w, a, b) for a, b in games[k % len(games)]]
+    return out
+
+
+class Board:
+    """Forecasts for every Monday of one season. Shared by all leagues on that season."""
+
+    def __init__(self, season):
+        self.season = season
+        self._f = {}
+        self.actual = {pid: {g[0]: g[4] for g in pl.games} for pid, pl in season.players.items()}
+
+    def at(self, week, method="model"):
+        if (week, method) not in self._f:
+            self._f[week, method] = Forecast(self.season, self.season.weeks[week][0], method)
+        return self._f[week, method]
+
+    def score(self, roster, week):
+        """Real points of a roster in one week. Every day the manager sees who is active and starts
+        the best lineup according to what was known on Monday."""
+        s, f, total = self.season, self.at(week), 0.0
+        for d in s.weeks[week]:
+            c = [(pid, f.mean(pid), s.players[pid].slots) for pid in roster if d in self.actual[pid]]
+            if c:
+                _, used = best_lineup(c, s.rules.slots)
+                total += sum(self.actual[pid][d] for pid in used.values())
+        return total
+
+
+class League:
+    """A league drafted on last season's numbers (plus each manager's own opinion)."""
+
+    def __init__(self, board, seed):
+        self.board, self.season = board, board.season
+        self.rules = self.season.rules
+        self.rng = random.Random(seed)
+        self.teams = list(range(self.rules.teams))
+        self.regular = [w for w in range(len(self.season.weeks)) if w not in self.season.playoff_weeks]
+        self.schedule = round_robin(self.teams, self.regular, self.rng)
+        self.rosters = self._draft()
+        self.wins = {t: 0 for t in self.teams}
+        self.points = {t: 0.0 for t in self.teams}
+        self.week = 0
+        self.history = []
+
+    def _draft(self):
+        pool = {pid: pl.prev[2] for pid, pl in self.season.players.items() if pl.prev and pl.prev[0] >= 15}
+        pool = dict(sorted(pool.items(), key=lambda x: -x[1])[:260])
+        rosters = {t: [] for t in self.teams}
+        order = self.teams[:]
+        self.rng.shuffle(order)
+        for r in range(self.rules.roster):
+            for t in (order if r % 2 == 0 else order[::-1]):
+                best = max(sorted(pool)[:], key=lambda p: pool[p] + self.rng.gauss(0, 2.5))
+                rosters[t].append(best)
+                del pool[best]
+        return rosters
+
+    def play_week(self, pickups=True):
+        """Pickups on Monday, then real scores."""
+        w = self.week
+        if pickups and w >= 1:
+            self._pickups(w)
+        score = {t: self.board.score(self.rosters[t], w) for t in self.teams}
+        for k, a, b in self.schedule:
+            if k == w:
+                self.points[a] += score[a]
+                self.points[b] += score[b]
+                self.wins[a if score[a] >= score[b] else b] += 1
+        self.history.append(score)
+        self.week += 1
+
+    def _pickups(self, w):
+        """One move a week: drop the worst player for the best free agent if he is clearly better."""
+        f = self.board.at(w)
+        taken = {p for r in self.rosters.values() for p in r}
+        free = sorted((p for p, pl in self.season.players.items() if p not in taken and pl.before(f.day)),
+                      key=f.worth, reverse=True)[:40]
+        for t in reversed(seeds(self.wins, self.points)):
+            worst = min(self.rosters[t], key=f.worth)
+            if free and f.worth(free[0]) > f.worth(worst) + 1.5:
+                self.rosters[t].remove(worst)
+                self.rosters[t].append(free.pop(0))
+
+    def finish(self, rosters=None):
+        """What really happened from this week on if nobody touched a roster again.
+        Returns (champion, finalists, playoff teams, {team: {week: points}})."""
+        rosters = rosters or self.rosters
+        weeks = range(self.week, len(self.season.weeks))
+        score = {t: {w: self.board.score(rosters[t], w) for w in weeks} for t in self.teams}
+        return (*self.settle(score), score)
+
+    def settle(self, score):
+        W, P = dict(self.wins), dict(self.points)
+        for w, a, b in self.schedule:
+            if w >= self.week:
+                P[a] += score[a][w]
+                P[b] += score[b][w]
+                W[a if score[a][w] >= score[b][w] else b] += 1
+        top = seeds(W, P)[:self.rules.playoff_teams]
+        pw, half = self.season.playoff_weeks, self.rules.round_weeks
+        finalists = []
+        champion = bracket(top, score, [pw[:half], pw[half:]], finalists.append)
+        return champion, finalists, top
+
+    def remaining(self):
+        return [g for g in self.schedule if g[0] >= self.week]

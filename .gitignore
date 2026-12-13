@@ -1,0 +1,8 @@
+.env
+.cache/
+__pycache__/
+*.pyc
+.DS_Store
+my_league.json
+.venv/
+node_modules/

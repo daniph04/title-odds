@@ -1,0 +1,40 @@
+{
+  "fitted_on": [
+    "2024-25",
+    "2025-26"
+  ],
+  "points": {
+    "recent_rate": 0.25,
+    "recent_minutes": 0.5,
+    "last_season_games": 8
+  },
+  "availability": [
+    {
+      "tau": 60,
+      "far": 0.238,
+      "near": 0.456,
+      "far_rate": 0.451,
+      "near_rate": -0.217
+    },
+    {
+      "tau": 7,
+      "far": 0.624,
+      "near": -0.147
+    },
+    {
+      "tau": 7,
+      "far": 0.565,
+      "near": -0.437
+    },
+    {
+      "tau": 42,
+      "far": 0.606,
+      "near": -0.504
+    }
+  ],
+  "noise": {
+    "start": 0.037,
+    "drift": 0.032,
+    "week": 0.132
+  }
+}
