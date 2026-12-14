@@ -35,6 +35,14 @@ def points_per_game(past, prev, p=PARAMS["points"]):
     return rate * mins
 
 
+def shrunk_average(past, prev, games=PARAMS["points"]["last_season_games"]):
+    """The season average pulled toward last season. Most of the model's edge is already in here."""
+    if not past:
+        return prev[2] if prev else 0.0
+    total, n = sum(g[4] for g in past), len(past)
+    return (total + prev[2] * games) / (n + games) if prev and prev[0] >= 10 else total / n
+
+
 def bucket(streak):
     """Games missed in a row right now: 0, 1-2, 3-7, 8 or more."""
     return 0 if streak == 0 else 1 if streak < 3 else 2 if streak < 8 else 3
@@ -51,10 +59,11 @@ def play_probability(ahead, streak, rate, p=PARAMS["availability"]):
 
 class Forecast:
     """method: "model" is the real thing. "average" is the usual shortcut (season average, everybody
-    stays healthy) and is kept as a baseline for the backtest."""
+    stays healthy) and is kept as a baseline for the backtest. "ml" takes both numbers from the
+    machine-learning experiment: learned = {player: [points per game, [chance to play, by fortnight]]}."""
 
-    def __init__(self, season, day, method="model"):
-        self.season, self.day, self.method = season, day, method
+    def __init__(self, season, day, method="model", learned=None):
+        self.season, self.day, self.method, self.learned = season, day, method, learned or {}
         self._info, self._values = {}, {}
 
     def info(self, pid):
@@ -69,6 +78,8 @@ class Forecast:
             rate = min(1.0, len(past) / len(done)) if done else 0.85
             if self.method == "average":
                 mu = sum(g[4] for g in past) / len(past) if past else (pl.prev[2] if pl.prev else 0.0)
+            elif pid in self.learned:
+                mu = self.learned[pid][0]
             else:
                 mu = points_per_game(past, pl.prev)
             self._info[pid] = (mu, streak if past or done else 0, rate, team)
@@ -85,6 +96,9 @@ class Forecast:
             days = [d for d in self.season.sched[team] if self.day <= d <= end]
             if self.method == "average":
                 self._values[pid] = {d: mu for d in days}
+            elif pid in self.learned:
+                chance = self.learned[pid][1]
+                self._values[pid] = {d: mu * chance[min((d - self.day) // 14, len(chance) - 1)] for d in days}
             else:
                 self._values[pid] = {d: mu * play_probability(d - self.day, streak, rate) for d in days}
         return self._values[pid]

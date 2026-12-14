@@ -1,5 +1,6 @@
 """From expected weekly points to title odds, by playing the rest of the season many times."""
 import random
+from functools import lru_cache
 
 from .lineup import best_lineup
 from .model import PARAMS
@@ -21,8 +22,29 @@ def weekly_means(forecast, roster, weeks):
 
 
 def seeds(wins, points):
-    """Standings order: wins, then total points."""
-    return sorted(wins, key=lambda t: (-wins[t], -points[t]))
+    """Standings order: wins, then total points. Both can be dicts or lists."""
+    return sorted(wins if isinstance(wins, dict) else range(len(wins)), key=lambda t: (-wins[t], -points[t]))
+
+
+@lru_cache(maxsize=2)
+def _luck(seed, n, teams, weeks, start, drift, week):
+    """luck[k][team][week]: what each expected score gets multiplied by in season k.
+
+    A team's error has three parts: one that is there from the start and never goes away (we misjudged
+    the roster), one that builds up week after week (injuries, roles), and one that is just this week.
+    Treating every week as fresh luck is the classic mistake, and makes favourites look too safe.
+    """
+    gauss, out = random.Random(seed).gauss, []
+    for _ in range(n):
+        season = []
+        for _ in range(teams):
+            level, row = gauss(1, start), []
+            for _ in range(weeks):
+                level += gauss(0, drift)
+                row.append(level + gauss(0, week))
+            season.append(row)
+        out.append(season)
+    return out
 
 
 def title_odds(rules, means, schedule, wins, points, playoff_weeks, n=2000, seed=0, noise=None):
@@ -30,45 +52,36 @@ def title_odds(rules, means, schedule, wins, points, playoff_weeks, n=2000, seed
 
     means: {team: {week: expected points}} for the weeks still to play.
     schedule: [(week, team, team)] of regular-season matchups still to play.
-
-    A team's error has three parts: one that is there from the start and never goes away (we misjudged
-    the roster), one that builds up week after week (injuries, roles), and one that is just this week.
-    Treating every week as fresh luck is the classic mistake, and makes favourites look too safe.
+    The same seed gives the same luck, so two versions of a roster can be compared fairly.
     """
-    noise = noise or PARAMS["noise"]
-    rng = random.Random(seed)
-    gauss = rng.gauss
     teams = list(means)
     weeks = sorted(means[teams[0]])
-    regular = {}
-    for w, a, b in schedule:
-        regular.setdefault(w, []).append((a, b))
+    at, col = {t: i for i, t in enumerate(teams)}, {w: i for i, w in enumerate(weeks)}
+    flat = [[means[t][w] for w in weeks] for t in teams]
+    games = [(col[w], at[a], at[b]) for w, a, b in schedule]
+    won, total = [wins[t] for t in teams], [points[t] for t in teams]
     half = rules.round_weeks
-    rounds = [playoff_weeks[:half], playoff_weeks[half:]]
-    count = {t: {"title": 0, "final": 0, "playoffs": 0, "wins": 0} for t in teams}
-    for _ in range(n):
-        score = {}
-        for t in teams:
-            lvl, m, s = gauss(1, noise["start"]), means[t], {}
-            for w in weeks:
-                lvl += gauss(0, noise["drift"])
-                s[w] = m[w] * (lvl + gauss(0, noise["week"]))
-            score[t] = s
-        W, P = dict(wins), dict(points)
-        for w, games in regular.items():
-            for a, b in games:
-                x, y = score[a][w], score[b][w]
-                P[a] += x
-                P[b] += y
-                W[a if x > y else b] += 1
-        for t in teams:
-            count[t]["wins"] += W[t]
+    first, last = [[col[w] for w in r] for r in (playoff_weeks[:half], playoff_weeks[half:])]
+    title, final, playoffs, sum_wins = ([0] * len(teams) for _ in range(4))
+    for luck in _luck(seed, n, len(teams), len(weeks), **(noise or PARAMS["noise"])):
+        score = [[m * x for m, x in zip(mean, row)] for mean, row in zip(flat, luck)]
+        W, P = won[:], total[:]
+        for w, a, b in games:
+            x, y = score[a][w], score[b][w]
+            P[a] += x
+            P[b] += y
+            W[a if x > y else b] += 1
         top = seeds(W, P)[:rules.playoff_teams]
         for t in top:
-            count[t]["playoffs"] += 1
-        champion = bracket(top, score, rounds, lambda t: count[t].__setitem__("final", count[t]["final"] + 1))
-        count[champion]["title"] += 1
-    return {t: {k: v / n for k, v in c.items()} for t, c in count.items()}
+            playoffs[t] += 1
+        for t, x in enumerate(W):
+            sum_wins[t] += x
+        finalists = []
+        title[bracket(top, score, [first, last], finalists.append)] += 1
+        for t in finalists:
+            final[t] += 1
+    return {t: {"title": title[i] / n, "final": final[i] / n, "playoffs": playoffs[i] / n, "wins": sum_wins[i] / n}
+            for t, i in at.items()}
 
 
 def bracket(top, score, rounds, on_final=lambda t: None):

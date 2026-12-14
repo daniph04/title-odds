@@ -2,8 +2,10 @@
 
 Draft, weekly pickups and matchups are made up. Every point scored is a real box score.
 """
+import json
 import random
 
+from .data import CACHE
 from .lineup import best_lineup
 from .model import Forecast
 from .sim import bracket, seeds
@@ -26,13 +28,21 @@ class Board:
 
     def __init__(self, season):
         self.season = season
-        self._f = {}
+        self._f, self._learned = {}, None
         self.actual = {pid: {g[0]: g[4] for g in pl.games} for pid, pl in season.players.items()}
 
     def at(self, week, method="model"):
         if (week, method) not in self._f:
-            self._f[week, method] = Forecast(self.season, self.season.weeks[week][0], method)
+            learned = self.learned().get(str(week)) if method == "ml" else None
+            self._f[week, method] = Forecast(self.season, self.season.weeks[week][0], method, learned)
         return self._f[week, method]
+
+    def learned(self):
+        """Forecasts saved by research/ml.py, if it has been run for this season."""
+        if self._learned is None:
+            path = CACHE / f"ml_{self.season.year}.json"
+            self._learned = json.loads(path.read_text()) if path.exists() else {}
+        return self._learned
 
     def score(self, roster, week):
         """Real points of a roster in one week. Every day the manager sees who is active and starts
@@ -121,6 +131,12 @@ class League:
         finalists = []
         champion = bracket(top, score, [pw[:half], pw[half:]], finalists.append)
         return champion, finalists, top
+
+    def scoring_so_far(self, weeks):
+        """{team: {week: points}} if every team keeps its own scoring pace. A strong, cheap rival."""
+        days = sum(len(self.season.weeks[w]) for w in range(self.week))
+        pace = {t: sum(h[t] for h in self.history) / days for t in self.teams}
+        return {t: {w: pace[t] * len(self.season.weeks[w]) for w in weeks} for t in self.teams}
 
     def remaining(self):
         return [g for g in self.schedule if g[0] >= self.week]

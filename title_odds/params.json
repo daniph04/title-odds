@@ -5,36 +5,42 @@
   ],
   "points": {
     "recent_rate": 0.25,
-    "recent_minutes": 0.5,
+    "recent_minutes": 0.3,
     "last_season_games": 8
   },
   "availability": [
     {
       "tau": 60,
-      "far": 0.238,
-      "near": 0.456,
-      "far_rate": 0.451,
-      "near_rate": -0.217
+      "far": 0.245,
+      "near": 0.435,
+      "far_rate": 0.445,
+      "near_rate": -0.197
     },
     {
       "tau": 7,
-      "far": 0.624,
-      "near": -0.147
+      "far": 0.627,
+      "near": -0.149
     },
     {
       "tau": 7,
       "far": 0.565,
-      "near": -0.437
+      "near": -0.451
     },
     {
       "tau": 42,
-      "far": 0.606,
-      "near": -0.504
+      "far": 0.613,
+      "near": -0.527
     }
   ],
   "noise": {
-    "start": 0.037,
+    "start": 0.041,
     "drift": 0.032,
-    "week": 0.132
-  }
+    "week": 0.128
+  },
+  "noise_so_far": {
+    "start": 0.071,
+    "drift": 0.027,
+    "week": 0.122
+  },
+  "share_played": 0.712
 }

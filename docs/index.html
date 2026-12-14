@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Title Odds</title>
+<meta name="description" content="Who wins your fantasy basketball league, and which trade changes that. Runs in your browser, graded on two seasons it never saw.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c96442' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M3 17C6 5 14 3 19 11'/%3E%3Cpath d='M15 16h7M16.5 16l1 5h2l1-5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script>try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+</head>
+<body>
+<a class="skip" href="#ask">Skip to the question box</a>
+<div class="app" id="app">
+  <aside class="side" id="side" aria-label="Leagues and pages">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17C6 5 14 3 19 11"/><path d="M15 16h7M16.5 16l1 5h2l1-5"/></svg>
+      <span>Title Odds</span>
+      <button class="icon only-small" id="close-side" aria-label="Close menu"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <button class="new" id="new"><span class="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>New question</button>
+    <nav>
+      <button class="nav" id="nav-record"><svg viewBox="0 0 24 24"><path d="M4 19h16M7 15l4-5 3 3 5-7"/></svg>Track record</button>
+      <button class="nav" id="nav-roster"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.4 2.6-5 5.500-5s4.900 1.600 5.500 5M15.500 5.200a3 3 0 010 5.600M17 14.300c2 .6 3.200 2.100 3.600 4.700"/></svg>Your roster</button>
+    </nav>
+    <h2 class="label">Demo leagues</h2>
+    <div id="leagues" class="leagues"></div>
+    <div class="side-foot">
+      <p>Made-up teams and drafts. Real 2023-24 box scores.</p>
+      <button class="nav" id="theme"><svg viewBox="0 0 24 24"><path d="M19.500 14.500A8 8 0 019.500 4.500a8 8 0 1010 10z"/></svg><span>Dark mode</span></button>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <main class="main" id="main">
+    <header class="top">
+      <button class="icon only-small" id="open-side" aria-label="Open menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+      <span id="crumb"></span>
+    </header>
+    <div class="scroll" id="scroll">
+      <section class="home" id="home"><h1 id="hello"></h1><p id="hello-sub"></p></section>
+      <div class="thread" id="thread" aria-live="polite"></div>
+    </div>
+    <div class="dock">
+      <form class="ask" id="ask-form" autocomplete="off">
+        <div class="suggest" id="suggest" role="listbox" aria-label="Players" hidden></div>
+        <textarea id="ask" rows="1" aria-label="Ask about your league" placeholder="Ask about your league, or type a trade"></textarea>
+        <div class="ask-row">
+          <label class="picker">You are <select id="team" aria-label="Your team"></select></label>
+          <button class="send" id="send" aria-label="Ask" disabled><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+        </div>
+      </form>
+      <div class="chips" id="chips"></div>
+      <p class="fine">A simulator that knows a handful of questions, not a chatbot. Everything runs in this tab.</p>
+    </div>
+  </main>
+
+  <aside class="panel" id="panel" aria-label="Details" hidden>
+    <header><h2 id="panel-title"></h2><button class="icon" id="close-panel" aria-label="Close details"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+    <div class="panel-body" id="panel-body"></div>
+  </aside>
+</div>
+<div class="tip" id="tip" role="status" hidden></div>
+<script src="data/demo.js"></script>
+<script src="data/backtest.js"></script>
+<script src="engine.js"></script>
+<script src="charts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

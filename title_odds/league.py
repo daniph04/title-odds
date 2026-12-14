@@ -48,6 +48,7 @@ class Season:
         self.year, self.rules = year, rules or Rules()
         raw = raw if raw is not None else data.season(year)
         prev = prev if prev is not None else data.season(year - 1)
+        raw = {k: p for k, p in raw.items() if p["games"]}
         first = min(p["games"][0][0] for p in raw.values())
         d0 = dt.date.fromisoformat(first)
         self.monday = d0 - dt.timedelta(days=d0.weekday())
@@ -79,21 +80,17 @@ class Season:
         return self.monday + dt.timedelta(days=day)
 
     def _weeks(self):
-        """Fantasy weeks. The All-Star week is merged with the next one, and the last NBA week is
-        dropped because most leagues end before teams start resting everybody."""
+        """Fantasy weeks. The All-Star week joins the next one when the break is long enough to leave it
+        short of games (it is in recent seasons), and the last NBA week is dropped because most leagues
+        end before teams start resting everybody."""
         last = max(d for s in self.sched.values() for d in s)
         raw = [list(range(d, d + 7)) for d in range(0, last + 1, 7)]
         count = [sum(d in s for s in self.sched.values() for d in w) for w in raw]
-        mid = sorted(count)[len(count) // 2]
-        out, k = [], 0
-        while k < len(raw):
-            if 10 <= k < len(raw) - 2 and count[k] < 0.55 * mid:
-                out.append(raw[k] + raw[k + 1])
-                k += 2
-            else:
-                out.append(raw[k])
-                k += 1
-        return out[:-1]
+        usual = sorted(count)[len(count) // 2]
+        short = min(range(14, min(20, len(raw) - 2)), key=lambda k: count[k], default=None)
+        if short is not None and count[short] < 0.75 * usual:
+            raw[short:short + 2] = [raw[short] + raw[short + 1]]
+        return raw[:-1]
 
     @property
     def playoff_weeks(self):

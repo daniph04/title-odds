@@ -1,4 +1,5 @@
 """Find the trade that moves your title odds the most, among trades that are even on paper."""
+from .model import shrunk_average
 from .sim import title_odds, weekly_means
 
 
@@ -7,12 +8,26 @@ def season_average(season, pid, day):
     return sum(g[4] for g in past) / len(past) if len(past) >= 5 else None
 
 
-def even_trades(forecast, rosters, me, gap=1.0):
-    """1-for-1 swaps where both season averages are within `gap` points, so nobody is being robbed."""
+def even_trades(forecast, rosters, me, gap=1.0, missed=0.1):
+    """1-for-1 swaps that look even to both managers: season averages within `gap` points, and shares of
+    team games played within `missed`. Without the second rule the search just hands over whoever has been
+    hurt, at the price of his average."""
     s, day = forecast.season, forecast.day
     avg = {p: season_average(s, p, day) for r in rosters.values() for p in r}
+    rate = {p: forecast.info(p)[2] for p in avg}
     return [(t, give, get) for give in rosters[me] for t in rosters if t != me for get in rosters[t]
-            if avg[give] is not None and avg[get] is not None and abs(avg[give] - avg[get]) <= gap]
+            if avg[give] is not None and avg[get] is not None and abs(avg[give] - avg[get]) <= gap
+            and abs(rate[give] - rate[get]) <= missed]
+
+
+def simple_rule(forecast, options):
+    """What a careful manager does with no simulator: among the same even trades, take the biggest step up
+    in (season average pulled toward last season) times (share of games played)."""
+    def score(pid):
+        pl = forecast.season.players[pid]
+        return shrunk_average(pl.before(forecast.day), pl.prev) * forecast.info(pid)[2]
+    best = max(options, key=lambda o: score(o[2]) - score(o[1]), default=None)
+    return best if best and score(best[2]) > score(best[1]) else None
 
 
 def swap(rosters, me, them, give, get):
@@ -22,7 +37,7 @@ def swap(rosters, me, them, give, get):
     return new
 
 
-def best_trade(forecast, rosters, me, schedule, wins, points, means=None, shortlist=6, n=2000, gap=1.0):
+def best_trade(forecast, rosters, me, schedule, wins, points, means=None, shortlist=6, n=2000):
     """Returns (gain in title odds, (other team, give, get)) or (0, None).
 
     Every candidate is scored by expected playoff points first, which is quick. The best few then go
@@ -39,7 +54,7 @@ def best_trade(forecast, rosters, me, schedule, wins, points, means=None, shortl
             value[pid] = sum(v for d, v in forecast.values(pid).items() if d in days)
         return value[pid]
 
-    cands = even_trades(forecast, rosters, me, gap)
+    cands = even_trades(forecast, rosters, me)
     cands.sort(key=lambda c: playoff_value(c[1]) - playoff_value(c[2]))
 
     def odds(m):

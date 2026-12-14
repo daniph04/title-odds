@@ -2,7 +2,7 @@
 
     python -m title_odds fit
 
-The test seasons (2022-23 and 2023-24) are never opened here.
+The exam seasons in backtest.py are never opened here.
 """
 import itertools
 import json
@@ -115,18 +115,20 @@ def residuals(job):
             if lg.week in CUTS:
                 weeks = range(lg.week, len(board.season.weeks))
                 score = lg.finish()[3]
+                so_far = lg.scoring_so_far(weeks)
                 for t in lg.teams:
                     m = weekly_means(board.at(lg.week), lg.rosters[t], weeks)
-                    out.append((lg.week, [score[t][w] / m[w] - 1 for w in weeks]))
+                    for kind, mean in (("noise", m), ("noise_so_far", so_far[t])):
+                        out.append((kind, lg.week, [score[t][w] / mean[w] - 1 for w in weeks]))
             lg.play_week()
     return year, out
 
 
-def fit_noise(jobs):
+def fit_noise(jobs, kind):
     cov = {}
     for year in TUNE:
         for cut in CUTS:
-            q = [r for y, res in jobs for c, r in res if y == year and c == cut]
+            q = [r for y, res in jobs for k, c, r in res if (y, k, c) == (year, kind, cut)]
             mean = [sum(c) / len(q) for c in zip(*q)]       # shared by every team, so it cancels out
             for r in q:
                 e = [x - m for x, m in zip(r, mean)]
@@ -144,11 +146,16 @@ def main():
     path = Path(__file__).parent / "params.json"
     old = json.loads(path.read_text())
     rows = [r for y in TUNE for r in samples(Season(y))]
-    new = {"fitted_on": [f"{y - 1}-{y % 100}" for y in TUNE],
-           "points": fit_points(rows), "availability": fit_availability(rows), "noise": old["noise"]}
+    new = {"fitted_on": [f"{y - 1}-{y % 100:02d}" for y in TUNE],
+           "points": fit_points(rows), "availability": fit_availability(rows), "noise": old["noise"],
+           "noise_so_far": old.get("noise_so_far", old["noise"])}
     path.write_text(json.dumps(new, indent=2) + "\n")       # the noise step reads these back
     with Pool() as pool:
-        new["noise"] = fit_noise(pool.map(residuals, [(y, range(k, 80, 8)) for y in TUNE for k in range(8)]))
+        jobs = pool.map(residuals, [(y, range(k, 80, 8)) for y in TUNE for k in range(8)])
+    for kind in ("noise", "noise_so_far"):
+        new[kind] = fit_noise(jobs, kind)
+    rows = [(d - r["cut"], d in {g[0] for g in r["next"]}) for r in rows for d in r["ahead"]]
+    new["share_played"] = round(sum(ok for _, ok in rows) / len(rows), 3)      # the one-number rival
     path.write_text(json.dumps(new, indent=2) + "\n")
     print(path.read_text())
 
