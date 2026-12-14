@@ -350,7 +350,7 @@
     const log = ran(`Looked at ${looked} even trades${only == null ? "" : " with " + name(only)}, from both sides, in ${Math.round(performance.now() - t0)} ms`);
     if (!best) return reply(q, [log, say("**Stay put.** Among trades that look even to both sides, none of them moves your title odds by more than noise."), acts(btn("Build one yourself", () => go("trade")))]);
     const link = (r) => [el("button", { type: "button", onclick: () => ask(tradeName(r)) }, tradeName(r).slice(6)), name(r.them), pts(r.gain), pts(r.theirGain)];
-    reply(q, [log, say(`**${tradeName(best)}.** ${fair ? "It helps you and does not hurt them." : "I found nothing that helps both teams, so this one is better for you than for them."}`), say(verdict(best)), say(theirView(best)), ...tradeNodes(best),
+    reply(q, [log, say(`**${tradeName(best).replace(/\.$/, "")}.** ${fair ? "It helps you and does not hurt them." : "I found nothing that helps both teams, so this one is better for you than for them."}`), say(verdict(best)), say(theirView(best)), ...tradeNodes(best),
       more.length ? card("Also good for both", "Change in title odds, in points.", null, table(["Trade", "With", "You", "Them"], more.map(link))) : null,
       hard.length ? card("Better for you, harder to sell", "Even on paper, but the other team ends up worse.", null, table(["Trade", "With", "You", "Them"], hard.map(link))) : null].filter(Boolean));
   }
@@ -614,20 +614,64 @@
       const raw = await Espn.read(asked.id, NOW.year);
       if (raw) return finish(raw, true);
       note("");
-      $("raw").href = Espn.url(asked.id, NOW.year);
       $("espn").href = `https://fantasy.espn.com/basketball/${asked.team ? "team" : "league"}?leagueId=${asked.id}${asked.team ? `&teamId=${asked.team}` : ""}&seasonId=${NOW.year}`;
       $("mark").href = Espn.bookmark(location.href.split("#")[0].split("?")[0]);
       $("private").hidden = false;
     } catch (e) { failed(e); } finally { $("link-go").disabled = false; }
   }
-  function pasted(text) { $("paste").value = ""; try { finish(Espn.parsePaste(text)); } catch (e) { failed(e); } }
+  function handed(link, league) { try { asked = { link, ...Espn.parseLink(link) }; finish(league); } catch (e) { failed(e); } }
   const apple = /Mac|iPhone|iPad/.test(navigator.platform);
-  $("k0").textContent = apple ? "⌘⇧B" : "Ctrl+Shift+B";
-  if (matchMedia("(pointer: coarse)").matches) { $("quick").hidden = true; $("slow").open = true; }
+  for (const [id, mac, other] of [["k0", "⌘⇧B", "Ctrl+Shift+B"], ["k-all", "⌘A", "Ctrl+A"], ["k-copy", "⌘C", "Ctrl+C"], ["k-paste", "⌘V", "Ctrl+V"]]) $(id).textContent = apple ? mac : other;
+  let peek = null;                                           // the small window with the league's data
+  function pasted(text) {
+    try {
+      const raw = Espn.parsePaste(text);
+      if (!asked || asked.id !== String(raw.id)) asked = { link: `https://fantasy.espn.com/basketball/league?leagueId=${raw.id}`, id: String(raw.id), team: null };
+      if (peek) peek.close();
+      peek = null;
+      finish(raw);
+    } catch (e) { failed(e); }
+  }
+  const looksRight = (text) => text.length > 1000 && text.includes('"schedule"');
+  const keys = $("k-all").textContent + " and then " + $("k-copy").textContent;
+  async function take() {
+    let text;
+    try { text = await navigator.clipboard.readText(); } catch (e) { return note(`This browser did not let me look. Press ${$("k-paste").textContent} instead.`, true); }
+    if (looksRight(text) || /not authorized/i.test(text)) pasted(text);
+    else note(`Your league is not copied yet. In the small window press ${keys}, then come back.`, true);
+  }
+  $("raw").addEventListener("click", () => {
+    const w = 520, h = 560;
+    peek = window.open(Espn.url(asked.id, NOW.year), "league", `width=${w},height=${h},left=${screenX + outerWidth - w - 30},top=${screenY + 110}`);
+    note(`In the small window press ${keys}. Then come back here.`);
+  });
+  $("take").addEventListener("click", take);
+  // Once the browser has said yes, coming back with the league copied is enough.
+  addEventListener("focus", async () => {
+    if (!peek || S.page !== "connect") return;
+    try {
+      if ((await navigator.permissions.query({ name: "clipboard-read" })).state !== "granted") return;
+      const text = await navigator.clipboard.readText();
+      if (peek && looksRight(text)) pasted(text);
+    } catch (e) { /* not every browser has this: the button and the keys still work */ }
+  });
+  addEventListener("paste", (e) => {
+    const text = e.clipboardData.getData("text");
+    if (S.page !== "connect" || text.length < 1000 && !/not authorized/i.test(text)) return;
+    e.preventDefault();
+    season().then(() => pasted(text)).catch(failed);
+  });
+  if (matchMedia("(pointer: coarse)").matches) { $("quick").hidden = $("again").hidden = true; $("slow").open = true; }
   $("mark").addEventListener("click", (e) => { e.preventDefault(); note("Drag it, don't click it. It works from your bookmarks bar."); });
+  // Opened from here, so the bookmark knows which page to hand the league to.
+  $("espn").addEventListener("click", (e) => {
+    const tab = window.open($("espn").href, "_blank");
+    if (!tab) return;
+    e.preventDefault();
+    Espn.receive(tab, handed);
+    note("Now click the Title Odds bookmark in the ESPN tab.");
+  });
   $("link-form").addEventListener("submit", (e) => { e.preventDefault(); connect($("link").value); });
-  $("paste").addEventListener("paste", (e) => { e.preventDefault(); pasted(e.clipboardData.getData("text")); });
-  $("paste").addEventListener("input", () => { if ($("paste").value.length > 1000) pasted($("paste").value); });
   $("update").addEventListener("click", () => { const link = mine.link; showConnect(); connect(link); });
 
   $("team").addEventListener("change", (e) => { pickTeam(+e.target.value); go(S.page); });
@@ -665,7 +709,7 @@
     if ($("film").hidden) $("film").load();
     if (incoming) {
       note("Waiting for your league…");
-      Espn.receive((link, league) => { try { asked = { link, ...Espn.parseLink(link) }; finish(league); } catch (e) { failed(e); } });
+      Espn.receive(window.opener, handed);
     } else if (mine && mine.open && mine.data.today !== demoDay()) connectQuietly();
     Espn.injuries(NOW).then((h) => {
       hurt = h;

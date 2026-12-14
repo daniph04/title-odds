@@ -31,38 +31,52 @@
   }
 
   // For private leagues: a bookmark the person clicks while looking at their league on ESPN. There, ESPN
-  // knows who they are, so the same read works. It opens this page and hands the league over, tab to tab.
-  // It never touches the cookie or the password, and drops the members' names before sending.
+  // knows who they are, so the same read works. It hands the league to this page, tab to tab: the one that
+  // opened ESPN, or a new one if nobody did. It never touches the cookie or the password, and drops the
+  // members' names before sending.
   function bookmark(home) {
-    const origin = home.startsWith("file:") ? "*" : new URL(home).origin;
-    const code = function (home, origin, api, views) {
+    const file = home.startsWith("file:");
+    const code = function (home, origin, to, api, views) {
       const q = new URLSearchParams(location.search), id = q.get("leagueId");
       if (!/(^|\.)espn\.com$/.test(location.hostname) || !id) return alert("Open your fantasy basketball league on ESPN first, then click this again.");
-      const now = new Date(), year = q.get("seasonId") || now.getFullYear() + (now.getMonth() > 6 ? 1 : 0);
-      const tab = open(home + "#connect"), link = location.href;
+      const now = new Date(), year = q.get("seasonId") || now.getFullYear() + (now.getMonth() > 6 ? 1 : 0), link = location.href;
       const league = fetch(api + year + "/segments/0/leagues/" + id + views, { credentials: "include", cache: "no-store" }).then((r) => r.json());
+      let tab = opener, asked = 0;
       addEventListener("message", async (e) => {
-        if (e.source !== tab || e.data !== "title-odds:ready") return;
+        if (!tab || e.source !== tab || !origin.includes(e.origin)) return;
+        if (e.data === "title-odds:got" && tab === opener) return close();
+        if (e.data !== "title-odds:ready" || asked++) return;
         const l = await league;
         delete l.members;
-        tab.postMessage({ titleOdds: 1, link, league: l }, origin);
+        tab.postMessage({ titleOdds: 1, link, league: l }, to);
       });
+      const other = () => {
+        if (asked) return;
+        if (to === "*") return alert("Go back to Title Odds and open ESPN with the button there. Then click this again.");
+        tab = open(home + "#connect");
+      };
+      tab ? setTimeout(other, 1500) : other();
     };
-    return "javascript:" + encodeURIComponent(`(${code.toString().replace(/\s*\n\s*/g, " ")})(${[home, origin, API, VIEWS].map((x) => JSON.stringify(x)).join(",")})`);
+    const args = [home, file ? ["null", "file://"] : [new URL(home).origin], file ? "*" : new URL(home).origin, API, VIEWS];
+    return "javascript:" + encodeURIComponent(`(${code.toString().replace(/\s*\n\s*/g, " ")})(${args.map((x) => JSON.stringify(x)).join(",")})`);
   }
 
-  // The other end: say hello to the tab that opened this one until the league arrives.
-  function receive(got) {
-    if (!root.opener) return;
-    let timer = 0;
-    root.addEventListener("message", (e) => {
-      if (e.source !== root.opener || !/^https:\/\/([a-z]+\.)*espn\.com$/.test(e.origin) || !e.data || !e.data.titleOdds || !timer) return;
-      clearInterval(timer);
-      timer = 0;
+  // The other end: keep saying hello to the ESPN tab until it hands the league over.
+  let waiting = 0;
+  function receive(espn, got) {
+    const id = ++waiting;
+    const heard = (e) => {
+      if (id !== waiting || e.source !== espn || !/^https:\/\/([a-z]+\.)*espn\.com$/.test(e.origin) || !e.data || !e.data.titleOdds) return;
+      stop();
+      espn.postMessage("title-odds:got", "https://fantasy.espn.com");
       got(e.data.link, e.data.league);
-    });
-    let tries = 0;
-    timer = setInterval(() => { root.opener && ++tries < 100 ? root.opener.postMessage("title-odds:ready", "*") : clearInterval(timer); }, 300);
+    };
+    const stop = () => { clearInterval(timer); root.removeEventListener("message", heard); };
+    const timer = setInterval(() => {
+      if (id !== waiting || espn.closed) return stop();
+      espn.postMessage("title-odds:ready", "https://fantasy.espn.com");
+    }, 400);
+    root.addEventListener("message", heard);
   }
 
   // ESPN's injury list right now, so a return date that changed this morning is already in.
@@ -89,13 +103,13 @@
   function parsePaste(text) {
     const a = text.indexOf("{"), b = text.lastIndexOf("}");
     let league;
-    try { league = JSON.parse(text.slice(a, b + 1)); } catch (e) { throw new Problem("That is not the whole page. Open it again, select everything, copy it and paste it here."); }
+    try { league = JSON.parse(text.slice(a, b + 1)); } catch (e) { throw new Problem("That is not all of it. In the small window, select everything, copy it and come back."); }
     return check(league);
   }
 
   function check(league) {
-    if (Array.isArray(league.messages)) throw new Problem("ESPN did not show you that league. Sign in to ESPN in this browser, open the page again and copy it.");
-    if (!league.settings || !league.teams || !league.schedule) throw new Problem("Part of the league is missing. Open the page from the link here, then copy all of it.");
+    if (Array.isArray(league.messages)) throw new Problem("ESPN did not show you that league. Sign in at espn.com in this browser and open the small window again.");
+    if (!league.settings || !league.teams || !league.schedule) throw new Problem("Part of the league is missing. Open the small window from here and copy all of it.");
     return league;
   }
 

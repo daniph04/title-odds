@@ -76,7 +76,7 @@ nav { display: grid; gap: 2px; }
 .connect form { display: flex; gap: 8px; margin: 28px 0 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 8px 8px 8px 18px; }
 .connect form:focus-within { border-color: var(--ink-3); }
 .connect input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: inherit; font: inherit; font-size: 16px; }
-.connect input::placeholder, .connect textarea::placeholder { color: var(--ink-3); opacity: 1; }
+.connect input::placeholder { color: var(--ink-3); opacity: 1; }
 .connect .note { font-size: 13.5px; color: var(--ink-3); min-height: 21px; }
 .connect .note.bad { color: var(--bad); }
 .connect .acts { justify-content: center; margin-top: 22px; }
@@ -86,7 +86,6 @@ nav { display: grid; gap: 2px; }
 .private li::marker { color: var(--ink-3); }
 .private li span { color: var(--ink-2); font-size: 14.5px; }
 .private a.btn { display: flex; width: fit-content; align-items: center; text-decoration: none; color: inherit; margin-bottom: 8px; }
-.private textarea { width: 100%; border: 1px dashed var(--ink-3); border-radius: 10px; background: none; padding: 11px 13px; resize: none; font-size: 16px; line-height: 1.4; display: block; overflow: hidden; }
 .private kbd { font: 500 13px var(--sans); border: 1px solid var(--line); border-radius: 6px; padding: 2px 7px; color: var(--ink); }
 .league small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .btn.quiet { margin-left: 4px; padding: 3px 10px; min-height: 28px; font-size: 13px; color: var(--ink-2); }
@@ -172,7 +171,7 @@ table.duel .best { font-weight: 650; }
 .league.add { color: var(--accent-ink); font-weight: 550; }
 .page { max-width: 1120px; margin: 0 auto; padding: 8px 0 32px; display: grid; gap: 20px; }
 .page.narrow { max-width: 760px; }
-.page > h1, .hero h1 { font: 400 clamp(28px, 3.6vw, 38px)/1.15 var(--serif); letter-spacing: -.02em; text-wrap: balance; }
+.page h1 { font: 400 clamp(28px, 3.6vw, 38px)/1.15 var(--serif); letter-spacing: -.02em; text-wrap: balance; }
 .page .lead { color: var(--ink-2); max-width: 64ch; margin-top: 8px; text-wrap: pretty; }
 .page h2 { font: 500 22px/1.25 var(--serif); margin-top: 16px; }
 .hero { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
@@ -215,7 +214,8 @@ button.row:hover { background: var(--hover); }
 .film, .connect video { width: 100%; border-radius: 16px; border: 1px solid var(--line); margin-top: 36px; display: block; background: var(--card); }
 .mark-btn { cursor: grab; background: var(--accent); color: #fff !important; border-color: var(--accent); font-weight: 600; }
 .mark-btn:hover { background: var(--accent); }
-.private details { margin-top: 14px; border-top: 1px solid var(--grid); padding-top: 12px; font-size: 14.5px; color: var(--ink-2); }
+.private li .btn { display: block; margin-bottom: 8px; }
+.private details { margin-top: 12px; border-top: 1px solid var(--grid); padding-top: 12px; font-size: 14.5px; color: var(--ink-2); }
 .private details p { margin: 10px 0; }
 .private details a { color: var(--accent-ink); }
 .private summary { cursor: pointer; }

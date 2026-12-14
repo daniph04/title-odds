@@ -55,18 +55,21 @@
         </form>
         <p class="note" id="link-note" role="status"></p>
         <div class="private" id="private" hidden>
-          <h2>Your league is private. This takes one minute, once.</h2>
+          <h2>Your league is private, so copy it over. Two clicks and two keys.</h2>
           <ol id="quick">
-            <li><a id="mark" class="btn mark-btn" draggable="true">Title Odds</a><span>Drag this button to your bookmarks bar. No bar? Press <kbd id="k0"></kbd>.</span></li>
-            <li><a id="espn" class="btn" target="_blank" rel="noreferrer">Open your league on ESPN</a><span>Sign in there if it asks.</span></li>
-            <li><span>Click the bookmark. Your league opens here on its own.</span></li>
+            <li><button id="raw" class="btn main-act" type="button">Open my league</button><span>A small window opens, full of text. That text is your league.</span></li>
+            <li><span>In that window press <kbd id="k-all"></kbd> and then <kbd id="k-copy"></kbd>. That copies all of it.</span></li>
+            <li><button id="take" class="btn" type="button">Bring it in</button><span>If your browser asks, let this page see what you copied. Pressing <kbd id="k-paste"></kbd> here works too.</span></li>
           </ol>
-          <p class="note">The bookmark reads your league and hands it to this page. It can't see your password, and nothing goes anywhere else.</p>
+          <p class="note">Your league stays in this browser. This page never sees your password.</p>
           <details id="slow">
-            <summary>On a phone, or it did not work?</summary>
-            <p>Ask your league manager to make the league public in its ESPN settings. Then the link is enough for everybody in it.</p>
-            <p>Or <a id="raw" target="_blank" rel="noreferrer">open your league's data</a>, select everything, copy it and paste it here:</p>
-            <textarea id="paste" rows="1" aria-label="League data" placeholder="Paste it here"></textarea>
+            <summary>On a phone?</summary>
+            <p>Ask your league manager to make the league public in its ESPN settings. Then the link is enough, for everybody in it.</p>
+          </details>
+          <details id="again">
+            <summary>One click next time</summary>
+            <p><a id="mark" class="btn mark-btn" draggable="true">Title Odds</a></p>
+            <p>Drag that button to your bookmarks bar (<kbd id="k0"></kbd> shows it). From then on, <a id="espn" target="_blank" rel="noreferrer">open your league on ESPN</a> and click the bookmark there. It comes back here with your league.</p>
           </details>
         </div>
         <div class="acts" id="connect-acts"></div>
