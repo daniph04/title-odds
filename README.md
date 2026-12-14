@@ -63,7 +63,7 @@ All the numbers are in [`results/`](results), season by season.
 
 ## What a hostile review changed
 
-Before the exam I asked for a review whose only job was to break it. It found no peeking at the future, but it did find this:
+Before the exam, a separate AI agent that had not written the code got one job: break it. It found no peeking at the future, but it did find this:
 
 - The first trade test looked great because it handed over players who had been hurt, at the price of their average. Even trades now have to match in games played too.
 - The rivals were too easy. A scoring-pace baseline and a trade rule of thumb were added.

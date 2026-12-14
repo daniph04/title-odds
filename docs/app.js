@@ -280,16 +280,28 @@
       const at = t.indexOf(" " + word + " ");
       if (at >= 0) claim(p.pid, at, word.length);
     }
-    return hits.sort((a, b) => a.at - b.at).map((h) => h.pid);
+    // A surname several players share: take yours if only one is, otherwise ask.
+    let unclear = null, guessed = null;
+    for (const word of new Set(pool.map((p) => p.last))) {
+      const same = pool.filter((p) => p.last === word).map((p) => p.pid), at = t.indexOf(" " + word + " ");
+      if (same.length < 2 || at < 0 || word.length < 3 || hits.some((h) => at < h.at + h.len + 1 && h.at < at + word.length)) continue;
+      const own = same.filter((pid) => teamOf(pid) === S.team);
+      if (own.length === 1 && !hits.some((h) => teamOf(h.pid) === S.team)) claim(guessed = own[0], at, word.length);
+      else unclear = unclear || { word, same };
+    }
+    return { found: hits.sort((a, b) => a.at - b.at).map((h) => h.pid), unclear, guessed };
   }
 
   function ask(q) {
     q = q.trim();
     if (!q) return;
     hideSuggest();
-    const found = players(q), t = plain(q), mine = found.filter((p) => teamOf(p) === S.team), theirs = found.filter((p) => teamOf(p) >= 0 && teamOf(p) !== S.team);
+    const { found, unclear, guessed } = players(q), t = plain(q), mine = found.filter((p) => teamOf(p) === S.team), theirs = found.filter((p) => teamOf(p) >= 0 && teamOf(p) !== S.team);
+    if (unclear) return reply(q, [say(`**Which ${who(unclear.same[0]).name.split(" ").slice(1).join(" ")}?** More than one plays in this league.`),
+      acts(...unclear.same.map((pid) => btn(`${who(pid).name}, ${teamOf(pid) === S.team ? "yours" : name(teamOf(pid))}`, () => ask(plain(q).replace(new RegExp(`(^| )${unclear.word}(?= |$)`), "$1" + who(pid).name)))))]);
     if (mine.length && theirs.length) {
-      const extra = found.length > 2 ? say("I only weigh one-for-one trades, so I used the first player from each side.") : null;
+      const extra = found.length > 2 ? say("I only weigh one-for-one trades, so I used the first player from each side.")
+        : guessed ? say(`I took that as ${who(guessed).name}, the one on your team.`) : null;
       return judge(q, { them: teamOf(theirs[0]), give: mine[0], get: theirs[0] }, "", extra);
     }
     if (found.length >= 2) return reply(q, [say(mine.length ? `**Those players are all on your team.** Name one of yours and one from another team.` : `**None of those players is yours.** You are ${name(S.team)}. Name one of your players and one from another team.`), acts(btn("Show my roster", () => ask("Show my roster"), true))]);
