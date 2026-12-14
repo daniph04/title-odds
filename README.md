@@ -8,7 +8,7 @@
 
 ## Try it
 
-**[daniph04.github.io/title-odds](https://daniph04.github.io/title-odds/)**. No account and nothing to install: the simulator runs in the browser tab. "Look around a demo league" opens a made-up league with this season's players.
+**[daniph04.github.io/title-odds](https://daniph04.github.io/title-odds/)**. No account and nothing to install: the simulator runs in the browser tab. "Look around a demo league" opens a made-up league with this season's players. Or [watch it in 37 seconds](https://daniph04.github.io/title-odds/demo.mp4).
 
 **Your own league.** Paste its ESPN link.
 
