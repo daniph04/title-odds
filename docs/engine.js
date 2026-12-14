@@ -144,15 +144,17 @@
       return r;
     }
 
-    // 1-for-1 swaps where both season averages are within `gap` points.
-    evenTrades(rosters, me, gap = 1) {
+    // 1-for-1 swaps that look even to both: season averages within `gap` points, and shares of team
+    // games played within `missed`.
+    evenTrades(rosters, me, gap = 1, missed = 0.1) {
       const ok = (pid) => this.player(pid).games >= 5, out = [];
       for (const give of rosters[me]) {
         if (!ok(give)) continue;
         rosters.forEach((r, them) => {
           if (them === me) return;
           for (const get of r) {
-            if (ok(get) && Math.abs(this.player(give).average - this.player(get).average) <= gap)
+            if (ok(get) && Math.abs(this.player(give).average - this.player(get).average) <= gap
+                && Math.abs(this.player(give).rate - this.player(get).rate) <= missed)
               out.push({ them, give, get, edge: this.playoff(get).points - this.playoff(give).points });
           }
         });

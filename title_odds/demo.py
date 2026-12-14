@@ -3,7 +3,7 @@
     python -m title_odds demo
 
 They are the first eight leagues of the backtest, in order, not the ones where the model looks good.
-The season (2023-24) is one the model was never fitted on.
+The season (2023-24) is one the model was never fitted on, and it is not part of the exam either.
 """
 import json
 from pathlib import Path
@@ -71,10 +71,20 @@ def build():
         "players": players, "leagues": leagues}
 
 
+def track_record():
+    """Copy the saved exam results next to the demo, so the page can show them without a server."""
+    results = OUT.parent.parent.parent / "results"
+    exam = json.loads((results / "backtest.json").read_text())
+    if (results / "ml.json").exists():
+        exam["ml"] = json.loads((results / "ml.json").read_text())
+    (OUT.parent / "backtest.js").write_text("window.BACKTEST = " + json.dumps(exam, separators=(",", ":")) + ";\n")
+
+
 def main():
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text("window.DEMO = " + json.dumps(build(), separators=(",", ":")) + ";\n")
     print(OUT, f"{OUT.stat().st_size / 1024:.0f} KB")
+    track_record()
 
 
 if __name__ == "__main__":

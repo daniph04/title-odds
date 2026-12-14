@@ -98,7 +98,7 @@
       el("div", { class: "versus" }, el("div", { class: "p" }, el("b", {}, a.name), el("small", {}, `${a.pos}, ${a.team}. Yours`)), arrow,
         el("div", { class: "p" }, el("b", {}, b.name), el("small", {}, `${b.pos}, ${b.team}. ${name(r.them)}`))),
       el("table", { class: "duel" }, el("tbody", {}, [
-        row(a.average, "Season average", b.average, one), row(a.mean, "Projected per game", b.mean, one),
+        row(a.average, "Season average", b.average, one), row(a.rate, "Team games played", b.rate, pct), row(a.mean, "Projected per game", b.mean, one),
         row(pa.games, "Playoff games", pb.games, String), row(pa.chance, "Chance to play each one", pb.chance, pct),
         row(pa.points, "Expected playoff points", pb.points, (v) => Math.round(v).toString()),
       ].map((cells) => el("tr", {}, cells.map((c) => el("td", {}, c)))))));
@@ -146,10 +146,10 @@
     const t0 = performance.now(), all = E.evenTrades(rosters, S.team), short = all.slice(0, 8);
     const done = short.map((t) => E.judge(L, rosters, means, odds, S.team, t, N)).sort((a, b) => b.gain - a.gain);
     const log = ran(`Compared ${all.length} even trades and simulated the best ${short.length} in ${Math.round(performance.now() - t0)} ms`);
-    if (!done.length || done[0].gain < 0.008) return reply(q, [log, say("**Stay put.** Among trades where both season averages are within one point, none of them moves your title odds by more than noise.")]);
+    if (!done.length || done[0].gain < 0.008) return reply(q, [log, say("**Stay put.** Among trades that look even to both sides, none of them moves your title odds by more than noise.")]);
     const r = done[0], used = new Set([r.give + r.get]);
     const more = done.slice(1).filter((x) => x.gain > 0.008 && !used.has(x.give + x.get)).slice(0, 3);
-    reply(q, [log, say(`**${tradeName(r)}.** ${verdict(r).replace("**Take it. ", "**")} On paper it is even: ${one(who(r.give).average)} against ${one(who(r.get).average)} a game this season.`), ...tradeNodes(r),
+    reply(q, [log, say(`**${tradeName(r)}.** ${verdict(r).replace("**Take it. ", "**")} On paper it is even: ${one(who(r.give).average)} against ${one(who(r.get).average)} a game this season, with a similar share of games played.`), ...tradeNodes(r),
       more.length ? card("Also worth a look", "Gain in your title odds, in points.", null, table(["Trade", "With", "Gain"], more.map((x) => [
         el("button", { type: "button", onclick: () => ask(tradeName(x)) }, tradeName(x)), name(x.them), pts(x.gain)]))) : null].filter(Boolean));
   }
@@ -290,7 +290,7 @@
       acts(...CHIPS.map(([c]) => btn(c, () => ask(c))))]);
   }
   function bestFor(pid) {
-    const c = E.evenTrades(rosters, S.team, 3).find((t) => t.give === pid);
+    const c = E.evenTrades(rosters, S.team, 3, .3).find((t) => t.give === pid);
     return c ? who(c.get).name : who(rosters[(S.team + 1) % rosters.length][0]).name;
   }
 

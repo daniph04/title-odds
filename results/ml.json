@@ -1,0 +1,395 @@
+{
+ "seasons": 11,
+ "overall": {
+  "rest": {
+   "average": 3.9636,
+   "last10": 4.5353,
+   "formula": 3.666,
+   "lightgbm": 3.6176,
+   "catboost": 3.6105,
+   "extra_trees": 3.61,
+   "neural_net": 4.0671,
+   "blend": 3.6012
+  },
+  "soon": {
+   "average": 4.4732,
+   "last10": 4.9459,
+   "formula": 4.2535,
+   "lightgbm": 4.2249,
+   "catboost": 4.2148,
+   "extra_trees": 4.2157,
+   "neural_net": 4.6478,
+   "blend": 4.2085
+  },
+  "brier": {
+   "formula": 0.1514,
+   "lightgbm": 0.1472,
+   "catboost": 0.1469,
+   "extra_trees": 0.1471,
+   "neural_net": 0.1473,
+   "blend": 0.1467
+  }
+ },
+ "seasons_better_than_formula": {
+  "rest": {
+   "average": 0,
+   "last10": 0,
+   "formula": 0,
+   "lightgbm": 9,
+   "catboost": 10,
+   "extra_trees": 10,
+   "neural_net": 0,
+   "blend": 10
+  },
+  "soon": {
+   "average": 0,
+   "last10": 0,
+   "formula": 0,
+   "lightgbm": 10,
+   "catboost": 11,
+   "extra_trees": 10,
+   "neural_net": 0,
+   "blend": 11
+  },
+  "brier": {
+   "formula": 0,
+   "lightgbm": 9,
+   "catboost": 11,
+   "extra_trees": 9,
+   "neural_net": 10,
+   "blend": 9
+  }
+ },
+ "by_season": {
+  "2003-04": {
+   "rest": {
+    "average": 4.3625,
+    "last10": 4.7762,
+    "formula": 3.8217,
+    "lightgbm": 3.8056,
+    "catboost": 3.8143,
+    "extra_trees": 3.7832,
+    "neural_net": 4.0894,
+    "blend": 3.7871
+   },
+   "soon": {
+    "average": 4.6095,
+    "last10": 4.9654,
+    "formula": 4.254,
+    "lightgbm": 4.2469,
+    "catboost": 4.2367,
+    "extra_trees": 4.2288,
+    "neural_net": 4.6578,
+    "blend": 4.2235
+   },
+   "brier": {
+    "formula": 0.1349,
+    "lightgbm": 0.1299,
+    "catboost": 0.1299,
+    "extra_trees": 0.1293,
+    "neural_net": 0.1291,
+    "blend": 0.1293
+   }
+  },
+  "2004-05": {
+   "rest": {
+    "average": 4.1749,
+    "last10": 4.7658,
+    "formula": 3.8472,
+    "lightgbm": 3.8551,
+    "catboost": 3.8432,
+    "extra_trees": 3.8184,
+    "neural_net": 4.3074,
+    "blend": 3.8253
+   },
+   "soon": {
+    "average": 4.5953,
+    "last10": 5.0234,
+    "formula": 4.3609,
+    "lightgbm": 4.3569,
+    "catboost": 4.3402,
+    "extra_trees": 4.345,
+    "neural_net": 4.751,
+    "blend": 4.3371
+   },
+   "brier": {
+    "formula": 0.1478,
+    "lightgbm": 0.145,
+    "catboost": 0.1455,
+    "extra_trees": 0.1451,
+    "neural_net": 0.1452,
+    "blend": 0.1449
+   }
+  },
+  "2012-13": {
+   "rest": {
+    "average": 3.7532,
+    "last10": 4.4385,
+    "formula": 3.5706,
+    "lightgbm": 3.6149,
+    "catboost": 3.602,
+    "extra_trees": 3.5916,
+    "neural_net": 3.9815,
+    "blend": 3.5883
+   },
+   "soon": {
+    "average": 4.4176,
+    "last10": 4.9193,
+    "formula": 4.2809,
+    "lightgbm": 4.2998,
+    "catboost": 4.2775,
+    "extra_trees": 4.2814,
+    "neural_net": 4.5759,
+    "blend": 4.2782
+   },
+   "brier": {
+    "formula": 0.1309,
+    "lightgbm": 0.124,
+    "catboost": 0.124,
+    "extra_trees": 0.1235,
+    "neural_net": 0.1248,
+    "blend": 0.1235
+   }
+  },
+  "2013-14": {
+   "rest": {
+    "average": 3.9292,
+    "last10": 4.4851,
+    "formula": 3.6681,
+    "lightgbm": 3.5245,
+    "catboost": 3.5327,
+    "extra_trees": 3.6024,
+    "neural_net": 4.222,
+    "blend": 3.5407
+   },
+   "soon": {
+    "average": 4.4155,
+    "last10": 4.9142,
+    "formula": 4.2426,
+    "lightgbm": 4.1581,
+    "catboost": 4.1603,
+    "extra_trees": 4.2005,
+    "neural_net": 4.6812,
+    "blend": 4.1631
+   },
+   "brier": {
+    "formula": 0.1344,
+    "lightgbm": 0.1235,
+    "catboost": 0.1238,
+    "extra_trees": 0.1242,
+    "neural_net": 0.125,
+    "blend": 0.1235
+   }
+  },
+  "2014-15": {
+   "rest": {
+    "average": 4.0391,
+    "last10": 4.506,
+    "formula": 3.6756,
+    "lightgbm": 3.5929,
+    "catboost": 3.5865,
+    "extra_trees": 3.5838,
+    "neural_net": 4.1263,
+    "blend": 3.5751
+   },
+   "soon": {
+    "average": 4.415,
+    "last10": 4.7667,
+    "formula": 4.1329,
+    "lightgbm": 4.0858,
+    "catboost": 4.0672,
+    "extra_trees": 4.0637,
+    "neural_net": 4.5735,
+    "blend": 4.0622
+   },
+   "brier": {
+    "formula": 0.1598,
+    "lightgbm": 0.1603,
+    "catboost": 0.1595,
+    "extra_trees": 0.1609,
+    "neural_net": 0.1608,
+    "blend": 0.1599
+   }
+  },
+  "2015-16": {
+   "rest": {
+    "average": 3.782,
+    "last10": 4.3012,
+    "formula": 3.4414,
+    "lightgbm": 3.3918,
+    "catboost": 3.3723,
+    "extra_trees": 3.3556,
+    "neural_net": 3.8808,
+    "blend": 3.3626
+   },
+   "soon": {
+    "average": 4.2304,
+    "last10": 4.7333,
+    "formula": 4.0096,
+    "lightgbm": 3.9814,
+    "catboost": 3.9892,
+    "extra_trees": 3.9733,
+    "neural_net": 4.4302,
+    "blend": 3.971
+   },
+   "brier": {
+    "formula": 0.1372,
+    "lightgbm": 0.1309,
+    "catboost": 0.1303,
+    "extra_trees": 0.1306,
+    "neural_net": 0.1299,
+    "blend": 0.1304
+   }
+  },
+  "2016-17": {
+   "rest": {
+    "average": 3.8228,
+    "last10": 4.3741,
+    "formula": 3.539,
+    "lightgbm": 3.4475,
+    "catboost": 3.4079,
+    "extra_trees": 3.4517,
+    "neural_net": 3.9893,
+    "blend": 3.4243
+   },
+   "soon": {
+    "average": 4.3485,
+    "last10": 4.8201,
+    "formula": 4.1564,
+    "lightgbm": 4.1145,
+    "catboost": 4.0981,
+    "extra_trees": 4.0981,
+    "neural_net": 4.6341,
+    "blend": 4.0916
+   },
+   "brier": {
+    "formula": 0.1483,
+    "lightgbm": 0.1436,
+    "catboost": 0.1419,
+    "extra_trees": 0.1422,
+    "neural_net": 0.1421,
+    "blend": 0.1423
+   }
+  },
+  "2017-18": {
+   "rest": {
+    "average": 3.5367,
+    "last10": 4.2963,
+    "formula": 3.4019,
+    "lightgbm": 3.3555,
+    "catboost": 3.3832,
+    "extra_trees": 3.3576,
+    "neural_net": 3.8052,
+    "blend": 3.3557
+   },
+   "soon": {
+    "average": 4.4038,
+    "last10": 4.9543,
+    "formula": 4.2582,
+    "lightgbm": 4.2253,
+    "catboost": 4.2207,
+    "extra_trees": 4.2098,
+    "neural_net": 4.669,
+    "blend": 4.2107
+   },
+   "brier": {
+    "formula": 0.1547,
+    "lightgbm": 0.1514,
+    "catboost": 0.1524,
+    "extra_trees": 0.152,
+    "neural_net": 0.152,
+    "blend": 0.1513
+   }
+  },
+  "2018-19": {
+   "rest": {
+    "average": 4.0307,
+    "last10": 4.415,
+    "formula": 3.8195,
+    "lightgbm": 3.7636,
+    "catboost": 3.7677,
+    "extra_trees": 3.766,
+    "neural_net": 4.099,
+    "blend": 3.7558
+   },
+   "soon": {
+    "average": 4.4491,
+    "last10": 4.8575,
+    "formula": 4.2722,
+    "lightgbm": 4.2429,
+    "catboost": 4.235,
+    "extra_trees": 4.2613,
+    "neural_net": 4.6139,
+    "blend": 4.237
+   },
+   "brier": {
+    "formula": 0.1568,
+    "lightgbm": 0.1551,
+    "catboost": 0.1556,
+    "extra_trees": 0.1551,
+    "neural_net": 0.1556,
+    "blend": 0.155
+   }
+  },
+  "2021-22": {
+   "rest": {
+    "average": 4.1776,
+    "last10": 4.7951,
+    "formula": 3.9131,
+    "lightgbm": 3.8641,
+    "catboost": 3.8293,
+    "extra_trees": 3.8397,
+    "neural_net": 4.1928,
+    "blend": 3.8351
+   },
+   "soon": {
+    "average": 4.6688,
+    "last10": 5.2592,
+    "formula": 4.4433,
+    "lightgbm": 4.4207,
+    "catboost": 4.4186,
+    "extra_trees": 4.3975,
+    "neural_net": 4.8409,
+    "blend": 4.4032
+   },
+   "brier": {
+    "formula": 0.1894,
+    "lightgbm": 0.1903,
+    "catboost": 0.1891,
+    "extra_trees": 0.1902,
+    "neural_net": 0.1889,
+    "blend": 0.1896
+   }
+  },
+  "2022-23": {
+   "rest": {
+    "average": 3.9911,
+    "last10": 4.735,
+    "formula": 3.6276,
+    "lightgbm": 3.5779,
+    "catboost": 3.5765,
+    "extra_trees": 3.5601,
+    "neural_net": 4.0446,
+    "blend": 3.5633
+   },
+   "soon": {
+    "average": 4.6522,
+    "last10": 5.1917,
+    "formula": 4.377,
+    "lightgbm": 4.3419,
+    "catboost": 4.3187,
+    "extra_trees": 4.313,
+    "neural_net": 4.6988,
+    "blend": 4.3165
+   },
+   "brier": {
+    "formula": 0.1706,
+    "lightgbm": 0.165,
+    "catboost": 0.1642,
+    "extra_trees": 0.1646,
+    "neural_net": 0.1667,
+    "blend": 0.1643
+   }
+  }
+ }
+}
