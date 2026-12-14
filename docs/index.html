@@ -12,24 +12,24 @@
 <body>
 <a class="skip" href="#ask">Skip to the question box</a>
 <div class="app" id="app">
-  <aside class="side" id="side" aria-label="Leagues and pages">
+  <aside class="side" id="side" aria-label="Pages and leagues">
     <div class="brand">
       <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17C6 5 14 3 19 11"/><path d="M15 16h7M16.5 16l1 5h2l1-5"/></svg>
       <span>Title Odds</span>
       <button class="icon only-small" id="close-side" aria-label="Close menu"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
-    <button class="new" id="new"><span class="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>New question</button>
-    <nav>
-      <button class="nav" id="nav-record"><svg viewBox="0 0 24 24"><path d="M4 19h16M7 15l4-5 3 3 5-7"/></svg>Track record</button>
-      <button class="nav" id="nav-roster"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.4 2.6-5 5.500-5s4.900 1.600 5.500 5M15.500 5.200a3 3 0 010 5.600M17 14.300c2 .6 3.200 2.100 3.600 4.700"/></svg>Your roster</button>
+    <nav aria-label="Pages">
+      <button class="nav" data-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5.5v-6h-5v6H4z"/></svg>Home</button>
+      <button class="nav" data-go="ask"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v11H11l-4.5 3.5v-3.5H4z"/></svg>Ask</button>
+      <button class="nav" data-go="teams"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.4 2.6-5 5.5-5s4.9 1.6 5.5 5M15.5 5.2a3 3 0 010 5.6M17 14.3c2 .6 3.2 2.1 3.6 4.7"/></svg>Teams</button>
+      <button class="nav" data-go="trade"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h14l-4-4M20 15H6l4 4"/></svg>Trade</button>
+      <button class="nav" data-go="news"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 01-2-2zM17 9h3v8a2 2 0 01-2 2M7.5 9h6M7.5 12.5h6M7.5 16h3.5"/></svg>News</button>
+      <button class="nav" data-go="how"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M7 15l4-5 3 3 5-7"/></svg>How it works</button>
     </nav>
-    <h2 class="label">Your league</h2>
-    <div id="mine" class="leagues"></div>
-    <h2 class="label">Examples, 2023-24 season</h2>
+    <h2 class="label">Leagues</h2>
     <div id="leagues" class="leagues"></div>
     <div class="side-foot">
-      <p>The examples are made-up teams with real box scores.</p>
-      <button class="nav" id="theme"><svg viewBox="0 0 24 24"><path d="M19.500 14.500A8 8 0 019.500 4.500a8 8 0 1010 10z"/></svg><span>Dark mode</span></button>
+      <button class="nav" id="theme"><svg viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 019.5 4.5a8 8 0 1010 10z"/></svg><span>Dark mode</span></button>
     </div>
   </aside>
   <div class="scrim" id="scrim"></div>
@@ -41,29 +41,40 @@
       <button class="btn quiet" id="update" type="button" hidden>Update</button>
     </header>
     <div class="scroll" id="scroll">
-      <section class="home" id="home"><h1 id="hello"></h1><p id="hello-sub"></p></section>
+      <section class="page" id="home" hidden></section>
+      <section class="page" id="teams" hidden></section>
+      <section class="page" id="trade" hidden></section>
+      <section class="page" id="news" hidden></section>
+      <section class="page narrow" id="how" hidden></section>
       <section class="connect" id="connect" hidden>
         <h1>Who wins your league?</h1>
-        <p>Connect your ESPN league. You get every team's chance to win the title, and the trade that helps you most.</p>
+        <p>Connect your ESPN league. You get every team's chance to win the title, and trades that both sides can say yes to.</p>
         <form id="link-form" autocomplete="off">
           <input id="link" type="text" inputmode="url" spellcheck="false" aria-label="ESPN league link" placeholder="Paste your ESPN league link">
           <button class="btn main-act" id="link-go">Connect</button>
         </form>
         <p class="note" id="link-note" role="status"></p>
         <div class="private" id="private" hidden>
-          <h2>Your league is private, so ESPN only shows it to you</h2>
-          <ol>
-            <li><a id="raw" class="btn" target="_blank" rel="noreferrer">Open your league's data</a><span>A page full of code opens. Sign in to ESPN first if it says you can't see it.</span></li>
-            <li><span id="copy">Select everything and copy it: <kbd id="k1"></kbd> then <kbd id="k2"></kbd>.</span></li>
-            <li><textarea id="paste" rows="1" aria-label="League data" placeholder="Paste it here"></textarea></li>
+          <h2>Your league is private. This takes one minute, once.</h2>
+          <ol id="quick">
+            <li><a id="mark" class="btn mark-btn" draggable="true">Title Odds</a><span>Drag this button to your bookmarks bar. No bar? Press <kbd id="k0"></kbd>.</span></li>
+            <li><a id="espn" class="btn" target="_blank" rel="noreferrer">Open your league on ESPN</a><span>Sign in there if it asks.</span></li>
+            <li><span>Click the bookmark. Your league opens here on its own.</span></li>
           </ol>
-          <p class="note">Or ask your league manager to make the league public in its ESPN settings. Then the link is enough.</p>
+          <p class="note">The bookmark reads your league and hands it to this page. It can't see your password, and nothing goes anywhere else.</p>
+          <details id="slow">
+            <summary>On a phone, or it did not work?</summary>
+            <p>Ask your league manager to make the league public in its ESPN settings. Then the link is enough for everybody in it.</p>
+            <p>Or <a id="raw" target="_blank" rel="noreferrer">open your league's data</a>, select everything, copy it and paste it here:</p>
+            <textarea id="paste" rows="1" aria-label="League data" placeholder="Paste it here"></textarea>
+          </details>
         </div>
         <div class="acts" id="connect-acts"></div>
+        <video id="film" src="demo.mp4" poster="demo.jpg" muted loop playsinline controls preload="none" hidden></video>
       </section>
       <div class="thread" id="thread" aria-live="polite"></div>
     </div>
-    <div class="dock">
+    <div class="dock" id="dock">
       <form class="ask" id="ask-form" autocomplete="off">
         <div class="suggest" id="suggest" role="listbox" aria-label="Players" hidden></div>
         <textarea id="ask" rows="1" aria-label="Ask about your league" placeholder="Ask about your league, or type a trade"></textarea>
@@ -72,18 +83,10 @@
           <button class="send" id="send" aria-label="Ask" disabled><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
         </div>
       </form>
-      <div class="chips" id="chips"></div>
-      <p class="fine">A simulator that knows a handful of questions, not a chatbot. Everything runs in this tab.</p>
     </div>
   </main>
-
-  <aside class="panel" id="panel" aria-label="Details" hidden>
-    <header><h2 id="panel-title"></h2><button class="icon" id="close-panel" aria-label="Close details"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
-    <div class="panel-body" id="panel-body"></div>
-  </aside>
 </div>
 <div class="tip" id="tip" role="status" hidden></div>
-<script src="data/demo.js"></script>
 <script src="data/backtest.js"></script>
 <script src="engine.js"></script>
 <script src="espn.js"></script>

@@ -28,32 +28,33 @@ class Board:
 
     def __init__(self, season):
         self.season = season
-        self._f, self._learned = {}, None
+        self._f, self._learned = {}, {}
         self.actual = {pid: {g[0]: g[4] for g in pl.games} for pid, pl in season.players.items()}
 
     def at(self, week, method="model"):
         if (week, method) not in self._f:
-            learned = self.learned().get(str(week)) if method == "ml" else None
+            learned = self.learned(method).get(str(week)) if method in ("ml", "learned") else None
             self._f[week, method] = Forecast(self.season, self.season.weeks[week][0], method, learned)
         return self._f[week, method]
 
-    def learned(self):
-        """Forecasts saved by research/ml.py, if it has been run for this season."""
-        if self._learned is None:
-            path = CACHE / f"ml_{self.season.year}.json"
-            self._learned = json.loads(path.read_text()) if path.exists() else {}
-        return self._learned
+    def learned(self, method):
+        """Forecasts saved by research/ml.py or research/train.py, if it has been run for this season."""
+        if method not in self._learned:
+            path = CACHE / f"{method}_{self.season.year}.json"
+            self._learned[method] = json.loads(path.read_text()) if path.exists() else {}
+        return self._learned[method]
 
     def score(self, roster, week):
         """Real points of a roster in one week. Every day the manager sees who is active and starts
         the best lineup according to what was known on Monday."""
         s, f, total = self.season, self.at(week), 0.0
         for d in s.weeks[week]:
-            c = [(pid, f.mean(pid), s.players[pid].slots) for pid in roster if d in self.actual[pid]]
-            if c:
-                _, used = best_lineup(c, s.rules.slots)
-                total += sum(self.actual[pid][d] for pid in used.values())
+            total += self.day(f, roster, d)
         return total
+
+    def day(self, f, roster, d):
+        c = [(pid, f.mean(pid), self.season.players[pid].slots) for pid in roster if d in self.actual[pid]]
+        return sum(self.actual[pid][d] for pid in best_lineup(c, self.season.rules.slots)[1].values()) if c else 0.0
 
 
 class League:

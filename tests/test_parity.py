@@ -12,10 +12,9 @@ from title_odds.lineup import best_lineup
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = """
-global.window = {};
-require(process.argv[1] + "/docs/data/demo.js");
+const demo = require(process.argv[1] + "/tests/demo.json");
 const { Engine } = require(process.argv[1] + "/docs/engine.js");
-const e = new Engine(window.DEMO), L = window.DEMO.leagues[0], m = L.rosters.map((r) => e.weeklyMeans(r));
+const e = new Engine(demo), L = demo.leagues[0], m = L.rosters.map((r) => e.weeklyMeans(r));
 console.log(JSON.stringify({ m, odds: e.titleOdds(L, m, 20000).map((o) => o.title), champion: e.replay(L, L.rosters).champion }));
 """
 
@@ -23,7 +22,7 @@ console.log(JSON.stringify({ m, odds: e.titleOdds(L, m, 20000).map((o) => o.titl
 @unittest.skipUnless(shutil.which("node"), "needs node")
 class Parity(unittest.TestCase):
     def test_same_numbers(self):
-        demo = json.loads((ROOT / "docs/data/demo.js").read_text()[len("window.DEMO = "):].rstrip().rstrip(";"))
+        demo = json.loads((ROOT / "tests/demo.json").read_text())
         js = json.loads(subprocess.run(["node", "-e", JS, str(ROOT)], capture_output=True, text=True, check=True).stdout)
         self.assertEqual(demo["params"], PARAMS)
         lg, first, weeks = demo["leagues"][0], demo["weeks"][demo["cut"]][0], range(demo["cut"], len(demo["weeks"]))

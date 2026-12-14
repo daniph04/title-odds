@@ -64,7 +64,9 @@
     chance(pid, day) {
       const p = this.player(pid);
       if (p.back && day < p.back) return 0;                     // on the injury list with a return date
-      return playProbability(Math.max(0, day - this.first), p.streak, p.rate, this.d.params);
+      const ahead = Math.max(0, day - this.first);
+      if (p.chance) return p.chance[Math.min(p.chance.length - 1, Math.floor(ahead / 14))];      // learned, by fortnight
+      return playProbability(ahead, p.streak, p.rate, this.d.params);
     }
 
     // Expected points for every game left on his team's schedule: {day: points}
@@ -168,11 +170,43 @@
       return { champion: alive[0], finalists, top };
     }
 
+    // give and get: one player each, or two lists of the same length.
     swap(rosters, me, them, give, get) {
-      const r = rosters.slice();
-      r[me] = r[me].map((p) => (p === give ? get : p));
-      r[them] = r[them].map((p) => (p === get ? give : p));
+      const r = rosters.slice(), [a, b] = [give, get].map((x) => [].concat(x));
+      r[me] = r[me].map((p) => (a.includes(p) ? b[a.indexOf(p)] : p));
+      r[them] = r[them].map((p) => (b.includes(p) ? a[b.indexOf(p)] : p));
       return r;
+    }
+
+    // Would the other manager have a reason to say yes? Points he gains over the season and in the playoffs.
+    theirs(rosters, means, me, t) {
+      const next = this.weeklyMeans(this.swap(rosters, me, t.them, t.give, t.get)[t.them]), old = means[t.them];
+      const diff = next.map((x, w) => x - old[w]), sum = (v) => v.reduce((s, x) => s + x, 0);
+      return { season: sum(diff), playoffs: sum(this.d.playoffWeeks.map((w) => diff[w - this.d.cut] || 0)) };
+    }
+
+    // Even trades that also leave the other team no worse. The ones that help you most come first.
+    fairTrades(rosters, means, me, limit = 10, ok = () => true) {
+      const out = [];
+      for (const t of this.evenTrades(rosters, me)) {
+        if (t.edge <= 0 || out.length === limit) break;
+        if (!ok(t)) continue;
+        const x = this.theirs(rosters, means, me, t);
+        if (x.season >= 0 && x.playoffs >= 0) out.push({ ...t, theirs: x });
+      }
+      return out;
+    }
+
+    // Chance to win this week's game, with the same noise as the season.
+    thisWeek(league, means, me) {
+      const game = league.schedule.find(([w, a, b]) => w === this.d.cut && (a === me || b === me));
+      if (!game) return null;
+      const them = game[1] === me ? game[2] : game[1], { start, drift, week } = this.d.params.noise, played = league.played || [];
+      const sd = Math.hypot(start, drift, week * this.partial), x = means[me][0], y = means[them][0];
+      const mine = x + (played[me] || 0), his = y + (played[them] || 0), z = (mine - his) / (Math.hypot(x, y) * sd || 1e-9);
+      const k = 1 / (1 + 0.2316419 * Math.abs(z)), tail = Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI)
+        * k * (0.31938153 + k * (-0.356563782 + k * (1.781477937 + k * (-1.821255978 + k * 1.330274429))));
+      return { them, mine, his, played: [played[me] || 0, played[them] || 0], win: z > 0 ? 1 - tail : tail };
     }
 
     // 1-for-1 swaps that look even to both: season averages within `gap` points, and shares of team
@@ -198,7 +232,7 @@
       m[me] = this.weeklyMeans(next[me]);
       m[t.them] = this.weeklyMeans(next[t.them]);
       const odds = this.titleOdds(league, m, n);
-      return { ...t, rosters: next, means: m, odds, gain: odds[me].title - base[me].title };
+      return { ...t, rosters: next, means: m, odds, gain: odds[me].title - base[me].title, theirGain: odds[t.them].title - base[t.them].title };
     }
 
     // What really happened with these rosters, from box scores.

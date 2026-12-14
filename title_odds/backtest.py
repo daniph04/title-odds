@@ -36,7 +36,8 @@ WHOLE = 0.97
 LOST_TEAMS = range(2013, 2019)      # seasons without any Chicago or New Orleans game
 OUT = Path(__file__).resolve().parent.parent / "results" / "backtest.json"
 TRADE_WEEK = 8
-METHODS = ("model", "average", "ml")
+METHODS = ("model", "average", "ml", "learned")
+ARMS = ("model", "simple", "random", "learned", "both")     # ways of choosing a trade
 PREDICT = {
     "model": lambda r: points_per_game(r["past"], r["prev"]),
     "shrunk": lambda r: shrunk_average(r["past"], r["prev"]),
@@ -122,7 +123,7 @@ def play_leagues(job):
                     return [o[t]["title"] for t in lg.teams]
 
                 for method in methods:
-                    if method != "ml" or board.learned():
+                    if method not in ("ml", "learned") or board.learned(method):
                         f = board.at(lg.week, method)
                         row[method] = odds({t: weekly_means(f, lg.rosters[t], weeks) for t in lg.teams})
                 if methods:
@@ -138,15 +139,18 @@ def trades(board, lg, champion, score, seed, teams=3):
     """Let three teams per league make one trade each way of choosing it, then replay the real season."""
     s, rng = board.season, random.Random(seed)
     weeks = range(lg.week, len(s.weeks))
-    f, out = board.at(lg.week), []
+    f, g, out = board.at(lg.week), board.at(lg.week, "learned"), []
     means = {t: weekly_means(f, lg.rosters[t], weeks) for t in lg.teams}
+    learned = {t: weekly_means(g, lg.rosters[t], weeks) for t in lg.teams}
     playoff = lambda sc, t: sum(sc[t][w] for w in s.playoff_weeks)
     for me in rng.sample(lg.teams, teams):
         options = even_trades(f, lg.rosters, me)
         gain, pick = best_trade(f, lg.rosters, me, lg.remaining(), lg.wins, lg.points, means, n=1000)
         row = {"year": s.year, "before": champion == me, "promised": gain}
-        for name, trade in (("model", pick), ("simple", simple_rule(f, options)),
-                            ("random", rng.choice(options) if options else None)):
+        picks = {"model": pick, "simple": simple_rule(f, options), "random": rng.choice(options) if options else None}
+        for name in ("learned", "both"):
+            picks[name] = best_trade(g, lg.rosters, me, lg.remaining(), lg.wins, lg.points, learned, n=1000, both=name == "both")[1]
+        for name, trade in picks.items():
             r = {"title": 0, "points": 0.0, "their_title": 0, "their_points": 0.0, "made": bool(trade)}
             if trade:
                 them, give, get = trade
@@ -204,7 +208,7 @@ def title(rows, table):
             "by_week": [{"week": c, **{k: round(loss([r for r in rows if r["week"] == c], f), 3)
                                        for k, f in methods.items()}} for c in CUTS],
             "by_season": {label(y): {k: round(v, 3) for k, v in e.items()} for y, e in each.items()},
-            "calibration": {k: calibration(methods[k]) for k in ("model", "average", "pace", "ml") if k in methods}}
+            "calibration": {k: calibration(methods[k]) for k in ("model", "average", "pace", "ml", "learned") if k in methods}}
 
 
 def trade_summary(rows):
@@ -214,7 +218,7 @@ def trade_summary(rows):
         return by_season({y: sum(r[k][field] for r in rows if r["year"] == y) /
                           sum(r["year"] == y for r in rows) for y in ys}, digits)
     n, out = len(rows), {}
-    for k in ("model", "simple", "random"):
+    for k in ARMS:
         out[k] = {"title": arm(k, "title"), "points": arm(k, "points", 1), "their_title": arm(k, "their_title"),
                   "their_points": arm(k, "their_points", 1),
                   "helped": round(sum(r[k]["points"] > 0 for r in rows) / max(1, sum(r[k]["made"] for r in rows)), 3),
@@ -226,7 +230,7 @@ def trade_summary(rows):
             "promised": round(sum(r["promised"] for r in rows) / n, 4), **out,
             "model_minus_simple": {"title": by_season(avg(gap)), "points": by_season(avg(pts), 1)},
             "by_season": {label(y): {k: round(sum(r[k]["title"] for r in rows if r["year"] == y) /
-                                              sum(r["year"] == y for r in rows), 4) for k in ("model", "simple", "random")}
+                                              sum(r["year"] == y for r in rows), 4) for k in ARMS}
                           for y in years}}
 
 

@@ -8,16 +8,20 @@ That gives the same number as projecting the fantasy points directly: the formul
 
 One thing here was not in the backtest, because nobody kept the old injury reports: a player with a
 return date on ESPN's injury list has no chance to play before it.
+
+It also grades itself: what the same model would have said on every earlier Monday of this season, against
+what happened since. And it adds a made-up league in ESPN's own format, so the page can show itself off.
 """
 import datetime as dt
 import json
 import re
 from pathlib import Path
 
-from . import data
+from . import data, learned
 from .data import FIELDS
-from .league import Season, fantasy_weeks
+from .league import DEFAULT_SCORING, Season, fantasy_weeks
 from .model import PARAMS, Forecast, points_per_game
+from .replay import Board, League
 
 OUT = Path(__file__).resolve().parent.parent / "docs" / "data" / "now.js"
 GAME = "https://lm-api-reads.fantasy.espn.com/apis/v3/games/fba/seasons/{}?view=proTeamSchedules_wl"
@@ -25,6 +29,9 @@ INJURIES = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injurie
 # ESPN's own number for every box score stat this can project.
 STATS = {"PTS": 0, "BLK": 1, "STL": 2, "AST": 3, "REB": 6, "TO": 11, "FGM": 13, "FGA": 14, "FTM": 15, "FTA": 16,
          "3PM": 17, "FGMI": 23, "FTMI": 24, "DD": 37, "TD": 38, "MIN": 40}
+SLOTS = {"PG": 0, "SG": 1, "SF": 2, "PF": 3, "C": 4, "G": 5, "F": 6, "UTIL": 11}
+NAMES = ["Bank Shots", "Buzzer Beaters", "Corner Threes", "Fast Breakers", "Full Court Press",
+         "Glass Cleaners", "Pick and Rolls", "Sixth Men", "Splash Zone", "Triple Doubles"]
 
 
 def today():
@@ -80,16 +87,83 @@ def returns(raw, monday, day):
     return out
 
 
+def check(s, raw, older, weeks, sched, day, model):
+    """This season's forecasts so far against what happened since. Each one only saw the games before it."""
+    out, said, played, games = [], 0.0, 0, 0
+    for w, days in enumerate(weeks):
+        cut = days[0]
+        if w < 3 or cut + 7 > day:
+            continue
+        miss = {"model": 0.0, "average": 0.0}
+        n = 0
+        rows = learned.snapshot(s, cut, w, raw, older, sched, weeks[-1][-1], top=170)
+        for pid, (mu, chance) in learned.forecast(rows, model).items():
+            row = next(r for r in rows if r["pid"] == pid)
+            since = [g for g in s.players[pid].games if cut <= g[0] < day]
+            there = {g[0] for g in since}
+            for bucket, p in zip(row["days"], chance):
+                for d in bucket:
+                    if d < day:
+                        said, played, games = said + p, played + (d in there), games + 1
+            if len(since) >= 3:
+                real = sum(g[4] for g in since) / len(since)
+                miss["model"] += abs(real - mu) * len(since)
+                miss["average"] += abs(real - row["avg"]) * len(since)
+                n += len(since)
+        out.append({"day": cut, **{k: round(v / n, 2) for k, v in miss.items()}})
+    return {"mondays": out, "games": games, "said": round(said / games, 3), "played": round(played / games, 3)} if out else None
+
+
+def sample(s, weeks, day, year, shift, abbrev, injured):
+    """A made-up league drafted on last season's numbers and played with this season's real box scores,
+    written the way ESPN writes a league. None once its playoffs start."""
+    s.weeks = weeks[:24]
+    now = next((w for w, d in enumerate(s.weeks) if d[0] <= day <= d[-1]), None)
+    if now is None or now >= len(s.weeks) - 4:
+        return None
+    board = Board(s)
+    lg = League(board, 0)
+    while lg.week < now:
+        lg.play_week()
+    lg._pickups(now)
+    f, team_id = board.at(now), {a: t for t, a in abbrev.items()}
+    order = {"PG": 1, "G": 1, "SG": 2, "SF": 3, "F": 3, "PF": 4, "C": 5}
+
+    def entry(pid):
+        p = s.players[pid]
+        return {"playerId": int(pid), "playerPoolEntry": {"player": {
+            "fullName": p.name, "defaultPositionId": order.get(p.pos, 3), "proTeamId": team_id[s.team_of(p, day)],
+            "eligibleSlots": sorted(SLOTS[x] for x in p.slots) + [12], "injuryStatus": "OUT" if pid in injured else "ACTIVE"}}}
+
+    def side(t, w):
+        days = {d - shift: round(board.day(f, lg.rosters[t], d), 1) for d in s.weeks[w] if d < day} if w == now else {}
+        return {"teamId": t + 1, "pointsByScoringPeriod": days}
+    schedule = [{"matchupPeriodId": w + 1, "home": side(a, w), "away": side(b, w),
+                 "winner": "UNDECIDED" if w >= now else "HOME" if lg.history[w][a] >= lg.history[w][b] else "AWAY"}
+                for w, a, b in lg.schedule]
+    return {"seasonId": year, "scoringPeriodId": day - shift, "status": {"currentMatchupPeriod": now + 1}, "schedule": schedule,
+            "teams": [{"id": t + 1, "name": NAMES[t], "roster": {"entries": [entry(p) for p in lg.rosters[t]]}, "record": {"overall": {
+                "wins": lg.wins[t], "losses": now - lg.wins[t], "ties": 0, "pointsFor": round(lg.points[t], 1)}}} for t in lg.teams],
+            "settings": {"name": "Demo league", "scoringSettings": {"scoringType": "H2H_POINTS", "scoringItems": [
+                             {"statId": STATS[k], "points": v} for k, v in DEFAULT_SCORING.items()]},
+                         "rosterSettings": {"lineupSlotCounts": {**{str(k): 1 for k in range(7)}, "11": 3, "12": 3}},
+                         "scheduleSettings": {"matchupPeriodCount": 20, "playoffTeamCount": 4, "playoffSeedingRule": "TOTAL_POINTS_SCORED", "divisions": [{}],
+                                              "matchupPeriods": {**{str(p): [p] for p in range(1, 21)}, "21": [21, 22], "22": [23, 24]}}}}
+
+
 def build(year=None, date=None):
     date = date or today()
     year = year or date.year + (date.month >= 8)
     monday, shift, nba, abbrev = calendar(data._get(GAME.format(year)))
     day = (date - monday).days
-    raw, prev = data.season(year, fresh=True), data.season(year - 1)
+    raw, prev, older = data.season(year, fresh=True), data.season(year - 1), data.season(year - 2)
     s = Season(year, raw=raw, prev=prev)
     if s.monday != monday:
         raise SystemExit(f"The two calendars do not agree: {s.monday} and {monday}")
-    f, players = Forecast(s, day), {}
+    f, players, weeks = Forecast(s, day), {}, fantasy_weeks(nba)
+    sched, model = {abbrev[t]: d for t, d in nba.items()}, json.loads(learned.PATH.read_text())
+    week = next((w for w, d in enumerate(weeks) if d[0] <= day <= d[-1]), len(weeks) - 1)
+    better = learned.forecast(learned.snapshot(s, day, week, raw, older, sched, weeks[-1][-1]), model)
     for pid in sorted(set(raw) | set(prev), key=int):
         rows = [g for g in raw.get(pid, {}).get("games", []) if g[4] > 0 and s.day(g[0]) < day]
         old = [g for g in prev.get(pid, {}).get("games", []) if g[4] > 0]
@@ -100,12 +174,20 @@ def build(year=None, date=None):
         _, streak, rate, _ = f.info(pid) if rows else (0, 99, 0.0, "")
         players[pid] = {"name": (raw.get(pid) or prev[pid])["name"], "mean": projected, "average": average,
                         "games": len(rows), "streak": streak, "rate": round(rate, 4)}
+        if pid in better:
+            # Learned in ESPN's default points, so it goes into the box score as "this much more of everything".
+            mu, chance = better[pid]
+            k = min(1.3, max(.75, mu / f.mean(pid)))
+            players[pid].update(mean=[round(k * x, 3) for x in projected], chance=[round(c, 3) for c in chance])
     for pid, d in returns(data._get(INJURIES), monday, day).items():
         if pid in players:
             players[pid]["back"] = d
     return {"year": year, "season": f"{year - 1}-{year % 100:02d}", "date": date.isoformat(), "day": day,
             "monday": monday.isoformat(), "shift": shift, "stats": list(STATS.values()), "params": PARAMS,
-            "weeks": fantasy_weeks(nba), "nba": nba, "abbrev": abbrev, "players": players}
+            "weeks": weeks, "nba": nba, "abbrev": abbrev, "players": players, "within": model.get("within"),
+            "learned_from": {"seasons": len(model["trained_on"]), "first": model["trained_on"][0], "rows": model["rows"]},
+            "games": sum(len(p["games"]) for p in raw.values()), "check": check(s, raw, older, weeks, sched, day, model),
+            "demo": sample(s, weeks, day, year, shift, abbrev, {p for p, x in players.items() if "back" in x})}
 
 
 def main():

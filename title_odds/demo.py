@@ -1,9 +1,9 @@
-"""Write docs/data/demo.js: a few made-up leagues on a real past season, for the dashboard.
+"""Write tests/demo.json, one made-up league on a real past season, and docs/data/backtest.js.
 
     python -m title_odds demo
 
-They are the first eight leagues of the backtest, in order, not the ones where the model looks good.
-The season (2023-24) is one the model was never fitted on, and it is not part of the exam either.
+The tests play that league with the Python engine and with the browser engine, and expect the same numbers.
+The second file copies the exam results next to the page, so it can show them without a server.
 """
 import json
 from pathlib import Path
@@ -13,8 +13,9 @@ from .model import PARAMS
 from .replay import Board, League
 from .sim import title_odds, weekly_means
 
-YEAR, CUT, LEAGUES = 2024, 8, 8
-OUT = Path(__file__).resolve().parent.parent / "docs" / "data" / "demo.js"
+YEAR, CUT, LEAGUES = 2024, 8, 1
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "tests" / "demo.json"
 NAMES = ["Bank Shots", "Buzzer Beaters", "Corner Threes", "Fast Breakers", "Full Court Press",
          "Glass Cleaners", "Pick and Rolls", "Sixth Men", "Splash Zone", "Triple Doubles"]
 
@@ -72,18 +73,17 @@ def build():
 
 
 def track_record():
-    """Copy the saved exam results next to the demo, so the page can show them without a server."""
-    results = OUT.parent.parent.parent / "results"
+    """Copy the saved exam results next to the page."""
+    results = ROOT / "results"
     exam = json.loads((results / "backtest.json").read_text())
     exam["tuning_trades"] = json.loads((results / "tuning.json").read_text())["trades"]
     if (results / "ml.json").exists():
         exam["ml"] = json.loads((results / "ml.json").read_text())
-    (OUT.parent / "backtest.js").write_text("window.BACKTEST = " + json.dumps(exam, separators=(",", ":")) + ";\n")
+    (ROOT / "docs" / "data" / "backtest.js").write_text("window.BACKTEST = " + json.dumps(exam, separators=(",", ":")) + ";\n")
 
 
 def main():
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text("window.DEMO = " + json.dumps(build(), separators=(",", ":")) + ";\n")
+    OUT.write_text(json.dumps(build(), separators=(",", ":")) + "\n")
     print(OUT, f"{OUT.stat().st_size / 1024:.0f} KB")
     track_record()
 

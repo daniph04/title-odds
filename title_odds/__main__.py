@@ -3,7 +3,7 @@ import sys
 
 USAGE = """Usage: python -m title_odds COMMAND
 
-  demo      rebuild the dashboard data in docs/data (downloads two seasons the first time)
+  demo      rebuild the exam results for the page, and the league the tests use
   backtest  grade the model on every exam season (downloads about 15 seasons, then runs for a while)
   live      this season as of today, so the dashboard can read real leagues
   fit       fit the constants again on the two tuning seasons

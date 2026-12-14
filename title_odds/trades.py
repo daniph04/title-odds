@@ -37,11 +37,14 @@ def swap(rosters, me, them, give, get):
     return new
 
 
-def best_trade(forecast, rosters, me, schedule, wins, points, means=None, shortlist=6, n=2000):
+def best_trade(forecast, rosters, me, schedule, wins, points, means=None, shortlist=6, n=2000, both=False):
     """Returns (gain in title odds, (other team, give, get)) or (0, None).
 
     Every candidate is scored by expected playoff points first, which is quick. The best few then go
     through the full simulation with the same random numbers as the do-nothing case.
+
+    both: only trades the other manager has a reason to accept. His expected points must not drop, neither
+    in the playoffs nor over the rest of the season, and neither may his title odds.
     """
     s = forecast.season
     weeks = range(min(g[0] for g in schedule), len(s.weeks)) if schedule else s.playoff_weeks
@@ -57,14 +60,25 @@ def best_trade(forecast, rosters, me, schedule, wins, points, means=None, shortl
     cands = even_trades(forecast, rosters, me)
     cands.sort(key=lambda c: playoff_value(c[1]) - playoff_value(c[2]))
 
+    if both:
+        fine = []
+        for c in cands:
+            if playoff_value(c[2]) <= playoff_value(c[1]) or len(fine) == shortlist:
+                break
+            old, new = means[c[0]], weekly_means(forecast, swap(rosters, me, *c)[c[0]], weeks)
+            if sum(new.values()) >= sum(old.values()) and sum(new[w] - old[w] for w in s.playoff_weeks) >= 0:
+                fine.append(c)
+        cands = fine
+
     def odds(m):
-        return title_odds(s.rules, m, schedule, wins, points, s.playoff_weeks, n=n, seed=1)[me]["title"]
+        return title_odds(s.rules, m, schedule, wins, points, s.playoff_weeks, n=n, seed=1)
 
     base, best = odds(means), (0.0, None)
     for them, give, get in cands[:shortlist]:
         new = swap(rosters, me, them, give, get)
         m = {**means, me: weekly_means(forecast, new[me], weeks), them: weekly_means(forecast, new[them], weeks)}
-        gain = odds(m) - base
-        if gain > best[0]:
+        after = odds(m)
+        gain = after[me]["title"] - base[me]["title"]
+        if gain > best[0] and not (both and after[them]["title"] < base[them]["title"]):
             best = (gain, (them, give, get))
     return best
