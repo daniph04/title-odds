@@ -201,46 +201,60 @@
   }
 
   // ---------- track record ----------
-  const SUMMARY = window.SUMMARY || {};
   function askTrust(q) {
     reply(q, [...recordLead().map(say), acts(btn("Open the track record", openRecord, true))]);
     if (innerWidth > 1180) openRecord();
   }
+  const pct1 = (x) => (x * 100).toFixed(1) + "%";
+  const after = (k) => Math.round((B.trades.before + B.trades[k].title.mean) * B.trades.teams) / B.trades.teams;   // whole titles, so rounding does not add up
   function recordLead() {
-    const t = B.title, tr = B.trades;
-    return [`**Enough to use, not enough to bet the house.** It was tuned on ${B.tuned_on.join(" and ")} and then graded on ${B.tested_on.length} seasons it had never seen, with ${t.leagues.toLocaleString("en-US")} made-up leagues scored with real box scores.`,
-      `Its favourite won ${pct(t.overall.model.favourite_won)} of the time, where a blind pick wins 10%. Teams that made the trade it suggested went from winning ${pct(tr.before)} of titles to ${pct(tr.model.after)}.`];
+    const c = B.title.calibration.model.reduce((x, y) => (Math.abs(y.said - 1 / 3) < Math.abs(x.said - 1 / 3) ? y : x));
+    return [`**When it says ${pct(c.said)}, it happens ${pct(c.won)} of the time.** It was tuned on ${B.tuned_on.join(" and ")}, then graded once on ${B.tested_on.length} other seasons, from ${B.tested_on[0]} to ${B.tested_on[B.tested_on.length - 1]}.`,
+      `Teams that made the trade it suggested won ${pct1(after("model"))} of titles instead of ${pct1(B.trades.before)}. A rule of thumb with no simulation got them to ${pct1(after("simple"))}.`];
   }
 
   function openRecord() {
-    const t = B.title, tr = B.trades, p = B.points, a = B.availability, ml = B.ml;
-    const body = $("panel-body");
-    const NAMES = { model: "This model", average: "Season averages", standings: "The standings", equal: "Everybody 10%", last10: "Last 10 games", ml: "Machine learning" };
+    const t = B.title, tr = B.trades, a = B.availability, ml = B.ml, n = B.tested_on.length;
+    const body = $("panel-body"), num = (x) => x.toLocaleString("en-US");
     const cal = (k) => t.calibration[k].map((x) => ({ said: x.said, got: x.won, n: x.n }));
-    const far = Math.max(...t.calibration.model.concat(t.calibration.average).flatMap((x) => [x.said, x.won]));
-    const calMax = Math.ceil(far * 10) / 10 + .05;
+    const calMax = Math.ceil(Math.max(...["model", "pace"].flatMap((k) => t.calibration[k]).flatMap((x) => [x.said, x.won])) * 10) / 10;
+    const range = (x, f) => `${f(x.low)} to ${f(x.high)}`;
+    const trade = (label, k, on) => ({ name: label, value: after(k), text: pct1(after(k)), color: on ? ACCENT : MUTE, on,
+      tip: [[pts(tr[k].title.mean) + " points", "change in title odds"], [range(tr[k].title, pts), "95% range"], [`${tr[k].title.seasons_up} of ${n}`, "seasons better off"], [pct(tr[k].helped), "gained playoff points"]] });
+    const miss = [["Machine learning blend", ml && ml.overall.rest.blend], ["This model", B.points.rest_of_season.model], ["Average pulled to last season", B.points.rest_of_season.shrunk], ["Season average", B.points.rest_of_season.average], ["Last 10 games", B.points.rest_of_season.last10]].filter((r) => r[1]);
+    const hits = [["ml", "Machine learning inputs"], ["model", "This model"], ["average", "Season averages, all healthy"], ["pace", "Scoring pace"], ["standings", "The standings"], ["equal", "Blind pick"]].filter(([k]) => t.overall[k]);
     body.replaceChildren(...[
       ...recordLead().map(say),
-      card("When it says 30%, does it happen 30% of the time?", `Title odds against real champions, ${t.forecasts.toLocaleString("en-US")} forecasts. On the dashed line is honest, below it is overconfident.`,
-        [["This model", ACCENT, "dot"], ["Season averages, nobody gets hurt", SECOND, "dot"]],
-        calibration({ series: [{ name: "Season averages", color: SECOND, points: cal("average") }, { name: "This model", color: ACCENT, points: cal("model") }], max: calMax, ticks: [0, .2, .4, .6, .8].filter((v) => v < calMax), text: pct, xTitle: "Forecast said", yTitle: "Really won", alt: "Calibration of title odds" }),
-        () => table(["Model said", "Really won", "Forecasts"], t.calibration.model.map((x) => [pct(x.said), pct(x.won), x.n.toLocaleString("en-US")]))),
-      card("Do its trades win titles?", `${tr.teams.toLocaleString("en-US")} teams in week ${tr.week + 1}. Same rosters, same real games, with and without the trade. Only trades that were even on paper.`, null,
-        bars([{ name: "No trade", value: tr.before, text: pct(tr.before), color: MUTE }, { name: "Random even trade", value: tr.random.after, text: pct(tr.random.after), color: MUTE, tip: [[pts(tr.random.gain) + " points", "change"], [`${pts(tr.random.gain_95[0])} to ${pts(tr.random.gain_95[1])}`, "95% range"]] },
-          { name: "Its trade", value: tr.model.after, text: pct(tr.model.after), color: ACCENT, on: true, tip: [[pts(tr.model.gain) + " points", "change"], [`${pts(tr.model.gain_95[0])} to ${pts(tr.model.gain_95[1])}`, "95% range"], [pct(tr.model.helped), "gained playoff points"]] }], Math.max(tr.model.after, tr.before) * 1.1),
-        () => table(["Season", "No trade", "Random", "Its trade"], Object.entries(tr.by_season).map(([y, r]) => [y, pct(r.before), pct(r.random.after), pct(r.model.after)]))),
-      card("Who plays in two months?", "Players who are healthy today. Most tools assume they all keep playing.", [["Forecast", ACCENT, "line"], ["Really played", SECOND, "line"]],
+      card("Does 30% mean 30%?", `${num(t.forecasts)} title forecasts against what happened. On the dashed line is honest. Under it is overconfident.`,
+        [["This model", ACCENT, "dot"], ["Same simulator, fed each team's scoring pace", SECOND, "dot"]],
+        calibration({ series: [{ name: "Scoring pace", color: SECOND, points: cal("pace") }, { name: "This model", color: ACCENT, points: cal("model") }], max: calMax, ticks: [0, .2, .4, .6, .8].filter((v) => v <= calMax), text: pct, xTitle: "Forecast said", yTitle: "Really won", alt: "Calibration of title odds" }),
+        () => table(["Model said", "Really won", "Forecasts"], t.calibration.model.map((x) => [pct(x.said), pct(x.won), num(x.n)]))),
+      card("Do its trades win titles?", `${num(tr.teams)} teams each made one trade in week ${tr.week + 1}, then played out the real season. Every trade looked even on paper. Bars show titles won.`, null,
+        bars([{ name: "No trade", value: tr.before, text: pct1(tr.before), color: MUTE }, trade("Random even trade", "random"), trade("Rule of thumb", "simple"), trade("This model", "model", true)], after("model") * 1.05),
+        () => table(["Season", "Random", "Rule of thumb", "This model"], Object.entries(tr.by_season).map(([y, r]) => [y, pts(r.random), pts(r.simple), pts(r.model)]))),
+      say(`Somebody pays for a good trade: the other manager lost ${Math.abs(tr.model.their_title.mean * 100).toFixed(1)} points of title odds.`),
+      card("How often did its favourite win?", "Share of leagues won by the team each method ranked first.", null,
+        bars(hits.map(([k, label]) => ({ name: label, value: t.overall[k].favourite_won, text: pct(t.overall[k].favourite_won), color: k === "model" ? ACCENT : MUTE, on: k === "model" }))),
+        () => table(["Method", "Favourite won", "Log loss"], hits.map(([k, label]) => [label, pct1(t.overall[k].favourite_won), t.overall[k].log_loss.toFixed(3)]))),
+      card("Who still plays months from now?", "Players who are healthy today. It is too gloomy about older seasons, when stars rested less.", [["Forecast", ACCENT, "line"], ["Really played", SECOND, "line"]],
         lines({ x: a.healthy_today.map((h) => h.weeks_ahead), min: .5, max: 1, yTicks: [.5, .6, .7, .8, .9, 1], yText: pct, text: pct, tickWidth: 44, xTitle: "Weeks ahead", yTitle: "Share of games played", height: 280, xLabel: (w) => `${w} week${w > 1 ? "s" : ""} ahead`, alt: "Share of games played by weeks ahead",
           series: [{ name: "Really played", color: SECOND, values: a.healthy_today.map((h) => h.played) }, { name: "Forecast", color: ACCENT, values: a.healthy_today.map((h) => h.said) }] }),
-        () => table(["Weeks ahead", "Forecast", "Really played", "Games"], a.healthy_today.map((h) => [h.weeks_ahead, pct(h.said), pct(h.played), h.n.toLocaleString("en-US")]))),
-      card("How far off is the points projection?", "Average miss per game for the rest of the season, in fantasy points. Shorter is better.", null,
-        bars([...(ml ? [["ml", ml.overall.rest.blend]] : []), ["model", ml ? ml.overall.rest.formula : p.rest_of_season.model], ["average", ml ? ml.overall.rest.average : p.rest_of_season.average], ["last10", ml ? ml.overall.rest.last10 : p.rest_of_season.last10]]
-          .map(([k, v]) => ({ name: NAMES[k], value: v, text: v.toFixed(2), color: k === "model" ? ACCENT : MUTE, on: k === "model" }))),
-        () => table(["Season", "This model", "Season average", "Last 10"], Object.entries(p.by_season).map(([y, r]) => [y, r.model.toFixed(2), r.average.toFixed(2), r.last10.toFixed(2)]))),
-      card("Every season on its own", "How well the title odds did. Lower is better, and everybody at 10% scores 2.30.", null,
-        table(["Season", "This model", "Averages", "Standings"], Object.entries(t.by_season).map(([y, r]) => [y, r.model.log_loss.toFixed(2), r.average.log_loss.toFixed(2), r.standings.log_loss.toFixed(2)]))),
-      ...(window.LIMITS || []).map(say),
-    ].flat());
+        () => table(["Season", "Forecast", "Really played"], Object.entries(a.by_season).map(([y, r]) => [y, pct(r.said), pct(r.played)]))),
+      card("How far off are the points?", "Average miss per game over the rest of the season, in fantasy points. Shorter is better.", null,
+        bars(miss.map(([label, v]) => ({ name: label, value: v, text: v.toFixed(2), color: label === "This model" ? ACCENT : MUTE, on: label === "This model" }))),
+        () => table(["Season", "This model", "Pulled average", "Season average", "Last 10"], Object.entries(B.points.by_season).map(([y, r]) => [y, r.model.toFixed(2), r.shrunk.toFixed(2), r.average.toFixed(2), r.last10.toFixed(2)]))),
+      ml && t.better_than.ml ? say(`**Machine learning helped less than you would think.** Gradient boosting trained on earlier seasons cut the points error by ${Math.round((1 - ml.overall.rest.blend / ml.overall.rest.formula) * 100)}%, and a neural net made it worse. Fed into the title odds, the gain was too small to tell from luck.`) : null,
+      card("Every season on its own", "Log loss of the title odds. Lower is better. A blind pick scores 2.30.", null,
+        table(["Season", "This model", "Averages", "Pace", "Standings"], Object.entries(t.by_season).map(([y, r]) => [y, ...["model", "average", "pace", "standings"].map((k) => r[k].toFixed(2))]))),
+      card("What it does not know", null, null, el("ul", { class: "limits" }, [
+        `The real sample is ${n} seasons. The ${num(t.leagues)} leagues share the same players, so every range here counts a season once.`,
+        `ESPN has lost every Chicago and New Orleans game from 2012-13 to 2017-18. Those ${B.lost_teams.length} seasons were played with 28 teams.`,
+        `On the two tuning seasons, the most recent ones, its trades barely helped: ${pts(B.tuning_trades.model.title.mean)} points of title odds, against ${pts(B.tuning_trades.simple.title.mean)} for the rule of thumb.`,
+        "Rosters are frozen after the forecast. No pickups, no injury slots, no rival reacting.",
+        "It sees how many games a player has missed, not the injury report.",
+        "It assumes the other manager says yes.",
+      ].map((x) => el("li", {}, x)))),
+    ].filter(Boolean));
     $("panel-title").textContent = "Track record";
     $("panel").hidden = false;
     body.scrollTop = 0;
@@ -368,5 +382,9 @@
 
   paintTheme();
   load(0);
+  // A link can open with a question already asked: index.html#q=Find me a trade&record
+  const [first, ...flags] = decodeURIComponent(location.hash.slice(1)).split("&");
+  if (flags.includes("record")) openRecord();
+  if (first.startsWith("q=")) ask(first.slice(2));
   if (matchMedia("(hover: hover)").matches) input.focus();
 })();

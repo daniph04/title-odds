@@ -141,7 +141,7 @@
       const s = svg("svg", { height: h, viewBox: `0 0 ${w} ${h}`, role: "img", "aria-label": o.alt });
       axes(s, { ...o, left, x0, x1, y0, y1, X, Y, yTicks: o.ticks, xTicks: o.ticks, yText: o.text, xText: o.text });
       s.append(svg("line", { x1: X(0), y1: Y(0), x2: X(m), y2: Y(m), stroke: "var(--ink-2)", "stroke-width": 1.5, "stroke-dasharray": "6 4" }));
-      s.append(svg("text", { x: X(m * .8) + 10, y: Y(m * .8) + 16, class: "name" }, "Perfect"));
+      s.append(svg("text", { x: X(m * .92) - 8, y: Y(m * .92) - 4, "text-anchor": "end", class: "name" }, "Perfect"));
       for (const r of o.series) {
         s.append(svg("path", { d: r.points.map((p, i) => `${i ? "L" : "M"}${X(p.said)} ${Y(p.got)}`).join(""), fill: "none", stroke: r.color, "stroke-width": 2, "stroke-linejoin": "round" }));
         for (const p of r.points) {

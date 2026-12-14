@@ -1,0 +1,697 @@
+{
+ "tuned_on": [
+  "2024-25",
+  "2025-26"
+ ],
+ "tested_on": [
+  "2024-25",
+  "2025-26"
+ ],
+ "too_many_holes": {},
+ "lost_teams": [],
+ "points": {
+  "players": 5780,
+  "rest_of_season": {
+   "model": 3.67,
+   "shrunk": 3.709,
+   "average": 4.036,
+   "last10": 4.661
+  },
+  "rest_of_season_better_than": {
+   "shrunk": {
+    "mean": 0.0384,
+    "low": -0.3874,
+    "high": 0.4641,
+    "seasons_up": 2,
+    "seasons": 2
+   },
+   "average": {
+    "mean": 0.3658,
+    "low": 0.1677,
+    "high": 0.5638,
+    "seasons_up": 2,
+    "seasons": 2
+   },
+   "last10": {
+    "mean": 0.9904,
+    "low": 0.2107,
+    "high": 1.7701,
+    "seasons_up": 2,
+    "seasons": 2
+   }
+  },
+  "next_4_weeks": {
+   "model": 4.474,
+   "shrunk": 4.547,
+   "average": 4.695,
+   "last10": 5.216
+  },
+  "next_4_weeks_better_than": {
+   "shrunk": {
+    "mean": 0.073,
+    "low": -0.1487,
+    "high": 0.2948,
+    "seasons_up": 2,
+    "seasons": 2
+   },
+   "average": {
+    "mean": 0.2212,
+    "low": -0.0382,
+    "high": 0.4805,
+    "seasons_up": 2,
+    "seasons": 2
+   },
+   "last10": {
+    "mean": 0.7429,
+    "low": 0.455,
+    "high": 1.0308,
+    "seasons_up": 2,
+    "seasons": 2
+   }
+  },
+  "by_season": {
+   "2024-25": {
+    "model": 3.744,
+    "shrunk": 3.748,
+    "average": 4.125,
+    "last10": 4.795
+   },
+   "2025-26": {
+    "model": 3.597,
+    "shrunk": 3.669,
+    "average": 3.947,
+    "last10": 4.526
+   }
+  }
+ },
+ "availability": {
+  "games": 243873,
+  "brier": {
+   "model": 0.1863,
+   "fixed": 0.2049,
+   "healthy": 0.2876
+  },
+  "better_than_fixed": {
+   "mean": 0.0185,
+   "low": 0.0153,
+   "high": 0.0218,
+   "seasons_up": 2,
+   "seasons": 2
+  },
+  "bins": [
+   {
+    "n": 344,
+    "said": 0.091,
+    "played": 0.052
+   },
+   {
+    "n": 1893,
+    "said": 0.152,
+    "played": 0.164
+   },
+   {
+    "n": 2296,
+    "said": 0.25,
+    "played": 0.26
+   },
+   {
+    "n": 3529,
+    "said": 0.353,
+    "played": 0.354
+   },
+   {
+    "n": 6941,
+    "said": 0.46,
+    "played": 0.452
+   },
+   {
+    "n": 26764,
+    "said": 0.557,
+    "played": 0.572
+   },
+   {
+    "n": 43023,
+    "said": 0.646,
+    "played": 0.629
+   },
+   {
+    "n": 95214,
+    "said": 0.75,
+    "played": 0.752
+   },
+   {
+    "n": 56348,
+    "said": 0.844,
+    "played": 0.843
+   },
+   {
+    "n": 7521,
+    "said": 0.913,
+    "played": 0.92
+   }
+  ],
+  "healthy_today": [
+   {
+    "weeks_ahead": 1,
+    "n": 29019,
+    "said": 0.868,
+    "played": 0.866
+   },
+   {
+    "weeks_ahead": 3,
+    "n": 28818,
+    "said": 0.817,
+    "played": 0.807
+   },
+   {
+    "weeks_ahead": 5,
+    "n": 26687,
+    "said": 0.779,
+    "played": 0.782
+   },
+   {
+    "weeks_ahead": 7,
+    "n": 24972,
+    "said": 0.75,
+    "played": 0.759
+   },
+   {
+    "weeks_ahead": 9,
+    "n": 22409,
+    "said": 0.727,
+    "played": 0.737
+   },
+   {
+    "weeks_ahead": 11,
+    "n": 18921,
+    "said": 0.709,
+    "played": 0.718
+   },
+   {
+    "weeks_ahead": 13,
+    "n": 15210,
+    "said": 0.694,
+    "played": 0.688
+   },
+   {
+    "weeks_ahead": 15,
+    "n": 12444,
+    "said": 0.686,
+    "played": 0.682
+   },
+   {
+    "weeks_ahead": 17,
+    "n": 8817,
+    "said": 0.685,
+    "played": 0.671
+   },
+   {
+    "weeks_ahead": 19,
+    "n": 6024,
+    "said": 0.688,
+    "played": 0.657
+   }
+  ],
+  "by_season": {
+   "2024-25": {
+    "said": 0.715,
+    "played": 0.704
+   },
+   "2025-26": {
+    "said": 0.711,
+    "played": 0.721
+   }
+  }
+ },
+ "title": {
+  "forecasts": 9600,
+  "leagues": 240,
+  "overall": {
+   "model": {
+    "log_loss": 1.918,
+    "brier": 0.0836,
+    "favourite_won": 0.256
+   },
+   "average": {
+    "log_loss": 1.989,
+    "brier": 0.0848,
+    "favourite_won": 0.231
+   },
+   "ml": {
+    "log_loss": 1.915,
+    "brier": 0.0835,
+    "favourite_won": 0.259
+   },
+   "pace": {
+    "log_loss": 2.064,
+    "brier": 0.0851,
+    "favourite_won": 0.251
+   },
+   "standings": {
+    "log_loss": 2.008,
+    "brier": 0.0846,
+    "favourite_won": 0.222
+   },
+   "equal": {
+    "log_loss": 2.303,
+    "brier": 0.09,
+    "favourite_won": 0.135
+   }
+  },
+  "better_than": {
+   "average": {
+    "mean": 0.0715,
+    "low": -0.0488,
+    "high": 0.1919,
+    "seasons_up": 2,
+    "seasons": 2
+   },
+   "ml": {
+    "mean": -0.0028,
+    "low": -0.0465,
+    "high": 0.0409,
+    "seasons_up": 1,
+    "seasons": 2
+   },
+   "pace": {
+    "mean": 0.146,
+    "low": -1.7753,
+    "high": 2.0672,
+    "seasons_up": 1,
+    "seasons": 2
+   },
+   "standings": {
+    "mean": 0.0904,
+    "low": -0.6649,
+    "high": 0.8456,
+    "seasons_up": 2,
+    "seasons": 2
+   },
+   "equal": {
+    "mean": 0.3849,
+    "low": 0.3068,
+    "high": 0.4629,
+    "seasons_up": 2,
+    "seasons": 2
+   }
+  },
+  "better_than_all_30_teams": {
+   "average": {
+    "mean": 0.0715,
+    "low": -0.0488,
+    "high": 0.1919,
+    "seasons_up": 2,
+    "seasons": 2
+   },
+   "ml": {
+    "mean": -0.0028,
+    "low": -0.0465,
+    "high": 0.0409,
+    "seasons_up": 1,
+    "seasons": 2
+   },
+   "pace": {
+    "mean": 0.146,
+    "low": -1.7753,
+    "high": 2.0672,
+    "seasons_up": 1,
+    "seasons": 2
+   },
+   "standings": {
+    "mean": 0.0904,
+    "low": -0.6649,
+    "high": 0.8456,
+    "seasons_up": 2,
+    "seasons": 2
+   },
+   "equal": {
+    "mean": 0.3849,
+    "low": 0.3068,
+    "high": 0.4629,
+    "seasons_up": 2,
+    "seasons": 2
+   }
+  },
+  "by_week": [
+   {
+    "week": 4,
+    "model": 1.996,
+    "average": 2.09,
+    "ml": 1.992,
+    "pace": 2.213,
+    "standings": 2.088,
+    "equal": 2.303
+   },
+   {
+    "week": 8,
+    "model": 1.917,
+    "average": 2.022,
+    "ml": 1.925,
+    "pace": 2.055,
+    "standings": 2.022,
+    "equal": 2.303
+   },
+   {
+    "week": 12,
+    "model": 1.949,
+    "average": 2.079,
+    "ml": 1.956,
+    "pace": 2.145,
+    "standings": 2.063,
+    "equal": 2.303
+   },
+   {
+    "week": 16,
+    "model": 1.808,
+    "average": 1.766,
+    "ml": 1.787,
+    "pace": 1.842,
+    "standings": 1.859,
+    "equal": 2.303
+   }
+  ],
+  "by_season": {
+   "2024-25": {
+    "model": 1.912,
+    "average": 1.974,
+    "ml": 1.905,
+    "pace": 1.906,
+    "standings": 1.943,
+    "equal": 2.303
+   },
+   "2025-26": {
+    "model": 1.924,
+    "average": 2.005,
+    "ml": 1.924,
+    "pace": 2.221,
+    "standings": 2.074,
+    "equal": 2.303
+   }
+  },
+  "calibration": {
+   "model": [
+    {
+     "n": 2445,
+     "said": 0.005,
+     "won": 0.008
+    },
+    {
+     "n": 1428,
+     "said": 0.034,
+     "won": 0.037
+    },
+    {
+     "n": 1777,
+     "said": 0.074,
+     "won": 0.082
+    },
+    {
+     "n": 1468,
+     "said": 0.123,
+     "won": 0.142
+    },
+    {
+     "n": 1030,
+     "said": 0.173,
+     "won": 0.161
+    },
+    {
+     "n": 639,
+     "said": 0.223,
+     "won": 0.232
+    },
+    {
+     "n": 373,
+     "said": 0.272,
+     "won": 0.276
+    },
+    {
+     "n": 324,
+     "said": 0.342,
+     "won": 0.256
+    }
+   ],
+   "average": [
+    {
+     "n": 2293,
+     "said": 0.006,
+     "won": 0.011
+    },
+    {
+     "n": 1467,
+     "said": 0.034,
+     "won": 0.042
+    },
+    {
+     "n": 1914,
+     "said": 0.074,
+     "won": 0.085
+    },
+    {
+     "n": 1475,
+     "said": 0.124,
+     "won": 0.138
+    },
+    {
+     "n": 1012,
+     "said": 0.173,
+     "won": 0.168
+    },
+    {
+     "n": 663,
+     "said": 0.222,
+     "won": 0.201
+    },
+    {
+     "n": 367,
+     "said": 0.272,
+     "won": 0.275
+    },
+    {
+     "n": 304,
+     "said": 0.34,
+     "won": 0.247
+    }
+   ],
+   "pace": [
+    {
+     "n": 3149,
+     "said": 0.005,
+     "won": 0.02
+    },
+    {
+     "n": 1213,
+     "said": 0.033,
+     "won": 0.065
+    },
+    {
+     "n": 1495,
+     "said": 0.073,
+     "won": 0.092
+    },
+    {
+     "n": 1097,
+     "said": 0.123,
+     "won": 0.127
+    },
+    {
+     "n": 939,
+     "said": 0.173,
+     "won": 0.166
+    },
+    {
+     "n": 648,
+     "said": 0.224,
+     "won": 0.19
+    },
+    {
+     "n": 453,
+     "said": 0.272,
+     "won": 0.203
+    },
+    {
+     "n": 445,
+     "said": 0.34,
+     "won": 0.256
+    },
+    {
+     "n": 111,
+     "said": 0.443,
+     "won": 0.297
+    }
+   ],
+   "ml": [
+    {
+     "n": 2346,
+     "said": 0.006,
+     "won": 0.006
+    },
+    {
+     "n": 1423,
+     "said": 0.034,
+     "won": 0.039
+    },
+    {
+     "n": 1863,
+     "said": 0.074,
+     "won": 0.082
+    },
+    {
+     "n": 1550,
+     "said": 0.123,
+     "won": 0.132
+    },
+    {
+     "n": 986,
+     "said": 0.173,
+     "won": 0.171
+    },
+    {
+     "n": 664,
+     "said": 0.222,
+     "won": 0.224
+    },
+    {
+     "n": 348,
+     "said": 0.273,
+     "won": 0.287
+    },
+    {
+     "n": 317,
+     "said": 0.342,
+     "won": 0.265
+    }
+   ]
+  }
+ },
+ "trades": {
+  "week": 8,
+  "teams": 720,
+  "before": 0.0806,
+  "promised": 0.0301,
+  "model": {
+   "title": {
+    "mean": 0.0028,
+    "low": -0.0325,
+    "high": 0.0381,
+    "seasons_up": 1,
+    "seasons": 2
+   },
+   "points": {
+    "mean": -26.8,
+    "low": -344.8,
+    "high": 291.1,
+    "seasons_up": 0,
+    "seasons": 2
+   },
+   "their_title": {
+    "mean": -0.0097,
+    "low": -0.2039,
+    "high": 0.1845,
+    "seasons_up": 1,
+    "seasons": 2
+   },
+   "their_points": {
+    "mean": 27.3,
+    "low": -273.6,
+    "high": 328.2,
+    "seasons_up": 2,
+    "seasons": 2
+   },
+   "helped": 0.484,
+   "made": 0.983
+  },
+  "simple": {
+   "title": {
+    "mean": 0.0264,
+    "low": -0.0619,
+    "high": 0.1147,
+    "seasons_up": 2,
+    "seasons": 2
+   },
+   "points": {
+    "mean": 49.3,
+    "low": -59.5,
+    "high": 158.0,
+    "seasons_up": 2,
+    "seasons": 2
+   },
+   "their_title": {
+    "mean": -0.0278,
+    "low": -0.0278,
+    "high": -0.0278,
+    "seasons_up": 0,
+    "seasons": 2
+   },
+   "their_points": {
+    "mean": -49.2,
+    "low": -163.2,
+    "high": 64.7,
+    "seasons_up": 0,
+    "seasons": 2
+   },
+   "helped": 0.59,
+   "made": 1.0
+  },
+  "random": {
+   "title": {
+    "mean": 0.0097,
+    "low": -0.1845,
+    "high": 0.2039,
+    "seasons_up": 1,
+    "seasons": 2
+   },
+   "points": {
+    "mean": -10.6,
+    "low": -76.9,
+    "high": 55.7,
+    "seasons_up": 0,
+    "seasons": 2
+   },
+   "their_title": {
+    "mean": -0.0111,
+    "low": -0.0817,
+    "high": 0.0595,
+    "seasons_up": 0,
+    "seasons": 2
+   },
+   "their_points": {
+    "mean": 10.0,
+    "low": -57.4,
+    "high": 77.4,
+    "seasons_up": 2,
+    "seasons": 2
+   },
+   "helped": 0.486,
+   "made": 1.0
+  },
+  "model_minus_simple": {
+   "title": {
+    "mean": -0.0236,
+    "low": -0.1472,
+    "high": 0.1,
+    "seasons_up": 0,
+    "seasons": 2
+   },
+   "points": {
+    "mean": -76.1,
+    "low": -502.8,
+    "high": 350.6,
+    "seasons_up": 0,
+    "seasons": 2
+   }
+  },
+  "by_season": {
+   "2024-25": {
+    "model": 0.0,
+    "simple": 0.0333,
+    "random": 0.025
+   },
+   "2025-26": {
+    "model": 0.0056,
+    "simple": 0.0194,
+    "random": -0.0056
+   }
+  }
+ }
+}

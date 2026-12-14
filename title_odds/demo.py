@@ -75,6 +75,7 @@ def track_record():
     """Copy the saved exam results next to the demo, so the page can show them without a server."""
     results = OUT.parent.parent.parent / "results"
     exam = json.loads((results / "backtest.json").read_text())
+    exam["tuning_trades"] = json.loads((results / "tuning.json").read_text())["trades"]
     if (results / "ml.json").exists():
         exam["ml"] = json.loads((results / "ml.json").read_text())
     (OUT.parent / "backtest.js").write_text("window.BACKTEST = " + json.dumps(exam, separators=(",", ":")) + ";\n")
