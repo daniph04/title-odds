@@ -41,6 +41,19 @@ class Player:
         return self.games[:bisect.bisect_left(self.days, day)]
 
 
+def fantasy_weeks(sched):
+    """Monday to Sunday. The All-Star week joins the next one when the break leaves it short of games,
+    as it does in recent seasons. sched: {NBA team: days with a game}"""
+    last = max(d for s in sched.values() for d in s)
+    raw = [list(range(d, d + 7)) for d in range(0, last + 1, 7)]
+    count = [sum(d in s for s in sched.values() for d in w) for w in raw]
+    usual = sorted(count)[len(count) // 2]
+    short = min(range(14, min(20, len(raw) - 2)), key=lambda k: count[k], default=None)
+    if short is not None and count[short] < 0.75 * usual:
+        raw[short:short + 2] = [raw[short] + raw[short + 1]]
+    return raw
+
+
 class Season:
     """One NBA season. Day 0 is the Monday of opening week."""
 
@@ -80,17 +93,8 @@ class Season:
         return self.monday + dt.timedelta(days=day)
 
     def _weeks(self):
-        """Fantasy weeks. The All-Star week joins the next one when the break is long enough to leave it
-        short of games (it is in recent seasons), and the last NBA week is dropped because most leagues
-        end before teams start resting everybody."""
-        last = max(d for s in self.sched.values() for d in s)
-        raw = [list(range(d, d + 7)) for d in range(0, last + 1, 7)]
-        count = [sum(d in s for s in self.sched.values() for d in w) for w in raw]
-        usual = sorted(count)[len(count) // 2]
-        short = min(range(14, min(20, len(raw) - 2)), key=lambda k: count[k], default=None)
-        if short is not None and count[short] < 0.75 * usual:
-            raw[short:short + 2] = [raw[short] + raw[short + 1]]
-        return raw[:-1]
+        """The last NBA week is dropped: most leagues end before teams start resting everybody."""
+        return fantasy_weeks(self.sched)[:-1]
 
     @property
     def playoff_weeks(self):

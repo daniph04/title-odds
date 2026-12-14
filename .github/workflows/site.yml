@@ -1,0 +1,35 @@
+# Publishes docs/ with this season's players, every morning of the NBA season and after every push.
+name: site
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "15 10 * 10-12,1-4 *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: site
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - uses: actions/cache@v6       # last season never changes
+        with:
+          path: .cache/season_2026.json
+          key: season-2026
+      - run: python -m title_odds live
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs
+      - id: deploy
+        uses: actions/deploy-pages@v5

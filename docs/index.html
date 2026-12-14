@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Title Odds</title>
-<meta name="description" content="Who wins your fantasy basketball league, and which trade changes that. Runs in your browser, graded on two seasons it never saw.">
+<meta name="description" content="Who wins your fantasy basketball league, and which trade changes that. Runs in your browser, graded on 11 seasons it never saw.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c96442' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M3 17C6 5 14 3 19 11'/%3E%3Cpath d='M15 16h7M16.5 16l1 5h2l1-5'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 <script>try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
@@ -23,10 +23,12 @@
       <button class="nav" id="nav-record"><svg viewBox="0 0 24 24"><path d="M4 19h16M7 15l4-5 3 3 5-7"/></svg>Track record</button>
       <button class="nav" id="nav-roster"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.4 2.6-5 5.500-5s4.900 1.600 5.500 5M15.500 5.200a3 3 0 010 5.600M17 14.300c2 .6 3.200 2.100 3.600 4.700"/></svg>Your roster</button>
     </nav>
-    <h2 class="label">Demo leagues</h2>
+    <h2 class="label">Your league</h2>
+    <div id="mine" class="leagues"></div>
+    <h2 class="label">Examples, 2023-24 season</h2>
     <div id="leagues" class="leagues"></div>
     <div class="side-foot">
-      <p>Made-up teams and drafts. Real 2023-24 box scores.</p>
+      <p>The examples are made-up teams with real box scores.</p>
       <button class="nav" id="theme"><svg viewBox="0 0 24 24"><path d="M19.500 14.500A8 8 0 019.500 4.500a8 8 0 1010 10z"/></svg><span>Dark mode</span></button>
     </div>
   </aside>
@@ -36,9 +38,29 @@
     <header class="top">
       <button class="icon only-small" id="open-side" aria-label="Open menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
       <span id="crumb"></span>
+      <button class="btn quiet" id="update" type="button" hidden>Update</button>
     </header>
     <div class="scroll" id="scroll">
       <section class="home" id="home"><h1 id="hello"></h1><p id="hello-sub"></p></section>
+      <section class="connect" id="connect" hidden>
+        <h1>Who wins your league?</h1>
+        <p>Connect your ESPN league. You get every team's chance to win the title, and the trade that helps you most.</p>
+        <form id="link-form" autocomplete="off">
+          <input id="link" type="text" inputmode="url" spellcheck="false" aria-label="ESPN league link" placeholder="Paste your ESPN league link">
+          <button class="btn main-act" id="link-go">Connect</button>
+        </form>
+        <p class="note" id="link-note" role="status"></p>
+        <div class="private" id="private" hidden>
+          <h2>Your league is private, so ESPN only shows it to you</h2>
+          <ol>
+            <li><a id="raw" class="btn" target="_blank" rel="noreferrer">Open your league's data</a><span>A page full of code opens. Sign in to ESPN first if it says you can't see it.</span></li>
+            <li><span id="copy">Select everything and copy it: <kbd id="k1"></kbd> then <kbd id="k2"></kbd>.</span></li>
+            <li><textarea id="paste" rows="1" aria-label="League data" placeholder="Paste it here"></textarea></li>
+          </ol>
+          <p class="note">Or ask your league manager to make the league public in its ESPN settings. Then the link is enough.</p>
+        </div>
+        <div class="acts" id="connect-acts"></div>
+      </section>
       <div class="thread" id="thread" aria-live="polite"></div>
     </div>
     <div class="dock">
@@ -64,6 +86,7 @@
 <script src="data/demo.js"></script>
 <script src="data/backtest.js"></script>
 <script src="engine.js"></script>
+<script src="espn.js"></script>
 <script src="charts.js"></script>
 <script src="app.js"></script>
 </body>

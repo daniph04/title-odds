@@ -2,15 +2,24 @@
 
 **Who wins your fantasy basketball league, and which trade changes that.**
 
-It plays the rest of your season thousands of times and gives every team a chance to win the title. Then it looks for the trade that moves yours the most. It was graded on 11 NBA seasons it had never seen.
+Connect your ESPN league. It plays the rest of the season thousands of times and gives every team a chance to win the title. Then it looks for the trade that moves yours the most. It was graded on 11 NBA seasons it had never seen.
 
 ![The dashboard: a suggested trade on the left, the track record on the right](docs/screenshot.png)
 
 ## Try it
 
-Clone the repo and open `docs/index.html`. There is nothing to install and no server: the simulator runs in the browser tab.
+Clone the repo, run `python -m title_odds live` to get this season's players, and open `docs/index.html`. There is nothing to install and no server: the simulator runs in the browser tab.
 
-The demo has eight made-up leagues on the real 2023-24 season. Ask who wins, type a trade, and then check what really happened.
+**Your own league.** Paste your ESPN league link.
+
+- If the league is public, that is all.
+- If it is private, the page gives you a link to your league's data. Open it where you are signed in to ESPN, copy the text and paste it back.
+
+It never asks for a password or a cookie. Your league is kept in your browser and sent nowhere.
+
+It works for NBA head-to-head points leagues, with your league's own scoring, lineup slots, playoff format and calendar. It does not work for category leagues, or once your playoffs have started.
+
+**Examples.** There are also eight made-up leagues on the real 2023-24 season. Type a trade, then check what really happened.
 
 ## Does it work?
 
@@ -49,7 +58,7 @@ All the numbers are in [`results/`](results), season by season.
 - **Against season averages the edge is thin.** It won 9 of 11 seasons. On the five seasons with all 30 teams, the range includes zero.
 - **It is too gloomy about old seasons.** It expected players to appear in 75% of games up to 2018-19, and they played 81%. Stars rest more now than then.
 - **A good trade has a loser.** The other manager gave up 2.6 points of title odds on average.
-- **It does not read the injury report.** It only knows how many games a player has missed.
+- **Injuries are its weak spot.** In the exam it only knew how many games a player had missed. For a real league it also uses the return dates ESPN publishes, and that part is untested because nobody kept the old ones.
 - **Rosters are frozen after the forecast.** No pickups, no injury slots, and the other manager always says yes.
 - **Some data is gone.** ESPN has no Chicago or New Orleans box scores from 2012-13 to 2017-18, so those six seasons were played with 28 teams. Six more seasons had too many holes and were left out by a rule set beforehand.
 
@@ -75,7 +84,8 @@ Before the exam, a separate AI agent that had not written the code got one job: 
 Python 3.10 or newer, standard library only. The first run downloads box scores from ESPN's public pages into `.cache/`, with no account.
 
 ```
-python -m unittest              # 12 tests, no downloads
+python -m unittest              # 18 tests, no downloads
+python -m title_odds live       # this season as of today, for real leagues
 python -m title_odds demo       # rebuild the dashboard data
 python -m title_odds backtest   # the whole exam, a few minutes plus downloads
 python -m title_odds fit        # fit the constants again
@@ -86,7 +96,7 @@ The machine learning experiment needs `pip install -r research/requirements.txt`
 | | |
 |---|---|
 | `title_odds/` | The engine: data, model, lineups, simulation, trades, backtest |
-| `docs/` | The dashboard, plain HTML and JavaScript |
+| `docs/` | The dashboard, plain HTML and JavaScript. `espn.js` reads a real league |
 | `research/ml.py` | The machine learning experiment |
 | `results/` | The exam (`backtest.json`, `ml.json`) and the same test on the tuning seasons (`tuning.json`) |
 | `tests/` | Includes one that wrecks the future and checks the forecast does not move, and one that checks Python and JavaScript agree |

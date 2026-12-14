@@ -7,3 +7,4 @@ my_league.json
 .venv/
 node_modules/
 results/*.tmp
+docs/data/now.js

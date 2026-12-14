@@ -1,7 +1,8 @@
 (function () {
   "use strict";
   const { el, card, bars, lines, calibration, table } = Charts;
-  const D = window.DEMO, B = window.BACKTEST, E = new TitleOdds.Engine(D);
+  const DEMO = window.DEMO, B = window.BACKTEST;
+  let D = DEMO, E = new TitleOdds.Engine(D);
   const $ = (id) => document.getElementById(id);
   const ACCENT = "var(--accent)", SECOND = "var(--second)", MUTE = "var(--mute)";
   const N = 4000;
@@ -28,7 +29,15 @@
     odds = E.titleOdds(L, means, N);
     ms = performance.now() - t;
   }
+  // data is the demo or a connected league. Both have the same shape.
+  function open(data, league, team) {
+    if (data !== D) { D = data; E = new TitleOdds.Engine(D); index = names(); }
+    S.team = team;
+    load(league);
+  }
   function load(league) {
+    $("main").classList.remove("connecting");
+    $("connect").hidden = true;
     S.league = league;
     L = D.leagues[league];
     rosters = L.rosters.map((r) => r.slice());
@@ -38,6 +47,8 @@
     paint();
   }
   const name = (t) => D.names[t];
+  const record = (t) => (L.records ? L.records[t] : `${L.wins[t]}–${D.cut - L.wins[t]}`);
+  const truth = () => (D.live ? null : btn("What really happened?", () => ask("What really happened?")));
   const who = (pid) => D.players[pid];
   const teamOf = (pid) => rosters.findIndex((r) => r.includes(pid));
   const standing = () => rosters.map((_, t) => t).sort((a, b) => L.wins[b] - L.wins[a] || L.points[b] - L.points[a]);
@@ -63,13 +74,13 @@
   // ---------- answers ----------
   function oddsCard(now, before) {
     const order = now.map((_, t) => t).sort((a, b) => now[b].title - now[a].title);
-    return card("Title odds", `${date(E.first)}, after ${D.cut} weeks. ${rosters.length} teams, top ${D.rules.playoffTeams} make the playoffs.`, null,
+    return card("Title odds", `${date(E.first)}, ${D.live ? `week ${D.cut + 1}` : `after ${D.cut} weeks`}. ${rosters.length} teams, top ${D.rules.playoffTeams} make the playoffs.`, null,
       bars(order.map((t) => ({
-        name: name(t), note: `${L.wins[t]}–${D.cut - L.wins[t]}`, value: now[t].title, text: pct(now[t].title),
+        name: name(t), note: record(t), value: now[t].title, text: pct(now[t].title),
         color: t === S.team ? ACCENT : MUTE, on: t === S.team,
         tip: [[pct(now[t].title), "win the title"], [pct(now[t].final), "reach the final"], [pct(now[t].playoffs), "make the playoffs"]],
       }))),
-      () => table(["Team", "Record", "Playoffs", "Final", "Title"], order.map((t) => [name(t), `${L.wins[t]}–${D.cut - L.wins[t]}`, pct(now[t].playoffs), pct(now[t].final), pct(now[t].title)]), order.indexOf(S.team)));
+      () => table(["Team", "Record", "Playoffs", "Final", "Title"], order.map((t) => [name(t), record(t), pct(now[t].playoffs), pct(now[t].final), pct(now[t].title)]), order.indexOf(S.team)));
   }
 
   function askOdds(q) {
@@ -82,7 +93,7 @@
       ? ` You sit ${ordinal(place)} in the table, but your roster looks weaker from here than your record does.`
       : ` You sit only ${ordinal(place)} in the table, but your roster is better than that.`;
     reply(q, [ran(`Played the rest of the season ${N.toLocaleString("en-US")} times in ${Math.round(ms)} ms`), say(lead + why), oddsCard(odds),
-      acts(btn("Find me a trade", () => ask("Find me a trade"), true), btn("What really happened?", () => ask("What really happened?")))]);
+      acts(btn("Find me a trade", () => ask("Find me a trade"), true), truth())]);
   }
 
   function tradeNodes(r) {
@@ -110,11 +121,11 @@
         { name: name(t), value: odds[t].title, text: pct(odds[t].title), color: MUTE, tip: [[pct(odds[t].title), "before", MUTE], [pct(r.odds[t].title), "after", ACCENT]] },
         { name: "", value: r.odds[t].title, text: pct(r.odds[t].title), color: ACCENT, on: true, tip: [[pct(odds[t].title), "before", MUTE], [pct(r.odds[t].title), "after", ACCENT]] }]), top),
       () => table(["Team", "Before", "After", "Change"], odds.map((_, t) => t).sort((x, y) => r.odds[y].title - r.odds[x].title).map((t) => [name(t), pct(odds[t].title), pct(r.odds[t].title), pts(r.odds[t].title - odds[t].title)])));
-    const make = btn("Make this trade", () => {
+    const make = btn(D.live ? "Pretend it happened" : "Make this trade", () => {
       rosters = r.rosters; moves.push([r.give, r.get]); solve();
       ask("Who wins now?");
     }, true);
-    return [duel, move, acts(make, btn("What really happened?", () => ask("What really happened?")))];
+    return [duel, move, acts(make, truth())];
   }
   const tradeName = (r) => `Trade ${who(r.give).name} for ${who(r.get).name}`;
 
@@ -133,6 +144,7 @@
       if (pb.games !== pa.games) why.push(`has ${Math.abs(pb.games - pa.games)} ${pb.games > pa.games ? "more" : "fewer"} playoff game${Math.abs(pb.games - pa.games) > 1 ? "s" : ""}`);
       if (why.length) { if (!why[0].startsWith(b.name)) why[0] = `${b.name} ${why[0]}`; t += ` ${why.length > 1 ? why.slice(0, -1).join(", ") + " and " + why[why.length - 1] : why[0]}.`; }
     }
+    for (const p of [b, a]) if (p.out || p.back) t += ` ${p.name} is hurt${p.back ? ` and should be back around ${date(p.back)}` : " and ESPN gives no return date, so check the news first"}.`;
     if (gap > 2) t += ` But his season average is ${one(gap)} higher than your player's, so ${name(r.them)} would be wrong to say yes.`;
     return t;
   }
@@ -143,6 +155,7 @@
   }
 
   function askBest(q) {
+    if (D.noTrades) return reply(q, [say("**Your league's trade deadline has passed.** You can still type a trade to see what it would have done.")]);
     const t0 = performance.now(), all = E.evenTrades(rosters, S.team), short = all.slice(0, 8);
     const done = short.map((t) => E.judge(L, rosters, means, odds, S.team, t, N)).sort((a, b) => b.gain - a.gain);
     const log = ran(`Compared ${all.length} even trades and simulated the best ${short.length} in ${Math.round(performance.now() - t0)} ms`);
@@ -155,6 +168,7 @@
   }
 
   function askTruth(q) {
+    if (D.live) return reply(q, [say("**Nobody knows yet.** Your season is still being played. The examples are finished seasons, so there you can check the forecast against the real champion.")]);
     const real = E.replay(L, rosters), me = S.team, base = moves.length ? E.replay(L, L.rosters) : null;
     const champ = real.champion, said = odds[champ].title, rank = odds.map((_, t) => t).sort((a, b) => odds[b].title - odds[a].title).indexOf(champ) + 1;
     let t = champ === me ? "**You won the title.** " : `**${name(champ)} won the title.** `;
@@ -180,7 +194,7 @@
   function askPlayer(q, pid) {
     const p = who(pid), t = teamOf(pid), f = E.playoff(pid), v = Object.entries(E.values(pid)).map(([d, x]) => [+d, x]);
     const weeks = E.left.map((w) => ({ w, g: v.filter(([d]) => D.weeks[w].includes(d)) }));
-    const health = p.streak === 0 ? "played in his team's last game" : `has missed his team's last ${p.streak} game${p.streak > 1 ? "s" : ""}`;
+    const health = p.back ? `is out until about ${date(p.back)}` : p.out ? "is listed as out by ESPN" : !p.games ? "has not played yet" : p.streak === 0 ? "played in his team's last game" : `has missed his team's last ${p.streak} game${p.streak > 1 ? "s" : ""}`;
     const owner = t === S.team ? "your roster" : t < 0 ? "nobody's roster" : name(t);
     reply(q, [say(`**${p.name} projects at ${one(p.mean)} points a game.** He is on ${owner}, averages ${p.average == null ? "n/a" : one(p.average)} this season and ${health}. In the playoff weeks he has ${f.games} games and about a ${pct(f.chance)} chance to play each one.`),
       card("Expected points by fantasy week", "Games on the schedule times the chance he plays them.", null,
@@ -251,7 +265,7 @@
         `ESPN has lost every Chicago and New Orleans game from 2012-13 to 2017-18. Those ${B.lost_teams.length} seasons were played with 28 teams.`,
         `On the two tuning seasons, the most recent ones, its trades barely helped: ${pts(B.tuning_trades.model.title.mean)} points of title odds, against ${pts(B.tuning_trades.simple.title.mean)} for the rule of thumb.`,
         "Rosters are frozen after the forecast. No pickups, no injury slots, no rival reacting.",
-        "It sees how many games a player has missed, not the injury report.",
+        "In the exam it saw how many games a player had missed, not the injury report. For a connected league it also uses ESPN's return dates, and nobody kept the old ones to test that.",
         "It assumes the other manager says yes.",
       ].map((x) => el("li", {}, x)))),
     ].filter(Boolean));
@@ -264,10 +278,11 @@
   const closePanel = () => { $("panel").hidden = true; };
 
   // ---------- understanding the question ----------
-  const index = Object.entries(D.players).map(([pid, p]) => {
+  const names = () => Object.entries(D.players).map(([pid, p]) => {
     const full = plain(p.name), parts = full.split(" ").filter((x) => !/^(jr|sr|ii|iii|iv)\.?$/.test(x));
     return { pid, full, last: parts.slice(1).join(" ") || full, first: parts[0] };
   });
+  let index = names();
   function players(text) {
     const t = " " + plain(text) + " ", here = new Set(rosters.flat());
     const hits = [];
@@ -313,7 +328,7 @@
     if (/trade|swap|deal|improve|better|find/.test(t)) return askBest(q);
     if (/win|odds|chance|title|who|favou?rite|champion|playoff/.test(t)) return askOdds(q);
     reply(q, [say("**I don't know that one.** This is a simulator with a short list of questions, not a chatbot. It can give your title odds, judge a one-for-one trade, find you a better one, describe a player, or tell you what really happened."),
-      acts(...CHIPS.map(([c]) => btn(c, () => ask(c))))]);
+      acts(...chips().map((c) => btn(c, () => ask(c))))]);
   }
   function bestFor(pid) {
     const c = E.evenTrades(rosters, S.team, 3, .3).find((t) => t.give === pid);
@@ -362,21 +377,111 @@
   $("ask-form").addEventListener("submit", (e) => { e.preventDefault(); submit(); });
 
   // ---------- frame ----------
-  const CHIPS = [["Who wins the title?"], ["Find me a trade"], ["What really happened?"], ["Can I trust this?"]];
+  const CHIPS = ["Who wins the title?", "Find me a trade", "What really happened?", "Can I trust this?"];
+  const chips = () => (D.live ? CHIPS.map((c) => (c === CHIPS[2] ? "Show my roster" : c)) : CHIPS);
   const closeSide = () => $("side").classList.remove("open");
   function paint() {
     $("hello").textContent = "Who wins your league?";
     $("hello-sub").textContent = `It is ${date(E.first)}, ${D.season} season. You run ${name(S.team)}, ${ordinal(standing().indexOf(S.team) + 1)} of ${rosters.length}. Ask for your title odds, or try a trade.`;
-    $("crumb").textContent = `League ${S.league + 1}`;
+    $("crumb").textContent = D.live ? `${D.title}, ${date(D.today)}` : `Example league ${S.league + 1}`;
+    $("update").hidden = !D.live;
+    if (D.live && D.missing.length) $("hello-sub").textContent += ` Your league also scores ${[...new Set(D.missing)].join(", ")}, which I can't count.`;
+    if (D.live && D.divisions > 1) $("hello-sub").textContent += " I rank the playoffs without divisions.";
     $("team").replaceChildren(...D.names.map((n, t) => el("option", { value: t }, n)));
     $("team").value = S.team;
-    $("leagues").replaceChildren(...D.leagues.map((l, i) => el("button", { class: "league", type: "button", "aria-current": String(i === S.league), onclick: () => { closeSide(); load(i); } }, `League ${i + 1}`, el("small", {}, `${name(l.path[0].indexOf(Math.max(...l.path[0])))}`))));
-    $("chips").replaceChildren(...CHIPS.map(([c]) => el("button", { type: "button", onclick: () => ask(c) }, c)));
+    $("leagues").replaceChildren(...DEMO.leagues.map((l, i) => el("button", { class: "league", type: "button", "aria-current": String(!D.live && i === S.league), onclick: () => { closeSide(); open(DEMO, i, D.live ? 0 : S.team); } }, `League ${i + 1}`, el("small", {}, DEMO.names[l.path[0].indexOf(Math.max(...l.path[0]))]))));
+    paintMine();
+    $("chips").replaceChildren(...chips().map((c) => el("button", { type: "button", onclick: () => ask(c) }, c)));
   }
-  $("team").addEventListener("change", (e) => { S.team = +e.target.value; load(S.league); });
-  $("new").addEventListener("click", () => { closeSide(); load(S.league); input.focus(); });
+
+  // ---------- your league ----------
+  // What ESPN says is turned into team names, rosters and scores. Only that is kept, and only in this browser.
+  let mine = null, asked = null;
+  const KEY = "league", sets = (k, v) => (v instanceof Set ? [...v] : v);
+  function remember() { try { mine ? localStorage.setItem(KEY, JSON.stringify(mine, sets)) : localStorage.removeItem(KEY); } catch (e) { /* private window */ } }
+  function recall() {
+    try {
+      const m = JSON.parse(localStorage.getItem(KEY));
+      for (const pid in m.data.players) m.data.players[pid].slots = new Set(m.data.players[pid].slots);
+      return m;
+    } catch (e) { return null; }
+  }
+  const season = () => window.NOW ? Promise.resolve(window.NOW) : new Promise((ok, no) => {
+    const fail = () => no(new Espn.Problem("This copy has no player data for the current season. Run: python -m title_odds live"));
+    document.head.append(el("script", { src: `data/now.js?${new Date().toISOString().slice(0, 13)}`, onload: () => (window.NOW ? ok(window.NOW) : fail()), onerror: fail }));
+  });
+  const note = (text, bad) => { $("link-note").textContent = text; $("link-note").classList.toggle("bad", !!bad); };
+
+  function paintMine() {
+    $("mine").replaceChildren(mine
+      ? el("button", { class: "league", type: "button", "aria-current": String(!!D.live), onclick: () => { closeSide(); open(mine.data, 0, mine.team); } }, mine.data.title, el("small", {}, mine.team < 0 ? "" : mine.data.names[mine.team]))
+      : el("button", { class: "league add", type: "button", onclick: () => { closeSide(); showConnect(); } }, "Connect your league"));
+  }
+  function showConnect() {
+    asked = null;
+    $("main").classList.add("idle", "connecting");
+    $("connect").hidden = false;
+    $("home").hidden = true;
+    $("thread").replaceChildren();
+    $("private").hidden = true;
+    $("update").hidden = true;
+    $("crumb").textContent = "";
+    note("No password, no account. Your league stays in this browser.");
+    $("connect-acts").replaceChildren(btn("Look at an example first", () => open(DEMO, 0, 0)), ...(mine ? [btn("Forget this league", () => { mine = null; remember(); showConnect(); })] : []));
+    $("link").value = mine ? mine.link : "";
+    for (const b of $("leagues").children) b.setAttribute("aria-current", "false");
+    paintMine();
+  }
+  function finish(raw) {
+    const data = Espn.convert(raw, window.NOW), same = mine && mine.id === asked.id ? mine.data.teamIds[mine.team] : null;
+    mine = { id: asked.id, link: asked.link, data, team: data.teamIds.indexOf(asked.team || same) };
+    remember();
+    open(data, 0, Math.max(0, mine.team));
+    if (mine.team >= 0) return ask("Who wins the title?");
+    reply(`Connected: ${data.title}`, [say("**Which team is yours?**"), acts(...data.names.map((n, t) => btn(n, () => { pickTeam(t); ask("Who wins the title?"); })))]);
+  }
+  function pickTeam(t) {
+    S.team = t;
+    if (D.live) { mine.team = t; remember(); }
+    load(S.league);
+  }
+  async function connect(link) {
+    $("link-go").disabled = true;
+    $("private").hidden = true;
+    note("Reading your league…");
+    try {
+      asked = { link, ...Espn.parseLink(link) };
+      const now = await season(), raw = await Espn.read(asked.id, now.year);
+      if (raw) return finish(raw);
+      note("");
+      $("raw").href = Espn.url(asked.id, now.year);
+      $("private").hidden = false;
+      $("raw").focus();
+    } catch (e) {
+      if (!(e instanceof Espn.Problem)) console.error(e);
+      note(e instanceof Espn.Problem ? e.message : "I could not read that league. Something in it is different from the ones I know.", true);
+    } finally { $("link-go").disabled = false; }
+  }
+  function pasted(text) {
+    $("paste").value = "";
+    try { finish(Espn.parsePaste(text)); } catch (e) {
+      if (!(e instanceof Espn.Problem)) console.error(e);
+      note(e instanceof Espn.Problem ? e.message : "I could not read that league. Something in it is different from the ones I know.", true);
+    }
+  }
+  const cmd = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl+";
+  $("k1").textContent = cmd + "A";
+  $("k2").textContent = cmd + "C";
+  if (matchMedia("(pointer: coarse)").matches) $("copy").textContent = "Select all the text and copy it. It is a lot of text, so a computer is easier.";
+  $("link-form").addEventListener("submit", (e) => { e.preventDefault(); connect($("link").value); });
+  $("paste").addEventListener("paste", (e) => { e.preventDefault(); pasted(e.clipboardData.getData("text")); });
+  $("paste").addEventListener("input", () => { if ($("paste").value.length > 1000) pasted($("paste").value); });
+  $("update").addEventListener("click", () => { const link = mine.link; showConnect(); connect(link); });
+
+  $("team").addEventListener("change", (e) => pickTeam(+e.target.value));
+  $("new").addEventListener("click", () => { closeSide(); if (!$("connect").hidden) return $("link").focus(); load(S.league); input.focus(); });
   $("nav-record").addEventListener("click", openRecord);
-  $("nav-roster").addEventListener("click", () => { closeSide(); ask("Show my roster"); });
+  $("nav-roster").addEventListener("click", () => { closeSide(); if ($("connect").hidden) ask("Show my roster"); else $("link").focus(); });
   $("close-panel").addEventListener("click", () => { closePanel(); $("nav-record").focus(); });
   $("open-side").addEventListener("click", () => { $("side").classList.add("open"); $("close-side").focus(); });
   $("close-side").addEventListener("click", closeSide);
@@ -394,9 +499,12 @@
 
   paintTheme();
   load(0);
+  mine = recall();
+  if (mine) open(mine.data, 0, Math.max(0, mine.team));
+  else if (!location.hash) showConnect();
   // A link can open with a question already asked: index.html#q=Find me a trade&record
   const [first, ...flags] = decodeURIComponent(location.hash.slice(1)).split("&");
   if (flags.includes("record")) openRecord();
   if (first.startsWith("q=")) ask(first.slice(2));
-  if (matchMedia("(hover: hover)").matches) input.focus();
+  if (matchMedia("(hover: hover)").matches) ($("connect").hidden ? input : $("link")).focus();
 })();

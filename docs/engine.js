@@ -45,33 +45,40 @@
   class Engine {
     constructor(demo) {
       this.d = demo;
-      this.first = demo.weeks[demo.cut][0];
+      this.first = demo.first ?? demo.weeks[demo.cut][0];       // the morning of the forecast
+      this.from = demo.from ?? this.first;                      // first day that still counts
       this.left = demo.weeks.map((_, w) => w).slice(demo.cut);
       this.slots = {};
       for (const p in demo.eligible) this.slots[p] = new Set(demo.eligible[p]);
       this.memo = {};
       this.playoffDays = new Set(demo.playoffWeeks.flatMap((w) => demo.weeks[w]));
+      const { roundWeeks } = demo.rules, pw = demo.playoffWeeks.map((w) => w - demo.cut);
+      this.rounds = demo.rounds ? demo.rounds.map((r) => r.map((w) => w - demo.cut)) : [pw.slice(0, roundWeeks), pw.slice(roundWeeks)];
+      // A week that has already started: fewer games left, so each one weighs more.
+      const now = demo.weeks[demo.cut], left = now.filter((d) => d >= this.from).length;
+      this.partial = left ? Math.sqrt(now.length / left) : 0;
     }
 
     player(pid) { return this.d.players[pid]; }
-    slotsOf(pid) { return this.slots[this.player(pid).pos] || this.slots.F; }
+    slotsOf(pid) { const p = this.player(pid); return p.slots || this.slots[p.pos] || this.slots.F; }
     chance(pid, day) {
       const p = this.player(pid);
-      return playProbability(day - this.first, p.streak, p.rate, this.d.params);
+      if (p.back && day < p.back) return 0;                     // on the injury list with a return date
+      return playProbability(Math.max(0, day - this.first), p.streak, p.rate, this.d.params);
     }
 
     // Expected points for every game left on his team's schedule: {day: points}
     values(pid) {
       if (!this.memo[pid]) {
         const p = this.player(pid), v = {};
-        for (const day of this.d.nba[p.team]) v[day] = p.mean * this.chance(pid, day);
+        for (const day of this.d.nba[p.team] || []) if (day >= this.from) v[day] = p.mean * this.chance(pid, day);
         this.memo[pid] = v;
       }
       return this.memo[pid];
     }
 
     playoff(pid) {
-      const p = this.player(pid), days = this.d.nba[p.team].filter((d) => this.playoffDays.has(d));
+      const p = this.player(pid), days = (this.d.nba[p.team] || []).filter((d) => this.playoffDays.has(d));
       const v = this.values(pid);
       return { games: days.length, points: days.reduce((s, d) => s + v[d], 0),
                chance: days.length ? days.reduce((s, d) => s + this.chance(pid, d), 0) / days.length : 0 };
@@ -101,21 +108,23 @@
       };
       const out = means.map(() => ({ title: 0, final: 0, playoffs: 0 }));
       const score = new Float64Array(T * W), wins = new Float64Array(T), pts = new Float64Array(T);
-      const order = [...Array(T).keys()];
+      const order = [...Array(T).keys()], played = league.played || [];
+      const beaten = league.beaten && Array.from(league.beaten, () => new Float64Array(T));
       for (let k = 0; k < n; k++) {
         for (let t = 0; t < T; t++) {
           let level = 1 + start * gauss();
           for (let w = 0; w < W; w++) {
             level += drift * gauss();
-            score[t * W + w] = means[t][w] * (level + week * gauss());
+            score[t * W + w] = means[t][w] * (level + week * (w ? 1 : this.partial) * gauss()) + (w ? 0 : played[t] || 0);
           }
         }
-        for (let t = 0; t < T; t++) { wins[t] = league.wins[t]; pts[t] = league.points[t]; }
+        for (let t = 0; t < T; t++) { wins[t] = league.wins[t]; pts[t] = league.points[t]; if (beaten) beaten[t].set(league.beaten[t]); }
         for (const [w, a, b] of reg) {
           const x = score[a * W + w], y = score[b * W + w];
           pts[a] += x; pts[b] += y; wins[x > y ? a : b]++;
+          if (beaten) beaten[x > y ? a : b][x > y ? b : a]++;
         }
-        const r = this.bracket(order, wins, pts, (t, w) => score[t * W + w]);
+        const r = this.bracket(order, wins, pts, (t, w) => score[t * W + w], beaten);
         for (const t of r.top) out[t].playoffs++;
         for (const t of r.finalists) out[t].final++;
         out[r.champion].title++;
@@ -124,17 +133,39 @@
       return out;
     }
 
-    bracket(order, wins, pts, score) {
+    // Seeds by wins, then head to head if the league breaks ties that way (beaten), then points.
+    bracket(order, wins, pts, score, beaten) {
       order.sort((a, b) => wins[b] - wins[a] || pts[b] - pts[a]);
-      const { playoffTeams, roundWeeks } = this.d.rules, top = order.slice(0, playoffTeams);
-      const pw = this.d.playoffWeeks.map((w) => w - this.d.cut);
-      const rounds = [pw.slice(0, roundWeeks), pw.slice(roundWeeks)];
-      const sum = (t, ws) => ws.reduce((s, w) => s + score(t, w), 0);
-      const beat = (a, b, ws) => (sum(a, ws) >= sum(b, ws) ? a : b);
-      let a = beat(top[0], top[3], rounds[0]), b = beat(top[1], top[2], rounds[0]);
-      const finalists = [a, b];
-      if (top.indexOf(a) > top.indexOf(b)) [a, b] = [b, a];
-      return { champion: beat(a, b, rounds[1]), finalists, top };
+      if (beaten) {
+        for (let i = 0, j; i < order.length; i = j) {
+          for (j = i + 1; j < order.length && wins[order[j]] === wins[order[i]];) j++;
+          if (j - i < 2) continue;
+          const tied = order.slice(i, j), edge = {};
+          for (const a of tied) edge[a] = tied.reduce((s, b) => s + beaten[a][b] - beaten[b][a], 0);
+          tied.sort((a, b) => edge[b] - edge[a] || pts[b] - pts[a]).forEach((t, k) => { order[i + k] = t; });
+        }
+      }
+      const top = order.slice(0, this.d.rules.playoffTeams), seed = (t) => top.indexOf(t);
+      let alive = [0];                                          // 1 v 4 and 2 v 3, or 1 v 8, 4 v 5, 2 v 7, 3 v 6
+      while (alive.length < top.length) { const n = alive.length * 2; alive = alive.flatMap((s) => [s, n - 1 - s]); }
+      alive = alive.map((s) => top[s]);                         // an empty place is a bye
+      let finalists = alive;
+      this.rounds.forEach((ws, r) => {
+        if (r && this.d.rules.reseed) {
+          const s = alive.slice().sort((a, b) => seed(a) - seed(b)), n = s.length;
+          alive = s.slice(0, n / 2).flatMap((t, i) => [t, s[n - 1 - i]]);
+        }
+        if (alive.length === 2) finalists = alive;
+        const sum = (t) => ws.reduce((s, w) => s + score(t, w), 0), next = [];
+        for (let i = 0; i < alive.length; i += 2) {
+          let a = alive[i], b = alive[i + 1];
+          if (a === undefined || b === undefined) { next.push(a ?? b); continue; }
+          if (seed(a) > seed(b)) [a, b] = [b, a];
+          next.push(sum(a) >= sum(b) ? a : b);                  // the better seed wins a tie
+        }
+        alive = next;
+      });
+      return { champion: alive[0], finalists, top };
     }
 
     swap(rosters, me, them, give, get) {
