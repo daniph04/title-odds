@@ -604,6 +604,11 @@
     reset();
     $("thread").replaceChildren();
   }
+  function showPrivate() {
+    $("espn").href = `https://fantasy.espn.com/basketball/${asked.team ? "team" : "league"}?leagueId=${asked.id}${asked.team ? `&teamId=${asked.team}` : ""}&seasonId=${NOW.year}`;
+    $("mark").href = Espn.bookmark(location.href.split("#")[0].split("?")[0]);
+    $("private").hidden = false;
+  }
   async function connect(link) {
     $("link-go").disabled = true;
     $("private").hidden = true;
@@ -614,9 +619,7 @@
       const raw = await Espn.read(asked.id, NOW.year);
       if (raw) return finish(raw, true);
       note("");
-      $("espn").href = `https://fantasy.espn.com/basketball/${asked.team ? "team" : "league"}?leagueId=${asked.id}${asked.team ? `&teamId=${asked.team}` : ""}&seasonId=${NOW.year}`;
-      $("mark").href = Espn.bookmark(location.href.split("#")[0].split("?")[0]);
-      $("private").hidden = false;
+      showPrivate();
     } catch (e) { failed(e); } finally { $("link-go").disabled = false; }
   }
   function handed(link, league) { try { asked = { link, ...Espn.parseLink(link) }; finish(league); } catch (e) { failed(e); } }
@@ -640,11 +643,12 @@
     if (looksRight(text) || /not authorized/i.test(text)) pasted(text);
     else note(`Your league is not copied yet. In the small window press ${keys}, then come back.`, true);
   }
-  $("raw").addEventListener("click", () => {
+  function openPeek() {
     const w = 520, h = 560;
     peek = window.open(Espn.url(asked.id, NOW.year), "league", `width=${w},height=${h},left=${screenX + outerWidth - w - 30},top=${screenY + 110}`);
     note(`In the small window press ${keys}. Then come back here.`);
-  });
+  }
+  $("raw").addEventListener("click", openPeek);
   $("take").addEventListener("click", take);
   // Once the browser has said yes, coming back with the league copied is enough.
   addEventListener("focus", async () => {
@@ -672,7 +676,15 @@
     note("Now click the Title Odds bookmark in the ESPN tab.");
   });
   $("link-form").addEventListener("submit", (e) => { e.preventDefault(); connect($("link").value); });
-  $("update").addEventListener("click", () => { const link = mine.link; showConnect(); connect(link); });
+  // A private league can only be read again by the person, so Update goes straight to the small window.
+  $("update").addEventListener("click", () => {
+    const link = mine.link, closed = !mine.open;
+    showConnect();
+    if (!closed) return connect(link);
+    asked = { link, ...Espn.parseLink(link) };
+    showPrivate();
+    openPeek();
+  });
 
   $("team").addEventListener("change", (e) => { pickTeam(+e.target.value); go(S.page); });
   for (const b of document.querySelectorAll("[data-go]")) b.addEventListener("click", () => go(b.dataset.go));

@@ -5,6 +5,7 @@ on:
     branches: [main]
   schedule:
     - cron: "15 10 * 10-12,1-4 *"
+    - cron: "0 12 1 5-9 *"        # summer: no games, only keep the schedule alive
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,7 +14,18 @@ permissions:
 concurrency:
   group: site
 jobs:
+  # GitHub turns off scheduled runs after 60 days without a commit. Switching this one back on resets that.
+  alive:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh api -X PUT repos/${{ github.repository }}/actions/workflows/site.yml/enable
+        env:
+          GH_TOKEN: ${{ github.token }}
   publish:
+    if: github.event.schedule != '0 12 1 5-9 *'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

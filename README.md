@@ -94,7 +94,7 @@ Before the exam, a separate AI agent that had not written the code got one job: 
 Python 3.10 or newer, standard library only. The first run downloads box scores from ESPN's public pages into `.cache/`, with no account.
 
 ```
-python -m unittest              # 18 tests, no downloads
+python -m unittest              # 26 tests, no downloads
 python -m title_odds live       # this season as of today, for real leagues
 python -m title_odds demo       # rebuild the exam results for the page
 python -m title_odds backtest   # the whole exam, a few minutes plus downloads
