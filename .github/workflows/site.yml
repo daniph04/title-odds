@@ -24,12 +24,9 @@ jobs:
       - run: gh api -X PUT repos/${{ github.repository }}/actions/workflows/site.yml/enable
         env:
           GH_TOKEN: ${{ github.token }}
-  publish:
+  build:
     if: github.event.schedule != '0 12 1 5-9 *'
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -43,5 +40,15 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: docs
+          name: github-pages-${{ github.run_attempt }}
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
