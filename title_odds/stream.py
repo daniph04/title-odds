@@ -1,7 +1,6 @@
 """Plan one rotating roster spot under an add limit.
 
-Consolidated from the earlier private fantasy engine. The planner uses Title Odds'
-lineup values, not the earlier projection model. It never submits transactions.
+Values come from the same lineups and forecast as everything else here. It never submits transactions.
 """
 import math
 from functools import lru_cache

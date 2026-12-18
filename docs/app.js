@@ -209,28 +209,28 @@
   function paintPickups() {
     const roster = rosters[S.team], days = D.weeks[D.cut].filter((d) => d >= E.from);
     const target = $("pickups");
-    const heading = el("div", {}, el("h1", {}, "Plan your pickups"), el("p", { class: "lead" }, "Rotate one roster spot over the rest of this matchup. Compare a plan with keeping your current player."));
+    const heading = el("div", {}, el("h1", {}, "Plan your pickups"), el("p", { class: "lead" }, "Use one roster spot to squeeze more points out of this week. See who to add, and on which day."));
     if (!days.length) return target.replaceChildren(heading, say("There are no days left in this matchup."));
     const pool = (D.freeAgents || []).filter((pid) => teamOf(pid) < 0 && who(pid).mean > 0);
-    if (!pool.length) return target.replaceChildren(heading, say("This snapshot has no unrostered player projections. Update or reconnect your league to load the latest data."));
+    if (!pool.length) return target.replaceChildren(heading, say("No free agents loaded. Update your league and try again."));
     if (!roster.includes(S.pickupDrop)) S.pickupDrop = roster.slice().sort((a, b) => E.weeklyMeans([a])[0] - E.weeklyMeans([b])[0])[0];
     S.pickupSelected = S.pickupSelected.filter((p) => pool.includes(p)).slice(0, 8);
     const drop = S.pickupDrop, all = E.pickupGains(roster, drop, pool), total = (p) => all.gains[p].reduce((s, v) => s + v, 0);
     pool.sort((a, b) => total(b) - total(a));
     const result = el("div", { "aria-live": "polite" }), options = el("div", { class: "rows" });
-    const addLimit = el("select", { class: "who", "aria-label": "Add budget for this period", onchange: (e) => { S.pickupAdds = +e.target.value; paintPlan(); } },
+    const addLimit = el("select", { class: "who", "aria-label": "Adds you have left", onchange: (e) => { S.pickupAdds = +e.target.value; paintPlan(); } },
       Array.from({ length: 15 }, (_, n) => el("option", { value: n, selected: n === S.pickupAdds }, `${n} add${n === 1 ? "" : "s"}`)));
-    const rotate = el("select", { class: "who", "aria-label": "Roster spot to rotate", onchange: (e) => { S.pickupDrop = e.target.value; paintPickups(); } },
+    const rotate = el("select", { class: "who", "aria-label": "Player you would drop", onchange: (e) => { S.pickupDrop = e.target.value; paintPickups(); } },
       sorted(S.team).map((pid) => el("option", { value: pid, selected: pid === drop }, who(pid).name)));
-    const query = el("input", { type: "search", class: "pickup-search", "aria-label": "Search unrostered players", placeholder: "Search unrostered players", oninput: () => paintOptions() });
+    const query = el("input", { type: "search", class: "pickup-search", "aria-label": "Search free agents", placeholder: "Search free agents", oninput: () => paintOptions() });
 
     function paintPlan() {
       const plan = E.planPickups(roster, drop, S.pickupSelected, S.pickupAdds, S.pickupDates);
       const span = (a, b) => a === b ? date(days[a]) : `${date(days[a])} – ${date(days[b])}`;
-      result.replaceChildren(card("Your plan", S.pickupSelected.length ? "Best projected lineup points among the players you selected." : "Select players you can add to compare with keeping your current player.", null,
+      result.replaceChildren(card("Your plan", S.pickupSelected.length ? "The best order for the players you picked." : "Pick a few players to see a plan.", null,
         el("div", { class: "stack" }, say(`**${signed(plan.improvement)} expected points** compared with keeping ${who(drop).name}. **${plan.adds} add${plan.adds === 1 ? "" : "s"}** used.`),
           table(["When", "Player", "Action"], plan.segments.map((s) => [span(s.start, s.end), who(s.player).name, s.add ? "Add and hold" : "Keep"])),
-          el("p", { class: "note-line" }, "Use a roster spot you are willing to rotate. This plan only values the remaining matchup, uses each new player once, and does not submit pickups to ESPN."))));
+          el("p", { class: "note-line" }, "It only counts this week, and each player is added once. You make the moves on ESPN."))));
     }
 
     function paintOptions() {
@@ -242,18 +242,18 @@
           paintOptions(); paintPlan();
         } });
         const available = selected.has(pid) ? el("label", { class: "pickup-date" }, "Earliest pickup", el("select", { "aria-label": `Earliest pickup for ${who(pid).name}`, onchange: (e) => { S.pickupDates[pid] = +e.target.value; paintPlan(); } },
-          [...days, days.at(-1) + 1].map((d, i) => el("option", { value: d, selected: d === (S.pickupDates[pid] ?? days[0]) }, i === days.length ? "After this period" : date(d))))) : null;
+          [...days, days.at(-1) + 1].map((d, i) => el("option", { value: d, selected: d === (S.pickupDates[pid] ?? days[0]) }, i === days.length ? "After this week" : date(d))))) : null;
         return el("div", { class: "pickup-option" }, el("label", { class: "pickup-player" }, check,
           el("span", {}, el("b", {}, who(pid).name), el("small", {}, `${who(pid).pos}, ${who(pid).team} · ${one(who(pid).mean)} projected per game`))), available);
       }));
-      if (!visible.length) options.append(el("p", { class: "note-line" }, "No matching player in this snapshot."));
+      if (!visible.length) options.append(el("p", { class: "note-line" }, "No free agent with that name."));
     }
 
     target.replaceChildren(heading,
-      card("Set the limits", `${date(days[0])} – ${date(days.at(-1))}`, null,
-        el("div", { class: "pickup-controls" }, el("label", {}, "Roster spot to rotate", rotate), el("label", {}, "Add budget for this period", addLimit))),
-      el("p", { class: "note-line" }, "Unrostered in the imported snapshot, not a live waiver feed. Select up to eight players you can add, set their earliest pickup dates, and check your remaining add budget on ESPN. Waiver priority and FAAB bids are not modelled."),
-      el("div", { class: "cols" }, card("Players to consider", "Search the projected NBA player pool. Selected players stay at the top.", null, el("div", { class: "stack" }, query, options)), result));
+      card("Your week", `${date(days[0])} – ${date(days.at(-1))}`, null,
+        el("div", { class: "pickup-controls" }, el("label", {}, "Player you would drop", rotate), el("label", {}, "Adds you have left", addLimit))),
+      el("p", { class: "note-line" }, "These players were free when your league loaded. Check on ESPN that you can still add them and how many adds you have left. Waiver order and bids are not counted."),
+      el("div", { class: "cols" }, card("Free agents", "Pick up to eight you like.", null, el("div", { class: "stack" }, query, options)), result));
     paintOptions(); paintPlan();
   }
 
@@ -432,9 +432,9 @@
   const pct1 = (x) => (x * 100).toFixed(1) + "%", num = (x) => x.toLocaleString("en-US");
   const won = (k) => Math.round((B.trades.before + B.trades[k].title.mean) * B.trades.teams) / B.trades.teams;   // whole titles, so rounding does not add up
   function recordLead() {
-    const c = B.title.calibration.learned.reduce((x, y) => (Math.abs(y.said - 1 / 3) < Math.abs(x.said - 1 / 3) ? y : x));
+    const c = B.title.calibration.full.reduce((x, y) => (Math.abs(y.said - 1 / 3) < Math.abs(x.said - 1 / 3) ? y : x));
     return [`**When it says ${pct(c.said)}, it happens ${pct(c.won)} of the time.** That comes from ${num(B.title.leagues)} made-up leagues played on ${B.tested_on.length} real seasons, from ${B.tested_on[0]} to ${B.tested_on[B.tested_on.length - 1]}. For each one it only learned from the seasons before.`,
-      `In those seasons, teams that made the best trade it found won ${pct1(won("learned"))} of titles instead of ${pct1(B.trades.before)}. When the trade also had to be good for the other team, ${pct1(won("both"))}.`];
+      `In those seasons, teams that made the best trade it found won ${pct1(won("full"))} of titles instead of ${pct1(B.trades.before)}. When the trade also had to be good for the other team, ${pct1(won("full_both"))}.`];
   }
   function thisSeason() {
     const c = NOW && NOW.check;
@@ -445,10 +445,10 @@
   function paintHow() {
     const t = B.title, tr = B.trades, a = B.availability, n = B.tested_on.length, from = NOW ? NOW.learned_from : null;
     const cal = (k) => t.calibration[k].map((x) => ({ said: x.said, got: x.won, n: x.n }));
-    const calMax = Math.ceil(Math.max(...["learned", "pace"].flatMap((k) => t.calibration[k]).flatMap((x) => [x.said, x.won])) * 10) / 10;
+    const calMax = Math.ceil(Math.max(...["full", "pace"].flatMap((k) => t.calibration[k]).flatMap((x) => [x.said, x.won])) * 10) / 10;
     const trade = (label, k, on) => ({ name: label, value: won(k), text: pct1(won(k)), color: on ? ACCENT : MUTE, on,
       tip: [[pts(tr[k].title.mean) + " points", "change in title odds"], [`${pts(tr[k].title.low)} to ${pts(tr[k].title.high)}`, "95% range"], [`${tr[k].title.seasons_up} of ${n}`, "seasons better off"], [pts(tr[k].their_title.mean) + " points", "for the other team"]] });
-    const hits = [["learned", "This model"], ["model", "Before learning from its mistakes"], ["average", "Season averages, all healthy"], ["pace", "Scoring pace"], ["standings", "The standings"], ["equal", "Blind pick"]];
+    const hits = [["full", "This model"], ["learned", "Without opponents and teammates"], ["model", "The formula alone"], ["average", "Season averages, all healthy"], ["pace", "Scoring pace"], ["standings", "The standings"], ["equal", "Blind pick"]];
     const list = (items, ordered) => el(ordered ? "ol" : "ul", { class: ordered ? "steps" : "limits" }, items.map((x) => el("li", {}, bold(x))));
     const miss = NOW && NOW.check ? NOW.check.mondays : [];
     $("how").replaceChildren(...[
@@ -466,6 +466,7 @@
         "**Guesses each player's points** from this season, his latest minutes and last season.",
         "**Corrects itself.** It knows when that guess tends to be too high or too low, because it has seen it go wrong in past seasons. It does not chase last week's surprises. That was tested, and it made things worse.",
         "**Gives everybody a chance to miss games.** A healthy player today is far from certain in March.",
+        "**Looks at each game:** the opponent, home or away, and which teammates are out.",
         "**Sets the best lineup** for every team, every day.",
         "**Plays the season again and again** with the luck real leagues have. That is why even a favourite rarely goes above 30%.",
       ], true)),
@@ -477,13 +478,13 @@
         () => table(["Forecast of", "This model", "Season average"], miss.map((m) => [dateOf(NOW.monday, m.day), m.model.toFixed(2), m.average.toFixed(2)]))) : null,
       card("Does 30% mean 30%?", `${num(t.forecasts)} title forecasts against what happened. On the dashed line is honest. Under it is overconfident.`,
         [["This model", ACCENT, "dot"], ["Same simulator, fed each team's scoring pace", SECOND, "dot"]],
-        calibration({ series: [{ name: "Scoring pace", color: SECOND, points: cal("pace") }, { name: "This model", color: ACCENT, points: cal("learned") }], max: calMax, ticks: [0, .2, .4, .6, .8].filter((v) => v <= calMax), text: pct, xTitle: "Forecast said", yTitle: "Really won", alt: "Calibration of title odds" }),
-        () => table(["Model said", "Really won", "Forecasts"], t.calibration.learned.map((x) => [pct(x.said), pct(x.won), num(x.n)]))),
+        calibration({ series: [{ name: "Scoring pace", color: SECOND, points: cal("pace") }, { name: "This model", color: ACCENT, points: cal("full") }], max: calMax, ticks: [0, .2, .4, .6, .8].filter((v) => v <= calMax), text: pct, xTitle: "Forecast said", yTitle: "Really won", alt: "Calibration of title odds" }),
+        () => table(["Model said", "Really won", "Forecasts"], t.calibration.full.map((x) => [pct(x.said), pct(x.won), num(x.n)]))),
       card("Do its trades win titles?", `${num(tr.teams)} teams each made one trade in week ${tr.week + 1}, then played out the real season. Every trade looked even on paper. Bars show titles won.`, null,
-        bars([{ name: "No trade", value: tr.before, text: pct1(tr.before), color: MUTE }, trade("Random even trade", "random"), trade("Rule of thumb", "simple"), trade("Good for both teams", "both", true), trade("Best for you", "learned", true)], won("learned") * 1.05),
-        () => table(["", "You", "The other team", "Found one"], [["Random even trade", "random"], ["Rule of thumb", "simple"], ["Good for both teams", "both"], ["Best for you", "learned"]].map(([l, k]) => [l, pts(tr[k].title.mean), pts(tr[k].their_title.mean), pct(tr[k].made)]))),
+        bars([{ name: "No trade", value: tr.before, text: pct1(tr.before), color: MUTE }, trade("Random even trade", "random"), trade("Rule of thumb", "simple"), trade("Good for both teams", "full_both", true), trade("Best for you", "full", true)], Math.max(...["random", "simple", "full_both", "full"].map(won)) * 1.05),
+        () => table(["", "You", "The other team", "Found one"], [["Random even trade", "random"], ["Rule of thumb", "simple"], ["Good for both teams", "full_both"], ["Best for you", "full"]].map(([l, k]) => [l, pts(tr[k].title.mean), pts(tr[k].their_title.mean), pct(tr[k].made)]))),
       card("How often did its favourite win?", "Share of leagues won by the team each method ranked first.", null,
-        bars(hits.map(([k, label]) => ({ name: label, value: t.overall[k].favourite_won, text: pct(t.overall[k].favourite_won), color: k === "learned" ? ACCENT : MUTE, on: k === "learned" }))),
+        bars(hits.map(([k, label]) => ({ name: label, value: t.overall[k].favourite_won, text: pct(t.overall[k].favourite_won), color: k === "full" ? ACCENT : MUTE, on: k === "full" }))),
         () => table(["Method", "Favourite won", "Log loss"], hits.map(([k, label]) => [label, pct1(t.overall[k].favourite_won), t.overall[k].log_loss.toFixed(3)]))),
       card("Who still plays months from now?", "Players who are healthy on the day of the forecast, before the learning step.", [["Forecast", ACCENT, "line"], ["Really played", SECOND, "line"]],
         lines({ x: a.healthy_today.map((h) => h.weeks_ahead), min: .5, max: 1, yTicks: [.5, .6, .7, .8, .9, 1], yText: pct, text: pct, tickWidth: 44, xTitle: "Weeks ahead", yTitle: "Share of games played", height: 280, xLabel: (w) => `${w} week${w > 1 ? "s" : ""} ahead`, alt: "Share of games played by weeks ahead",
@@ -492,12 +493,12 @@
       el("h2", {}, "What it does not know"),
       card("Read this before you blame it", null, null, list([
         `**The real sample is ${n} seasons.** The ${num(t.leagues)} leagues share the same players, so every range here counts a season once.`,
-        "**The learning step came after the first exam.** It is the same test, used a second time. This season is the clean one, and it is graded here every morning.",
-        `**Trades helped less lately.** On 2024-25 and 2025-26, its best trades added ${pts(B.tuning_trades.learned.title.mean)} points of title odds and a simple rule of thumb ${pts(B.tuning_trades.simple.title.mean)}.`,
+        "**Only the first version had a clean exam.** The learning step, the opponents and the teammates came later and were graded on the same seasons. This season is the clean test, and it is graded here every morning.",
+        `**Trades helped less lately.** On 2024-25 and 2025-26, its best trades added ${pts(B.tuning_trades.full.title.mean)} points of title odds and a simple rule of thumb ${pts(B.tuning_trades.simple.title.mean)}.`,
         `**Old data has holes.** ESPN lost every Chicago and New Orleans game from 2012-13 to 2017-18.`,
         "**Return dates are ESPN's guess.** After the date, a player gets what players back from injury really played, checked on 17 old seasons. Whether he comes back on that date is untested: nobody kept the old ones.",
         "**It is only part coach.** It knows the defence a player faces, home or away, and which regulars around him are out. Not rotations, minutes limits or who guards whom.",
-        "**Rosters stay frozen.** It does not imagine pickups, or how rivals react.",
+        "**Rosters stay frozen in the odds.** They do not count the pickups you or your rivals will make.",
         "**It can't read people.** \"Good for both\" means the numbers are good for both. The other manager may still say no.",
       ])),
       NOW ? el("h2", {}, "What you can ask") : null,

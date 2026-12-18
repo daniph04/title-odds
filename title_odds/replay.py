@@ -5,9 +5,10 @@ Draft, weekly pickups and matchups are made up. Every point scored is a real box
 import json
 import random
 
+from . import context
 from .data import CACHE
 from .lineup import best_lineup
-from .model import Forecast
+from .model import PARAMS, Forecast
 from .sim import bracket, seeds
 
 
@@ -28,17 +29,24 @@ class Board:
 
     def __init__(self, season):
         self.season = season
-        self._f, self._learned = {}, {}
+        self._f, self._learned, self._gone = {}, {}, None
         self.actual = {pid: {g[0]: g[4] for g in pl.games} for pid, pl in season.players.items()}
 
     def at(self, week, method="model"):
         if (week, method) not in self._f:
-            learned = self.learned(method).get(str(week)) if method in ("ml", "learned") else None
-            self._f[week, method] = Forecast(self.season, self.season.weeks[week][0], method, learned)
+            day = self.season.weeks[week][0]
+            learned = self.learned(method).get(str(week)) if method in ("ml", "learned", "full") else None
+            around = None
+            if method == "full" and learned:
+                self._gone = self._gone or context.missing(self.season)
+                around = context.Around(self.season, day, self._gone, {p: c for p, (_, c) in learned.items()}, PARAMS["context"])
+            self._f[week, method] = Forecast(self.season, day, method, learned, around)
         return self._f[week, method]
 
     def learned(self, method):
-        """Forecasts saved by research/ml.py or research/train.py, if it has been run for this season."""
+        """Forecasts saved by research/ml.py or research/train.py, if it has been run for this season.
+        "full" is the learned forecast with opponents and teammates on top: what the page uses."""
+        method = "learned" if method == "full" else method
         if method not in self._learned:
             path = CACHE / f"{method}_{self.season.year}.json"
             self._learned[method] = json.loads(path.read_text()) if path.exists() else {}

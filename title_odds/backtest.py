@@ -36,8 +36,8 @@ WHOLE = 0.97
 LOST_TEAMS = range(2013, 2019)      # seasons without any Chicago or New Orleans game
 OUT = Path(__file__).resolve().parent.parent / "results" / "backtest.json"
 TRADE_WEEK = 8
-METHODS = ("model", "average", "ml", "learned")
-ARMS = ("model", "simple", "random", "learned", "both")     # ways of choosing a trade
+METHODS = ("model", "average", "ml", "learned", "full")     # "full" is what the page runs
+ARMS = ("model", "simple", "random", "learned", "both", "full", "full_both")     # ways of choosing a trade
 PREDICT = {
     "model": lambda r: points_per_game(r["past"], r["prev"]),
     "shrunk": lambda r: shrunk_average(r["past"], r["prev"]),
@@ -123,7 +123,7 @@ def play_leagues(job):
                     return [o[t]["title"] for t in lg.teams]
 
                 for method in methods:
-                    if method not in ("ml", "learned") or board.learned(method):
+                    if method not in ("ml", "learned", "full") or board.learned(method):
                         f = board.at(lg.week, method)
                         row[method] = odds({t: weekly_means(f, lg.rosters[t], weeks) for t in lg.teams})
                 if methods:
@@ -139,17 +139,18 @@ def trades(board, lg, champion, score, seed, teams=3):
     """Let three teams per league make one trade each way of choosing it, then replay the real season."""
     s, rng = board.season, random.Random(seed)
     weeks = range(lg.week, len(s.weeks))
-    f, g, out = board.at(lg.week), board.at(lg.week, "learned"), []
+    f, g, h, out = board.at(lg.week), board.at(lg.week, "learned"), board.at(lg.week, "full"), []
     means = {t: weekly_means(f, lg.rosters[t], weeks) for t in lg.teams}
     learned = {t: weekly_means(g, lg.rosters[t], weeks) for t in lg.teams}
+    full = {t: weekly_means(h, lg.rosters[t], weeks) for t in lg.teams}
     playoff = lambda sc, t: sum(sc[t][w] for w in s.playoff_weeks)
     for me in rng.sample(lg.teams, teams):
         options = even_trades(f, lg.rosters, me)
         gain, pick = best_trade(f, lg.rosters, me, lg.remaining(), lg.wins, lg.points, means, n=1000)
         row = {"year": s.year, "before": champion == me, "promised": gain}
         picks = {"model": pick, "simple": simple_rule(f, options), "random": rng.choice(options) if options else None}
-        for name in ("learned", "both"):
-            picks[name] = best_trade(g, lg.rosters, me, lg.remaining(), lg.wins, lg.points, learned, n=1000, both=name == "both")[1]
+        for name, (by, m) in {"learned": (g, learned), "both": (g, learned), "full": (h, full), "full_both": (h, full)}.items():
+            picks[name] = best_trade(by, lg.rosters, me, lg.remaining(), lg.wins, lg.points, m, n=1000, both=name.endswith("both"))[1]
         for name, trade in picks.items():
             r = {"title": 0, "points": 0.0, "their_title": 0, "their_points": 0.0, "made": bool(trade)}
             if trade:
@@ -208,7 +209,7 @@ def title(rows, table):
             "by_week": [{"week": c, **{k: round(loss([r for r in rows if r["week"] == c], f), 3)
                                        for k, f in methods.items()}} for c in CUTS],
             "by_season": {label(y): {k: round(v, 3) for k, v in e.items()} for y, e in each.items()},
-            "calibration": {k: calibration(methods[k]) for k in ("model", "average", "pace", "ml", "learned") if k in methods}}
+            "calibration": {k: calibration(methods[k]) for k in ("model", "average", "pace", "ml", "learned", "full") if k in methods}}
 
 
 def trade_summary(rows):

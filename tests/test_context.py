@@ -3,6 +3,7 @@ import unittest
 
 from title_odds import context as cx
 from title_odds import live
+from title_odds.model import Forecast
 
 from . import fake
 
@@ -47,6 +48,39 @@ class Context(unittest.TestCase):
         c = {"missing": -0.03, "missing_x_size": 0.072}
         self.assertEqual(cx.slope(c, 5), 0)
         self.assertGreater(cx.slope(c, 40), cx.slope(c, 25))
+
+    def test_the_exam_and_the_page_agree(self):
+        s = fake.season(change=without("0-0", 60))
+        cut = sorted(d for d in s.sched["T0"] if d >= 60)[2] + 1
+        c = {"opponent": .97, "home": .02, "missing": -.03, "missing_x_size": .07}
+        teams = {str(i): a for i, a in enumerate(sorted(s.sched))}
+        ids = {a: i for i, a in teams.items()}
+        nba = {i: sorted(s.sched[a]) for i, a in teams.items()}
+        vs = {i: {d: (ids[s.sched[a][d]], (a, d) in s.home) for d in nba[i]} for i, a in teams.items()}
+        size = {f"{k}-1": 35.0 for k in range(len(teams))}
+        matchup, mates = live.context(s, cut, {}, size, nba, teams, vs, c)
+        around, moved = cx.Around(s, cut, cx.missing(s), {}, c), 0
+        for pid, mu in size.items():
+            team = s.team_of(s.players[pid], cut)
+            ahead = [d for d in nba[ids[team]] if d >= cut]
+            for d, x in around.lift(pid, mu, team, ahead).items():
+                step = [v for day, v in mates.get(pid, []) if day <= d]
+                page = 1 + (matchup[ids[team]][nba[ids[team]].index(d)] + (step[-1] if step else 0)) / 100
+                self.assertAlmostEqual(x, page, delta=.0065)        # the page rounds, and skips steps under half a point
+                moved += bool(step)
+        self.assertGreater(moved, 0)
+
+    def test_the_whole_forecast_ignores_the_future(self):
+        def stop(raw):
+            return {k: {**p, "games": [g if g[0] < "2029-12-20" else g[:5] + [0] * 11 for g in p["games"]]} for k, p in raw.items()}
+        honest, wrecked = fake.season(), fake.season(change=stop)
+        cut = 50
+        learned = {pid: [25.0, [.9, .8]] for pid in list(honest.players)[:40]}
+        c = {"opponent": .97, "home": .02, "missing": -.03, "missing_x_size": .07}
+        see = lambda s: Forecast(s, cut, "full", learned, cx.Around(s, cut, cx.missing(s), {}, c))
+        a, b = see(honest), see(wrecked)
+        for pid in learned:
+            self.assertEqual(a.values(pid), b.values(pid))
 
     def test_chance_matches_the_page(self):
         p = {"games": 8, "rate": .9, "streak": 4, "back": 50}

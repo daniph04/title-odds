@@ -96,3 +96,23 @@ def slope(c, size):
     negative, which only says those players hardly get any of it."""
     return max(0.0, c["missing"] + c["missing_x_size"] * size / 30)
 
+
+class Around:
+    """Both effects for every game ahead of one morning, as the page applies them. The exam uses this.
+    chances: {player: [chance to play, by fortnight]} from the learned forecast."""
+
+    def __init__(self, s, cut, gone, chances, c):
+        self.s, self.cut, self.gone, self.chances, self.c = s, cut, gone, chances, c
+        self.defence, self.away = defences(s, cut), absent(s, cut)
+
+    def lift(self, pid, size, team, days):
+        """{day: what to multiply his points by}"""
+        s, c = self.s, self.c
+        out = [(fp, streak, rate, self.chances.get(q)) for q, fp, streak, rate in self.away.get(team, ()) if q != pid]
+        k, before = slope(c, size) / 100, usual(s.players[pid], self.cut, self.gone)
+        lifts = {}
+        for d in days:
+            now = sum(fp * (1 - chance(d - self.cut, streak, rate, ch)) for fp, streak, rate, ch in out)
+            lifts[d] = 1 + c["opponent"] * self.defence.get(s.sched[team][d], 0.0) \
+                + c["home"] * (.5 if (team, d) in s.home else -.5) + k * (now - before)
+        return lifts

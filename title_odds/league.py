@@ -65,12 +65,14 @@ class Season:
         first = min(p["games"][0][0] for p in raw.values())
         d0 = dt.date.fromisoformat(first)
         self.monday = d0 - dt.timedelta(days=d0.weekday())
-        self.players, self.sched = {}, {}
+        self.players, self.sched, self.home = {}, {}, set()      # home: (team, day)
         for pid, p in raw.items():
             pl = Player(pid, p["name"], p["pos"])
             for g in p["games"]:
                 day = self.day(g[0])
                 self.sched.setdefault(g[1], {})[day] = g[2]
+                if g[3]:
+                    self.home.add((g[1], day))
                 if g[4] <= 0:
                     continue
                 pl.games.append((day, g[1], g[2], g[4], self.points(g)))

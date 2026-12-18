@@ -1,4 +1,4 @@
-<a href="https://daniph04.github.io/title-odds/"><img src="docs/assets/banner.svg" width="100%" alt="Title Odds: who wins your fantasy basketball league, and which trade changes that."></a>
+<a href="https://daniph04.github.io/title-odds/"><img src="docs/assets/banner.svg" width="100%" alt="Title Odds: a quant model for fantasy basketball."></a>
 
 <p align="center">
   <a href="https://daniph04.github.io/title-odds/"><img src="docs/assets/btn-open.svg" height="36" alt="Open Title Odds"></a>
@@ -6,142 +6,90 @@
   <a href="https://daniph04.github.io"><img src="docs/assets/btn-dani.svg" height="36" alt="Chat with DANI"></a>
 </p>
 
-**[Open it](https://daniph04.github.io/title-odds/)** and paste your ESPN league link. It plays the rest of the season thousands of times and gives every team a chance to win the title. Then it compares trades and helps plan pickups for one rotating roster spot. The initial frozen model was evaluated on 11 historical NBA seasons; later refinements reused those seasons. The evaluation below explains the difference.
+A fantasy league is a small market. Most managers price a player by his season average. This model works out what he is really worth from here to the playoffs, plays the rest of the season thousands of times, and shows you the trades with an edge.
 
-![The home page: title odds, this week's matchup, the roster and a suggested trade](docs/screenshot.png)
+![Title odds, this week's matchup, the roster and a trade to look at](docs/screenshot.png)
 
-## One project, from forecasting to weekly decisions
+**[Try it in your browser](https://daniph04.github.io/title-odds/)** with a demo league, or paste the link to your own ESPN league. There is no sign-up, and your league never leaves your browser.
 
-Title Odds consolidates the earlier personal fantasy engine into this application:
+## Fantasy basketball in trading words
 
-- **Title and matchup odds**, player projections, legal lineups and trade comparisons use the existing Title Odds model.
-- **Pickup planning** carries over the useful roster-rotation feature: choose a player to rotate, up to eight unrostered candidates, an add budget and earliest pickup dates. The planner maximizes projected lineup points over the remaining matchup and prefers fewer adds when points are equal.
-- **The daily overview and Teams view** replace the earlier separate league reports.
+| Trading | Here |
+|---|---|
+| Asset | A player |
+| Market price | His season average |
+| Fair value | The points he should still score, with injuries, opponents and schedule priced in |
+| Portfolio | Your roster |
+| Edge | Title odds you gain with a trade |
+| Monte Carlo | The rest of the season, played 4,000 times |
+| Benchmark | Standings, season averages and a simple trade rule |
+| Backtest | 11 NBA seasons the first model had never seen |
 
-The web interface, documentation and new planning code are in English. League-specific identifiers, personal settings, cookies and reports are not included.
+## Backtest
 
-The earlier prototype is preserved privately as an archived reference; all active development belongs here.
+I tuned the model on 2024-25 and 2025-26, froze it, and ran it on 11 older seasons with 1,320 made-up leagues and real box scores.
 
-## Try it
+### Trades
 
-**[daniph04.github.io/title-odds](https://daniph04.github.io/title-odds/)**. No account and nothing to install: the simulator runs in the browser tab. "Look around a demo league" opens a made-up league with this season's players. Or [watch it in 41 seconds](https://daniph04.github.io/title-odds/demo.mp4).
+3,960 teams each made one trade in week 9. Both players had the same market price, so any gain had to come from better pricing.
 
-**Your own league.** Paste its ESPN link.
+| Strategy | Titles won | Edge (95% range) | Winning seasons |
+|---|---|---|---|
+| No trade | 9.1% | | |
+| Random swap at the same price | 8.6% | −0.5 (−1.3 to +0.4) | 1 of 11 |
+| Simple rule, no simulation | 10.5% | +1.4 (+0.3 to +2.5) | 8 of 11 |
+| **Title Odds, best for you** | **12.2%** | **+3.2** (+1.4 to +4.9) | 9 of 11 |
+| Title Odds, good for both teams | 9.9% | +0.8 (+0.1 to +1.5) | 8 of 11 |
 
-- If the league is public, that is all.
-- If it is private, the page opens your league's data in a small window. Copy it (⌘A, ⌘C) and come back: the page takes it from there. There is also a bookmark that does it in one click.
+### Calibration
 
-It never asks for a password or a cookie. Your league stays in your browser.
+When it says 34%, the team wins the title 34% of the time. When it says 12%, it happens 12% of the time. Above 50% it gets a little too confident: it said 55% and the team won 49%, in 197 cases.
 
-It works for NBA head-to-head points leagues, with your league's own scoring, lineup slots, playoff format and calendar. It does not work for category leagues, or once your playoffs have started.
+### Against the benchmarks
 
-**What is inside**
+Log loss of the title odds, where lower is better:
 
-- **Home:** your title odds, this week's matchup, your players and a trade to look at.
-- **Ask:** "Can I win this week?", "Trade A for B", "Find me a trade", "Who is hurt?" It is a simulator that knows a set of questions, not a chatbot.
-- **Teams:** every roster, with projections and injuries.
-- **Trade:** what it does to your odds and to the other team's, side by side.
-- **News:** what happened to the players in your league.
-- **How it works:** what it is based on, and how often it has been right. It includes this season, graded every morning.
-
-## Plan pickups
-
-Open **Pickups** after connecting a league or opening the demo. Choose a roster spot you are willing to rotate, select players you can add, and set your remaining add budget and the earliest date each pickup can take effect.
-
-The plan uses each player's contribution to the **best legal lineup**, not just their projected points in isolation. It keeps your current player as the zero-add baseline and does not reacquire dropped players. The search is exact among the selected players; it is not an exhaustive search over every NBA player.
-
-Availability comes from your choices: the imported roster snapshot is not a live waiver feed. Waiver priority, FAAB bids and the value of the dropped player after this matchup are not modelled. Unrostered projections use primary-position eligibility. All transactions remain manual on ESPN.
-
-The Python implementation is in [`title_odds/stream.py`](title_odds/stream.py); the browser uses the same planner in `docs/engine.js`. Budget, availability, lineup value and cross-language agreement are covered by tests. This new planning feature is separate from the historical title/trade evaluation below.
-
-<details>
-<summary><strong>Historical evaluation, methods and limitations</strong></summary>
-
-## Historical evaluation
-
-Every constant was fitted on 2024-25 and 2025-26. The model was then frozen in a commit and graded once on 11 other seasons from 2003-04 to 2022-23, with 1,320 invented leagues scored with real box scores.
-
-**The historical calibration checks were encouraging.** When it said 34%, the team won about a third of the time. When it said 12%, it won about 12%.
-
-**Selected trades improved simulated title results in the historical test.** 3,960 teams each made one trade in week 9 that looked even on paper, then played out the real season:
-
-| | Titles won | Change for you (95% range) | Seasons better off | The other team |
-|---|---|---|---|---|
-| No trade | 9.1% | | | |
-| Random even trade | 8.6% | −0.5 (−1.3 to +0.4) | 1 of 11 | +0.8 |
-| Rule of thumb, no simulation | 10.5% | +1.4 (+0.3 to +2.5) | 8 of 11 | −1.6 |
-| This model, good for both teams | 9.6% | +0.5 (−0.3 to +1.3) | 6 of 11 | +0.3 |
-| **This model, best for you** | **12.0%** | **+2.9 (+1.2 to +4.5)** | **10 of 11** | −2.4 |
-
-So the trades that help you most cost the other team. The page shows both sides, and the ones that are good for both are worth much less.
-
-**It outperformed the tested baselines on this evaluation, some only just.** Log loss of the title odds, lower is better:
-
-| | Log loss | Its favourite won |
+| | Log loss | Favourite won |
 |---|---|---|
 | Blind pick | 2.303 | 9% |
 | The standings | 2.054 | 23% |
 | Each team keeps its scoring pace | 1.997 | 26% |
 | Season averages, nobody gets hurt | 1.890 | 27% |
-| This model before learning from its mistakes | 1.852 | 29% |
-| **This model** | **1.841** | **30%** |
+| **Title Odds** | **1.842** | **30%** |
 
-**It learns from its past mistakes.** The forecast starts as a formula you can read in one minute. A gradient boosting model, trained on old forecasts and what happened next, then corrects it. For each prediction in that evaluation it only used earlier seasons to train the correction. The evaluation seasons had already been inspected for the initial model, so this is not a fresh holdout. It helps a little: the gain in title odds is too small to tell from luck. A neural net made it worse.
+The first version saw those seasons once. The learned correction, the opponents and the teammates came later, so these numbers are a second look at the same data. The live out-of-sample test is this season, and the page grades it every morning.
 
-All the numbers are in [`results/`](results), season by season.
+## Where it can lose
 
-## What it does not do well
+- Somebody is on the other side of the trade. The best ones add 3.2 points to your title odds and take 2.6 from the other team. The ones that help both teams add only 0.8.
+- The edge may be shrinking. On the two most recent seasons a simple rule did almost as well, +2.6 against +2.8.
+- Injuries are the biggest risk. It uses ESPN's return dates, and nobody knows how often those hold.
+- It assumes the other manager says yes. Real markets are less liquid.
+- Eleven seasons is a small sample. I count each season once, because leagues in the same season share the same players.
 
-- **Eleven seasons is the real sample.** Leagues on the same season share the same players, so the ranges above count a season once, not a league.
-- **The learning step came after the first exam.** It was graded on the same 11 seasons, so that is a second look at them. This season is the clean test: the page grades it every morning.
-- **Trades helped no more than a rule of thumb lately.** On 2024-25 and 2025-26, the seasons used for tuning, both added 2.6 points of title odds. Two seasons are few, but they are the ones most like today. See [`results/tuning.json`](results/tuning.json).
-- **Against season averages the edge is thin.** The formula won 9 of 11 seasons. On the five seasons with all 30 teams, the range includes zero.
-- **It is too gloomy about old seasons.** It expected players to appear in 75% of games up to 2018-19, and they played 81%. Stars rest more now than then.
-- **Injuries are its weak spot.** In the exam it only knew how many games a player had missed. For a real league it also uses the return dates ESPN publishes. Until December 2026 it treated a player as still out even after his date, and gave about 15% to games he then played 88% of the time. Now, from the date on, he gets 91% of a healthy player's chance, fitted on the tuning seasons. On the exam seasons players back from 8 or more missed games played 78% of their games, and it says 72%, where it used to say 38% ([`results/returns.json`](results/returns.json)). Whether a player comes back on ESPN's date is still untested, because nobody kept the old dates.
-- **Rosters are frozen after the forecast.** No pickups, no injury slots, and the other manager always says yes.
-- **Some data is gone.** ESPN has no Chicago or New Orleans box scores from 2012-13 to 2017-18, so those six seasons were played with 28 teams. Six more seasons had too many holes and were left out by a rule set beforehand.
+The full tables, what did not work and the bugs I found are in the [research notes](research/README.md).
 
 ## How it works
 
-1. **Points per game.** Points per minute times minutes, leaning a little on recent games and pulled toward last season. Then the learned correction.
-2. **Chance to play.** Healthy players fade from about 90% next week to about 70% in four months, because that is what happens. Injured players climb back slowly. With a return date from ESPN, the chance is zero until that day and close to a healthy player's after it, because that is how players who came back really played.
-3. **Who is around him, and who he plays.** Each game gets a nudge: the defence in front of him (what it has given up so far, mixed with 10 games of league average), home or away, and the regulars missing around him against the ones missing in his last ten games, each still out with his own chance to play that day. On top of the learned forecast these are small, because it already sees who is out today: up to about 9% for the easiest and hardest defences, 1% for home or away, and a few percent when a big teammate is out or comes back. Fitted on the tuning seasons, on the exam seasons it cut the miss per game by 0.5%, and it helped in all 11 ([`results/context.json`](results/context.json)). Each effect had already been tried on its own on those seasons, so this is not a clean first look either.
-4. **Best lineup, every day.** Lineup slots form a matroid, so a greedy pass is exactly optimal and takes microseconds.
-5. **The rest of the season, thousands of times.** A team's error has one part that never goes away, one that builds up every week, and one that is only this week. Treating each week as fresh luck makes favourites look too safe.
-6. **Trades.** It only considers swaps where both players have the same season average and a similar share of games played. The best ones go through the full simulation with the same random numbers as doing nothing.
+1. It prices every player from his points per minute and his minutes, pulled toward last season. Boosted trees then correct the mistakes that formula made in past seasons.
+2. It adjusts each game for the defence he faces, home or away, and the teammates who are out.
+3. It prices the risk that he does not play, which grows as the season goes on.
+4. It sets the best lineup for every team, every day, and plays the season thousands of times. A trade is tested with the same luck as doing nothing.
 
-## What a hostile review changed
+It also plans pickups. Pick the roster spot you would rotate, the free agents you like and how many adds you have left, and it finds the order that scores the most this week.
 
-Before the exam, a separate AI agent that had not written the code got one job: break it. It found no peeking at the future, but it did find this:
+It reads NBA head-to-head points leagues on ESPN. Category leagues do not work yet. For a private league, the page shows you how to copy the data over, with no password.
 
-- The first trade test looked great because it handed over players who had been hurt, at the price of their average. Even trades now have to match in games played too.
-- The rivals were too easy. A scoring-pace baseline and a trade rule of thumb were added.
-- The error bars counted leagues that share the same players as independent. They now count seasons.
-- The demo season was also in the exam. It is not any more.
+## Run it
 
-</details>
-
-## Run it yourself
-
-Python 3.10 or newer, standard library only. The first run downloads box scores from ESPN's public pages into `.cache/`, with no account.
+Python 3.10 or newer, with nothing to install.
 
 ```
-python -m unittest              # unit and Python/browser checks, no downloads
-python -m title_odds live       # this season as of today, for real leagues
-python -m title_odds demo       # rebuild the exam results for the page
-python -m title_odds backtest   # the whole exam, a few minutes plus downloads
-python -m title_odds fit        # fit the constants again
+python -m unittest              # tests, no downloads
+python -m title_odds live       # this season, up to last night
+python -m title_odds backtest   # the whole backtest, 10 minutes or so after the downloads
 ```
 
-Then open `docs/index.html`. To train the correction again, `pip install -r research/requirements.txt` and run `python research/train.py`. The result is a JSON file the engine reads with no library.
+Then open `docs/index.html`. The engine is in `title_odds/`, the page in `docs/`, and the research in `research/`. GitHub Actions adds last night's games and publishes the page every morning of the season.
 
-| | |
-|---|---|
-| `title_odds/` | The engine: data, model, lineups, simulation, trades, pickup planning and backtest |
-| `docs/` | The page, plain HTML and JavaScript. `espn.js` reads a real league |
-| `research/` | Trains the correction (`train.py`), the experiment before it (`ml.py`), how players come back from injuries (`returns.py`), and teammates and opponents (`context.py`, after `teammates.py` and `matchups.py`) |
-| `.github/workflows/site.yml` | Reads last night's box scores and publishes the page, every morning of the season |
-| `results/` | The exam (`backtest.json`, `ml.json`), the same test on the tuning seasons (`tuning.json`), returns from injury (`returns.json`), and teammates and opponents (`context.json`, `teammates.json`, `matchups.json`) |
-| `tests/` | Includes one that wrecks the future and checks the forecast does not move, and one that checks Python and JavaScript agree |
-
-Not affiliated with ESPN or the NBA. Raw box scores are not included here. MIT license.
+Not affiliated with ESPN or the NBA. MIT license.

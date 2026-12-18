@@ -60,10 +60,11 @@ def play_probability(ahead, streak, rate, p=PARAMS["availability"]):
 class Forecast:
     """method: "model" is the real thing. "average" is the usual shortcut (season average, everybody
     stays healthy) and is kept as a baseline for the backtest. "ml" takes both numbers from the
-    machine-learning experiment: learned = {player: [points per game, [chance to play, by fortnight]]}."""
+    machine-learning experiment: learned = {player: [points per game, [chance to play, by fortnight]]}.
+    around adds the opponent and the missing teammates to each game (context.Around)."""
 
-    def __init__(self, season, day, method="model", learned=None):
-        self.season, self.day, self.method, self.learned = season, day, method, learned or {}
+    def __init__(self, season, day, method="model", learned=None, around=None):
+        self.season, self.day, self.method, self.learned, self.around = season, day, method, learned or {}, around
         self._info, self._values = {}, {}
 
     def info(self, pid):
@@ -98,7 +99,8 @@ class Forecast:
                 self._values[pid] = {d: mu for d in days}
             elif pid in self.learned:
                 chance = self.learned[pid][1]
-                self._values[pid] = {d: mu * chance[min((d - self.day) // 14, len(chance) - 1)] for d in days}
+                lift = self.around.lift(pid, mu, team, days) if self.around else {}
+                self._values[pid] = {d: mu * lift.get(d, 1) * chance[min((d - self.day) // 14, len(chance) - 1)] for d in days}
             else:
                 self._values[pid] = {d: mu * play_probability(d - self.day, streak, rate) for d in days}
         return self._values[pid]
