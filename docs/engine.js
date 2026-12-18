@@ -42,6 +42,54 @@
     };
   }
 
+  // One rotating roster spot. Dates and the add budget are supplied by the user;
+  // no transaction is submitted and no player may be reacquired after being dropped.
+  function planSlot(gains, maxAdds, current = null, availableFrom = {}) {
+    if (!Number.isInteger(maxAdds) || maxAdds < 0 || maxAdds > 14) throw new Error("The add limit must be an integer from 0 to 14.");
+    const pids = Object.keys(gains);
+    if (!pids.length) {
+      if (current !== null) throw new Error("The current player must be included in gains.");
+      return { points: 0, adds: 0, segments: [] };
+    }
+    if (pids.length > 12) throw new Error("Choose at most 12 players, including the current player.");
+    const days = gains[pids[0]].length;
+    if (days < 1 || days > 14 || pids.some((p) => gains[p].length !== days)) throw new Error("Provide equal-length forecasts for 1 to 14 days.");
+    if (pids.some((p) => gains[p].some((v) => !Number.isFinite(v) || v < 0))) throw new Error("Daily points must be finite and nonnegative.");
+    if (current !== null && !pids.includes(current)) throw new Error("The current player must be included in gains.");
+    if (Object.values(availableFrom).some((d) => !Number.isInteger(d) || d < 0)) throw new Error("Pickup days must be nonnegative integer indices.");
+    const initial = current === null ? -1 : pids.indexOf(current), mask = initial < 0 ? 0 : 1 << initial;
+    const counts = Array(1 << pids.length).fill(0), memo = new Map();
+    for (let i = 1; i < counts.length; i++) counts[i] = counts[i >> 1] + (i & 1);
+    const key = (d, held, used) => `${d}:${held}:${used}`;
+    const solve = (day, held, used) => {
+      if (day === days) return { points: 0, adds: 0 };
+      const k = key(day, held, used);
+      if (memo.has(k)) return memo.get(k);
+      const rest = solve(day + 1, held, used);
+      let best = { points: rest.points + (held < 0 ? 0 : gains[pids[held]][day]), adds: rest.adds, choice: held };
+      if (counts[used] - Number(initial >= 0) < maxAdds) pids.forEach((pid, i) => {
+        if (used & (1 << i) || (availableFrom[pid] || 0) > day) return;
+        const next = solve(day + 1, i, used | (1 << i)), points = gains[pid][day] + next.points, adds = next.adds + 1;
+        if (points > best.points + 1e-9 || (Math.abs(points - best.points) <= 1e-9 && adds < best.adds)) best = { points, adds, choice: i };
+      });
+      memo.set(k, best);
+      return best;
+    };
+    const best = solve(0, initial, mask), segments = [];
+    let held = initial, used = mask;
+    for (let day = 0; day < days; day++) {
+      const picked = memo.get(key(day, held, used)).choice;
+      if (picked >= 0) {
+        const pid = pids[picked], last = segments.at(-1);
+        if (last && last.player === pid && last.end === day - 1) { last.end = day; last.points += gains[pid][day]; }
+        else segments.push({ start: day, end: day, player: pid, points: gains[pid][day], add: picked !== initial });
+        used |= 1 << picked;
+      }
+      held = picked;
+    }
+    return { points: best.points, adds: best.adds, segments };
+  }
+
   class Engine {
     constructor(demo) {
       this.d = demo;
@@ -111,6 +159,30 @@
         }
         return sum + bestLineup(c, this.d.rules.slots).total;
       }, 0));
+    }
+
+    pickupGains(roster, drop, candidates) {
+      if (!roster.includes(drop)) throw new Error("Choose a player on your roster.");
+      const days = this.d.weeks[this.d.cut].filter((d) => d >= this.from), base = roster.filter((p) => p !== drop);
+      const score = (r, day) => bestLineup(r.map((pid) => ({ pid, value: this.values(pid)[day] || 0, slots: this.slotsOf(pid) })), this.d.rules.slots).total;
+      const fixed = days.map((d) => score(base, d)), gains = {};
+      for (const pid of [drop, ...candidates]) {
+        if (base.includes(pid)) throw new Error("A candidate cannot already occupy another roster spot.");
+        gains[pid] = days.map((d, i) => Math.max(0, score([...base, pid], d) - fixed[i]));
+      }
+      return { days, gains };
+    }
+
+    planPickups(roster, drop, candidates, maxAdds, available = {}) {
+      const { days, gains } = this.pickupGains(roster, drop, candidates);
+      if (!days.length) return { points: 0, adds: 0, segments: [], days, improvement: 0 };
+      const first = {};
+      for (const pid of candidates) {
+        const i = days.findIndex((d) => d >= (available[pid] ?? this.from));
+        first[pid] = i < 0 ? days.length : i;
+      }
+      const result = planSlot(gains, maxAdds, drop, first);
+      return { ...result, days, improvement: result.points - gains[drop].reduce((s, v) => s + v, 0) };
     }
 
     // Play the rest of the season n times. See title_odds/sim.py for why the noise has three parts.
@@ -271,7 +343,7 @@
     }
   }
 
-  const api = { Engine, bestLineup, playProbability };
+  const api = { Engine, bestLineup, playProbability, planSlot };
   if (typeof module !== "undefined") module.exports = api;
   else root.TitleOdds = api;
 })(typeof window === "undefined" ? globalThis : window);

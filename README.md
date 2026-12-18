@@ -6,9 +6,21 @@
   <a href="https://daniph04.github.io"><img src="docs/assets/btn-dani.svg" height="36" alt="Chat with DANI"></a>
 </p>
 
-**[Open it](https://daniph04.github.io/title-odds/)** and paste your ESPN league link. It plays the rest of the season thousands of times and gives every team a chance to win the title. Then it looks for trades that help you and that the other manager can say yes to. The initial frozen model was evaluated on 11 historical NBA seasons; later refinements reused those seasons. The evaluation below explains the difference.
+**[Open it](https://daniph04.github.io/title-odds/)** and paste your ESPN league link. It plays the rest of the season thousands of times and gives every team a chance to win the title. Then it compares trades and helps plan pickups for one rotating roster spot. The initial frozen model was evaluated on 11 historical NBA seasons; later refinements reused those seasons. The evaluation below explains the difference.
 
 ![The home page: title odds, this week's matchup, the roster and a suggested trade](docs/screenshot.png)
+
+## One project, from forecasting to weekly decisions
+
+Title Odds consolidates the earlier personal fantasy engine into this application:
+
+- **Title and matchup odds**, player projections, legal lineups and trade comparisons use the existing Title Odds model.
+- **Pickup planning** carries over the useful roster-rotation feature: choose a player to rotate, up to eight unrostered candidates, an add budget and earliest pickup dates. The planner maximizes projected lineup points over the remaining matchup and prefers fewer adds when points are equal.
+- **The daily overview and Teams view** replace the earlier separate league reports.
+
+The web interface, documentation and new planning code are in English. League-specific identifiers, personal settings, cookies and reports are not included.
+
+The earlier prototype is preserved privately as an archived reference; all active development belongs here.
 
 ## Try it
 
@@ -31,6 +43,16 @@ It works for NBA head-to-head points leagues, with your league's own scoring, li
 - **Trade:** what it does to your odds and to the other team's, side by side.
 - **News:** what happened to the players in your league.
 - **How it works:** what it is based on, and how often it has been right. It includes this season, graded every morning.
+
+## Plan pickups
+
+Open **Pickups** after connecting a league or opening the demo. Choose a roster spot you are willing to rotate, select players you can add, and set your remaining add budget and the earliest date each pickup can take effect.
+
+The plan uses each player's contribution to the **best legal lineup**, not just their projected points in isolation. It keeps your current player as the zero-add baseline and does not reacquire dropped players. The search is exact among the selected players; it is not an exhaustive search over every NBA player.
+
+Availability comes from your choices: the imported roster snapshot is not a live waiver feed. Waiver priority, FAAB bids and the value of the dropped player after this matchup are not modelled. Unrostered projections use primary-position eligibility. All transactions remain manual on ESPN.
+
+The Python implementation is in [`title_odds/stream.py`](title_odds/stream.py); the browser uses the same planner in `docs/engine.js`. Budget, availability, lineup value and cross-language agreement are covered by tests. This new planning feature is separate from the historical title/trade evaluation below.
 
 <details>
 <summary><strong>Historical evaluation, methods and limitations</strong></summary>
@@ -104,7 +126,7 @@ Before the exam, a separate AI agent that had not written the code got one job: 
 Python 3.10 or newer, standard library only. The first run downloads box scores from ESPN's public pages into `.cache/`, with no account.
 
 ```
-python -m unittest              # 32 tests, no downloads
+python -m unittest              # unit and Python/browser checks, no downloads
 python -m title_odds live       # this season as of today, for real leagues
 python -m title_odds demo       # rebuild the exam results for the page
 python -m title_odds backtest   # the whole exam, a few minutes plus downloads
@@ -115,7 +137,7 @@ Then open `docs/index.html`. To train the correction again, `pip install -r rese
 
 | | |
 |---|---|
-| `title_odds/` | The engine: data, model, lineups, simulation, trades, backtest |
+| `title_odds/` | The engine: data, model, lineups, simulation, trades, pickup planning and backtest |
 | `docs/` | The page, plain HTML and JavaScript. `espn.js` reads a real league |
 | `research/` | Trains the correction (`train.py`), the experiment before it (`ml.py`), how players come back from injuries (`returns.py`), and teammates and opponents (`context.py`, after `teammates.py` and `matchups.py`) |
 | `.github/workflows/site.yml` | Reads last night's box scores and publishes the page, every morning of the season |

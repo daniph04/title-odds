@@ -22,7 +22,7 @@
   const signed = (x) => (Math.round(x) > 0 ? "+" : Math.round(x) < 0 ? "−" : "") + Math.abs(Math.round(x));
   const plain = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9' -]/g, " ").replace(/\s+/g, " ").trim();
 
-  const S = { team: 0, page: "home", with: null, give: [], get: [] };
+  const S = { team: 0, page: "home", with: null, give: [], get: [], pickupDrop: null, pickupAdds: 2, pickupSelected: [], pickupDates: {} };
   let L, rosters, means, odds, ms, moves = [], mine = null, demo = null, hurt = null, stories = null;
 
   // ---------- state ----------
@@ -45,7 +45,7 @@
   function reset() {
     rosters = L.rosters.map((r) => r.slice());
     moves = [];
-    Object.assign(S, { with: null, give: [], get: [] });
+    Object.assign(S, { with: null, give: [], get: [], pickupDrop: null, pickupSelected: [], pickupDates: {} });
     solve();
   }
   // The file is from this morning. ESPN's injury list is from now.
@@ -100,7 +100,7 @@
   }
 
   // ---------- pages ----------
-  const PAGES = ["home", "teams", "trade", "news", "how"];
+  const PAGES = ["home", "teams", "trade", "pickups", "news", "how"];
   function go(page) {
     if (page !== "connect" && page !== "how" && !D) page = "connect";
     S.page = page;
@@ -117,7 +117,7 @@
     }
     paintLeagues();
     closeSide();
-    ({ home: paintHome, teams: paintTeams, trade: paintTrade, news: paintNews, how: paintHow, ask: paintAsk }[page] || (() => {}))();
+    ({ home: paintHome, teams: paintTeams, trade: paintTrade, pickups: paintPickups, news: paintNews, how: paintHow, ask: paintAsk }[page] || (() => {}))();
     if (page !== "ask") $("scroll").scrollTop = 0;
   }
 
@@ -206,9 +206,61 @@
       el("div", { class: "bar-foot" }, el("span", {}, S.give.length || S.get.length ? `${say2(S.give)} for ${say2(S.get)}` : "Nothing picked yet"), go2));
   }
 
+  function paintPickups() {
+    const roster = rosters[S.team], days = D.weeks[D.cut].filter((d) => d >= E.from);
+    const target = $("pickups");
+    const heading = el("div", {}, el("h1", {}, "Plan your pickups"), el("p", { class: "lead" }, "Rotate one roster spot over the rest of this matchup. Compare a plan with keeping your current player."));
+    if (!days.length) return target.replaceChildren(heading, say("There are no days left in this matchup."));
+    const pool = (D.freeAgents || []).filter((pid) => teamOf(pid) < 0 && who(pid).mean > 0);
+    if (!pool.length) return target.replaceChildren(heading, say("This snapshot has no unrostered player projections. Update or reconnect your league to load the latest data."));
+    if (!roster.includes(S.pickupDrop)) S.pickupDrop = roster.slice().sort((a, b) => E.weeklyMeans([a])[0] - E.weeklyMeans([b])[0])[0];
+    S.pickupSelected = S.pickupSelected.filter((p) => pool.includes(p)).slice(0, 8);
+    const drop = S.pickupDrop, all = E.pickupGains(roster, drop, pool), total = (p) => all.gains[p].reduce((s, v) => s + v, 0);
+    pool.sort((a, b) => total(b) - total(a));
+    const result = el("div", { "aria-live": "polite" }), options = el("div", { class: "rows" });
+    const addLimit = el("select", { class: "who", "aria-label": "Add budget for this period", onchange: (e) => { S.pickupAdds = +e.target.value; paintPlan(); } },
+      Array.from({ length: 15 }, (_, n) => el("option", { value: n, selected: n === S.pickupAdds }, `${n} add${n === 1 ? "" : "s"}`)));
+    const rotate = el("select", { class: "who", "aria-label": "Roster spot to rotate", onchange: (e) => { S.pickupDrop = e.target.value; paintPickups(); } },
+      sorted(S.team).map((pid) => el("option", { value: pid, selected: pid === drop }, who(pid).name)));
+    const query = el("input", { type: "search", class: "pickup-search", "aria-label": "Search unrostered players", placeholder: "Search unrostered players", oninput: () => paintOptions() });
+
+    function paintPlan() {
+      const plan = E.planPickups(roster, drop, S.pickupSelected, S.pickupAdds, S.pickupDates);
+      const span = (a, b) => a === b ? date(days[a]) : `${date(days[a])} – ${date(days[b])}`;
+      result.replaceChildren(card("Your plan", S.pickupSelected.length ? "Best projected lineup points among the players you selected." : "Select players you can add to compare with keeping your current player.", null,
+        el("div", { class: "stack" }, say(`**${signed(plan.improvement)} expected points** compared with keeping ${who(drop).name}. **${plan.adds} add${plan.adds === 1 ? "" : "s"}** used.`),
+          table(["When", "Player", "Action"], plan.segments.map((s) => [span(s.start, s.end), who(s.player).name, s.add ? "Add and hold" : "Keep"])),
+          el("p", { class: "note-line" }, "Use a roster spot you are willing to rotate. This plan only values the remaining matchup, uses each new player once, and does not submit pickups to ESPN."))));
+    }
+
+    function paintOptions() {
+      const term = plain(query.value), selected = new Set(S.pickupSelected);
+      const visible = pool.filter((pid) => selected.has(pid) || !term || plain(who(pid).name).includes(term)).sort((a, b) => Number(selected.has(b)) - Number(selected.has(a)) || total(b) - total(a)).slice(0, 20);
+      options.replaceChildren(...visible.map((pid) => {
+        const check = el("input", { type: "checkbox", checked: selected.has(pid), disabled: !selected.has(pid) && selected.size >= 8, onchange: () => {
+          if (check.checked) S.pickupSelected.push(pid); else S.pickupSelected = S.pickupSelected.filter((p) => p !== pid);
+          paintOptions(); paintPlan();
+        } });
+        const available = selected.has(pid) ? el("label", { class: "pickup-date" }, "Earliest pickup", el("select", { "aria-label": `Earliest pickup for ${who(pid).name}`, onchange: (e) => { S.pickupDates[pid] = +e.target.value; paintPlan(); } },
+          [...days, days.at(-1) + 1].map((d, i) => el("option", { value: d, selected: d === (S.pickupDates[pid] ?? days[0]) }, i === days.length ? "After this period" : date(d))))) : null;
+        return el("div", { class: "pickup-option" }, el("label", { class: "pickup-player" }, check,
+          el("span", {}, el("b", {}, who(pid).name), el("small", {}, `${who(pid).pos}, ${who(pid).team} · ${one(who(pid).mean)} projected per game`))), available);
+      }));
+      if (!visible.length) options.append(el("p", { class: "note-line" }, "No matching player in this snapshot."));
+    }
+
+    target.replaceChildren(heading,
+      card("Set the limits", `${date(days[0])} – ${date(days.at(-1))}`, null,
+        el("div", { class: "pickup-controls" }, el("label", {}, "Roster spot to rotate", rotate), el("label", {}, "Add budget for this period", addLimit))),
+      el("p", { class: "note-line" }, "Unrostered in the imported snapshot, not a live waiver feed. Select up to eight players you can add, set their earliest pickup dates, and check your remaining add budget on ESPN. Waiver priority and FAAB bids are not modelled."),
+      el("div", { class: "cols" }, card("Players to consider", "Search the projected NBA player pool. Selected players stay at the top.", null, el("div", { class: "stack" }, query, options)), result));
+    paintOptions(); paintPlan();
+  }
+
   const QUESTIONS = [
     ["Your season", ["Who wins the title?", "Can I win this week?", "Show my roster"]],
     ["Trades", ["Find me a trade", "Find me a trade with {team}", "Trade {mine} for {theirs}"]],
+    ["Pickups", ["Plan my pickups"]],
     ["Players", ["Tell me about {star}", "Who is hurt?"]],
     ["The model", ["Can I trust this?", "What is it based on?"]],
   ];
@@ -500,6 +552,7 @@
     if (found.length === 1 && !/trade|swap|deal/.test(t)) return askPlayer(q, found[0]);
     if (found.length === 1) { const o = teamOf(found[0]); Object.assign(S, o === S.team ? { give: [found[0]], get: [] } : { with: o, give: [], get: [found[0]] }); return go("trade"); }
     const rival = D.names.findIndex((n, i) => i !== S.team && plain(n) && (" " + t + " ").includes(" " + plain(n) + " "));
+    if (/pickup|pick up|waiver|stream|free agent/.test(t)) return go("pickups");
     if (/based|data|how does|how do you|source|work/.test(t)) return go("how");
     if (/hurt|injur|news/.test(t)) return go("news");
     if (/week|matchup/.test(t)) return askWeek(q);

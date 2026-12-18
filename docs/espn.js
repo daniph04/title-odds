@@ -171,6 +171,17 @@
       return pid;
     }));
     const slots = Object.entries(s.rosterSettings.lineupSlotCounts).flatMap(([slot, n]) => (+slot < 12 ? Array(n).fill(slot) : []));
+    // Public NBA projections for players not on a roster. Their league waiver status
+    // is not in this response, so the pickup planner asks the user to confirm dates.
+    const freeAgents = [];
+    for (const [pid, n] of Object.entries(now.players)) {
+      if (players[pid] || !n.team || !n.slots || n.games < 3 || !Object.values(now.abbrev).includes(n.team)) continue;
+      players[pid] = { id: pid, name: n.name, pos: n.pos || "F", team: n.team,
+        slots: new Set(n.slots.map(String)), mean: value(n.mean), average: value(n.average),
+        games: n.games, rate: n.rate, streak: n.streak };
+      for (const key of ["chance", "back", "mates"]) if (n[key] !== undefined) players[pid][key] = n[key];
+      freeAgents.push(pid);
+    }
     const nba = {}, matchup = {};
     for (const id in now.nba) {
       nba[now.abbrev[id]] = now.nba[id].filter((d) => d >= from && d <= weeks[weeks.length - 1].at(-1));
@@ -183,7 +194,7 @@
       names: l.teams.map((t) => (t.name || t.abbrev || `Team ${t.id}`).trim()), teamIds: l.teams.map((t) => t.id),
       weeks, rounds, playoffWeeks: rounds.flat(), params: now.params, eligible: {},
       rules: { slots, playoffTeams: P, roundWeeks: rounds[0].length, reseed: !!cal.playoffReseed },
-      nba, matchup, players, missing, noTrades: !!deadline && deadline < Date.parse(now.date), divisions: cal.divisions.length,
+      nba, matchup, players, freeAgents, missing, noTrades: !!deadline && deadline < Date.parse(now.date), divisions: cal.divisions.length,
       leagues: [{
         rosters, played, wins: record.map((r) => r.wins + r.ties / 2), points: record.map((r) => r.pointsFor),
         records: record.map((r) => `${r.wins}–${r.losses}${r.ties ? "–" + r.ties : ""}`),

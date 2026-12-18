@@ -23,7 +23,7 @@ from pathlib import Path
 from . import context as cx
 from . import data, learned
 from .data import FIELDS
-from .league import DEFAULT_SCORING, Season, fantasy_weeks
+from .league import DEFAULT_SCORING, ELIGIBLE, Season, fantasy_weeks
 from .model import PARAMS, Forecast, play_probability, points_per_game
 from .replay import Board, League
 
@@ -235,7 +235,12 @@ def build(year=None, date=None):
         projected, average = project(rows, old)
         # Nobody who has not played yet this season has a streak we can count, so he starts as a long absence.
         _, streak, rate, _ = f.info(pid) if rows else (0, 99, 0.0, "")
-        players[pid] = {"name": (raw.get(pid) or prev[pid])["name"], "mean": projected, "average": average,
+        source = raw.get(pid) or prev[pid]
+        team = rows[-1][1] if rows else None
+        pos = source.get("pos", "F")
+        players[pid] = {"name": source["name"], "pos": pos, "team": team,
+                        "slots": sorted(SLOTS[x] for x in ELIGIBLE.get(pos, {"F", "UTIL"})),
+                        "mean": projected, "average": average,
                         "games": len(rows), "streak": streak, "rate": round(rate, 4)}
         if pid in better:
             # Learned in ESPN's default points, so it goes into the box score as "this much more of everything".

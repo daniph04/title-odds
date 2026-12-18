@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Title Odds</title>
-<meta name="description" content="Who wins your fantasy basketball league, and which trade changes that. Runs in your browser, graded on 11 seasons it never saw.">
+<meta name="description" content="Fantasy basketball title odds, trade comparisons and pickup planning. Runs in your browser, with an openly documented historical evaluation.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='38%25' cy='32%25' r='70%25'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.25' stop-color='%23a5f3ff'/%3E%3Cstop offset='.6' stop-color='%233b82f6'/%3E%3Cstop offset='1' stop-color='%236d28d9'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='28' fill='url(%23g)'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
@@ -25,6 +25,7 @@
       <button class="nav" data-go="ask"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v11H11l-4.5 3.5v-3.5H4z"/></svg>Ask</button>
       <button class="nav" data-go="teams"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.4 2.6-5 5.5-5s4.9 1.6 5.5 5M15.5 5.2a3 3 0 010 5.6M17 14.3c2 .6 3.2 2.1 3.6 4.7"/></svg>Teams</button>
       <button class="nav" data-go="trade"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h14l-4-4M20 15H6l4 4"/></svg>Trade</button>
+      <button class="nav" data-go="pickups"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v15H5zM8 3v4M16 3v4M5 10h14M9 15h6M12 12v6"/></svg>Pickups</button>
       <button class="nav" data-go="news"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 01-2-2zM17 9h3v8a2 2 0 01-2 2M7.5 9h6M7.5 12.5h6M7.5 16h3.5"/></svg>News</button>
       <button class="nav" data-go="how"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M7 15l4-5 3 3 5-7"/></svg>How it works</button>
     </nav>
@@ -46,6 +47,7 @@
       <section class="page" id="home" hidden></section>
       <section class="page" id="teams" hidden></section>
       <section class="page" id="trade" hidden></section>
+      <section class="page" id="pickups" hidden></section>
       <section class="page" id="news" hidden></section>
       <section class="page narrow" id="how" hidden></section>
       <section class="connect" id="connect" hidden>
