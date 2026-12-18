@@ -6,7 +6,7 @@
   <a href="https://daniph04.github.io"><img src="docs/assets/btn-dani.svg" height="36" alt="Chat with DANI"></a>
 </p>
 
-**[Open it](https://daniph04.github.io/title-odds/)** and paste your ESPN league link. It plays the rest of the season thousands of times and gives every team a chance to win the title. Then it looks for trades that help you and that the other manager can say yes to. It was graded on 11 NBA seasons it had never seen.
+**[Open it](https://daniph04.github.io/title-odds/)** and paste your ESPN league link. It plays the rest of the season thousands of times and gives every team a chance to win the title. Then it looks for trades that help you and that the other manager can say yes to. The initial frozen model was evaluated on 11 historical NBA seasons; later refinements reused those seasons. The evaluation below explains the difference.
 
 ![The home page: title odds, this week's matchup, the roster and a suggested trade](docs/screenshot.png)
 
@@ -32,13 +32,16 @@ It works for NBA head-to-head points leagues, with your league's own scoring, li
 - **News:** what happened to the players in your league.
 - **How it works:** what it is based on, and how often it has been right. It includes this season, graded every morning.
 
-## Does it work?
+<details>
+<summary><strong>Historical evaluation, methods and limitations</strong></summary>
+
+## Historical evaluation
 
 Every constant was fitted on 2024-25 and 2025-26. The model was then frozen in a commit and graded once on 11 other seasons from 2003-04 to 2022-23, with 1,320 invented leagues scored with real box scores.
 
-**The odds mean what they say.** When it said 34%, the team won about a third of the time. When it said 12%, it won about 12%.
+**The historical calibration checks were encouraging.** When it said 34%, the team won about a third of the time. When it said 12%, it won about 12%.
 
-**Its trades win titles.** 3,960 teams each made one trade in week 9 that looked even on paper, then played out the real season:
+**Selected trades improved simulated title results in the historical test.** 3,960 teams each made one trade in week 9 that looked even on paper, then played out the real season:
 
 | | Titles won | Change for you (95% range) | Seasons better off | The other team |
 |---|---|---|---|---|
@@ -50,7 +53,7 @@ Every constant was fitted on 2024-25 and 2025-26. The model was then frozen in a
 
 So the trades that help you most cost the other team. The page shows both sides, and the ones that are good for both are worth much less.
 
-**It beats simple rivals, some only just.** Log loss of the title odds, lower is better:
+**It outperformed the tested baselines on this evaluation, some only just.** Log loss of the title odds, lower is better:
 
 | | Log loss | Its favourite won |
 |---|---|---|
@@ -61,7 +64,7 @@ So the trades that help you most cost the other team. The page shows both sides,
 | This model before learning from its mistakes | 1.852 | 29% |
 | **This model** | **1.841** | **30%** |
 
-**It learns from its past mistakes.** The forecast starts as a formula you can read in one minute. A gradient boosting model, trained on old forecasts and what happened next, then corrects it. In the exam it only ever saw earlier seasons. It helps a little: the gain in title odds is too small to tell from luck. A neural net made it worse.
+**It learns from its past mistakes.** The forecast starts as a formula you can read in one minute. A gradient boosting model, trained on old forecasts and what happened next, then corrects it. For each prediction in that evaluation it only used earlier seasons to train the correction. The evaluation seasons had already been inspected for the initial model, so this is not a fresh holdout. It helps a little: the gain in title odds is too small to tell from luck. A neural net made it worse.
 
 All the numbers are in [`results/`](results), season by season.
 
@@ -93,6 +96,8 @@ Before the exam, a separate AI agent that had not written the code got one job: 
 - The rivals were too easy. A scoring-pace baseline and a trade rule of thumb were added.
 - The error bars counted leagues that share the same players as independent. They now count seasons.
 - The demo season was also in the exam. It is not any more.
+
+</details>
 
 ## Run it yourself
 

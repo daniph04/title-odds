@@ -8,3 +8,9 @@ my_league.json
 node_modules/
 results/*.tmp
 docs/data/now.js
+
+# Local configuration and macOS metadata
+.env.*
+!.env.example
+!.env.*.example
+._*
