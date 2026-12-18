@@ -1,0 +1,26 @@
+{
+  "effects": {
+    "opponent": 1.091,
+    "opponent_vs_position": 0.0413,
+    "home": 0.0169,
+    "back_to_back": -0.0015,
+    "constant": 0.0095
+  },
+  "opponent_range": "easiest tenth +5.9%, hardest tenth -6.1% points allowed",
+  "tuning": {
+    "games": 40927,
+    "miss_before": 10.17,
+    "miss_after": 10.123,
+    "better_by": "0.46%",
+    "rmse_before": 12.96,
+    "rmse_after": 12.877
+  },
+  "exam": {
+    "games": 322297,
+    "miss_before": 9.561,
+    "miss_after": 9.523,
+    "better_by": "0.40%",
+    "rmse_before": 12.231,
+    "rmse_after": 12.157
+  }
+}

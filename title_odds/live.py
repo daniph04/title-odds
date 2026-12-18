@@ -9,6 +9,9 @@ That gives the same number as projecting the fantasy points directly: the formul
 One thing here was not in the backtest, because nobody kept the old injury reports: a player with a
 return date on ESPN's injury list has no chance to play before it.
 
+Each game also gets a nudge for the defence in front of him, home or away, and the regulars missing around
+him against the ones missing lately (title_odds/context.py, tested in research/context.py).
+
 It also grades itself: what the same model would have said on every earlier Monday of this season, against
 what happened since. And it adds a made-up league in ESPN's own format, so the page can show itself off.
 """
@@ -17,10 +20,11 @@ import json
 import re
 from pathlib import Path
 
+from . import context as cx
 from . import data, learned
 from .data import FIELDS
 from .league import DEFAULT_SCORING, Season, fantasy_weeks
-from .model import PARAMS, Forecast, points_per_game
+from .model import PARAMS, Forecast, play_probability, points_per_game
 from .replay import Board, League
 
 OUT = Path(__file__).resolve().parent.parent / "docs" / "data" / "now.js"
@@ -60,8 +64,9 @@ def project(games, prev):
 
 
 def calendar(raw):
-    """ESPN's fantasy calendar: (Monday of opening week, {team id: [days]}, {team id: abbreviation}).
-    Days count from that Monday, and `shift` turns ESPN's own day number into ours."""
+    """ESPN's fantasy calendar: (Monday of opening week, shift, {team id: [days]}, {team id: abbreviation},
+    {team id: {day: (opponent id, at home)}}). Days count from that Monday, and `shift` turns ESPN's own
+    day number into ours."""
     teams = [t for t in raw["settings"]["proTeams"] if t["id"]]
     games = [(t["id"], g["scoringPeriodId"], g["date"]) for t in teams
              for day in t.get("proGamesByScoringPeriod", {}).values() for g in day]
@@ -70,7 +75,13 @@ def calendar(raw):
     first = local(ms)
     shift = first.weekday() - period
     nba = {t["id"]: sorted({p + shift for i, p, _ in games if i == t["id"]}) for t in teams}
-    return first - dt.timedelta(days=first.weekday()), shift, nba, {t["id"]: t["abbrev"].upper() for t in teams}
+    vs = {}
+    for t in teams:
+        for day in t.get("proGamesByScoringPeriod", {}).values():
+            for g in day:
+                home = g["homeProTeamId"] == t["id"]
+                vs.setdefault(t["id"], {})[g["scoringPeriodId"] + shift] = (g["awayProTeamId"] if home else g["homeProTeamId"], home)
+    return first - dt.timedelta(days=first.weekday()), shift, nba, {t["id"]: t["abbrev"].upper() for t in teams}, vs
 
 
 def returns(raw, monday, day):
@@ -85,6 +96,58 @@ def returns(raw, monday, day):
                 if d > day:
                     out[found.group(1)] = d
     return out
+
+
+def chance(p, d, day):
+    """docs/engine.js's chance to play, so the points missing around a player agree with the page."""
+    if p.get("back"):
+        if d < p["back"]:
+            return 0.0
+        g, r = p["games"], p["rate"]
+        before = min(1, g / max(g, g / r - p["streak"])) if g and r else .85
+        return min(.97, max(.02, PARAMS.get("returned", 1) * play_probability(d - p["back"], 0, before)))
+    if p.get("chance"):
+        return p["chance"][min(len(p["chance"]) - 1, (d - day) // 14)]
+    return play_probability(d - day, p["streak"], p["rate"])
+
+
+def context(s, day, players, size, nba, abbrev, vs, c=PARAMS.get("context")):
+    """({team id: percent more or less per game, for its defence and home}, {player: [[day, percent], ...]}).
+    The second is the regulars missing around him, against the ones missing in his last ten games: it
+    changes only when somebody is due back, so each player gets the days it changes on."""
+    if not c:
+        return None, {}
+    defence = cx.defences(s, day)
+    matchup = {t: [round(100 * (c["opponent"] * defence.get(abbrev[vs[t][d][0]], 0.0) + c["home"] * (.5 if vs[t][d][1] else -.5)), 1)
+                   for d in days] for t, days in nba.items()}
+    away, team_id = cx.absent(s, day), {a: t for t, a in abbrev.items()}
+    known = {q for v in away.values() for q, *_ in v}
+    for pid, p in players.items():           # hurt in his last game: he played it, but ESPN has him out
+        if p.get("back") and pid not in known and pid in s.players:
+            past = s.players[pid].before(day)
+            if len(past) >= 5 and sum(g[3] for g in past) / len(past) >= cx.REGULAR:
+                away.setdefault(past[-1][1], []).append((pid, sum(g[4] for g in past) / len(past), 0, 1.0))
+    gone, mates = cx.missing(s), {}
+    for pid, mu in size.items():
+        pl = s.players[pid]
+        team = s.team_of(pl, day)
+        k = cx.slope(c, mu)
+        if not k or team not in team_id:
+            continue
+        before = cx.usual(pl, day, gone)
+        out = [(players.get(q), fp, streak, rate) for q, fp, streak, rate in away.get(team, ()) if q != pid]
+        steps, last = [], 0
+        for d in nba[team_id[team]]:
+            if d < day:
+                continue
+            now = sum(fp * (1 - (chance(p, d, day) if p else cx.chance(d - day, streak, rate))) for p, fp, streak, rate in out)
+            v = round(k * (now - before), 1) + 0.0         # no -0.0
+            if abs(v - last) >= .5 or (v == 0) != (last == 0):
+                steps.append([d, v])
+                last = v
+        if steps:
+            mates[pid] = steps
+    return matchup, mates
 
 
 def check(s, raw, older, weeks, sched, day, model):
@@ -154,7 +217,7 @@ def sample(s, weeks, day, year, shift, abbrev, injured):
 def build(year=None, date=None):
     date = date or today()
     year = year or date.year + (date.month >= 8)
-    monday, shift, nba, abbrev = calendar(data._get(GAME.format(year)))
+    monday, shift, nba, abbrev, vs = calendar(data._get(GAME.format(year)))
     day = (date - monday).days
     raw, prev, older = data.season(year, fresh=True), data.season(year - 1), data.season(year - 2)
     s = Season(year, raw=raw, prev=prev)
@@ -182,9 +245,13 @@ def build(year=None, date=None):
     for pid, d in returns(data._get(INJURIES), monday, day).items():
         if pid in players:
             players[pid]["back"] = d
+    size = {pid: better[pid][0] if pid in better else f.mean(pid) for pid, p in players.items() if p["games"] >= 3}
+    matchup, mates = context(s, day, players, size, nba, abbrev, vs)
+    for pid, steps in mates.items():
+        players[pid]["mates"] = steps
     return {"year": year, "season": f"{year - 1}-{year % 100:02d}", "date": date.isoformat(), "day": day,
             "monday": monday.isoformat(), "shift": shift, "stats": list(STATS.values()), "params": PARAMS,
-            "weeks": weeks, "nba": nba, "abbrev": abbrev, "players": players, "within": model.get("within"),
+            "weeks": weeks, "nba": nba, "matchup": matchup, "abbrev": abbrev, "players": players, "within": model.get("within"),
             "learned_from": {"seasons": len(model["trained_on"]), "first": model["trained_on"][0], "rows": model["rows"]},
             "games": sum(len(p["games"]) for p in raw.values()), "check": check(s, raw, older, weeks, sched, day, model),
             "demo": sample(s, weeks, day, year, shift, abbrev, {p for p, x in players.items() if "back" in x})}

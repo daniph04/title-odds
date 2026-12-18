@@ -23,7 +23,9 @@ const play = (change) => {
 };
 const a = play(() => {});
 out.four = { sum: a.sum, playoffs: a.playoffs, from: a.D.from, played: a.L.played, records: a.L.records, games: a.L.schedule.length, rounds: a.D.rounds,
-  value: a.D.players["1"].mean, hurt: a.E.chance("2", a.D.from), later: a.E.chance("2", 60), weeks: a.E.weeklyMeans(a.L.rosters[0]) };
+  value: a.D.players["1"].mean, hurt: a.E.chance("2", a.D.from), back: a.E.chance("2", 50), later: a.E.chance("2", 60), weeks: a.E.weeklyMeans(a.L.rosters[0]),
+  chances: [16, 30, 49, 50, 51, 70, 200].map((d) => [a.E.chance("2", d), a.E.chance("5", d)]),
+  lift: [19, 25, 31].map((d) => a.E.lift("3", d)), valued: [a.E.values("3")[25], a.D.players["3"].mean * a.E.chance("3", 25)] };
 const b = play((l) => { l.settings.scheduleSettings.playoffTeamCount = 6; l.settings.scheduleSettings.matchupPeriods = { 1: [1], 2: [2], 3: [3], 4: [4], 5: [5], 6: [6], 7: [7] }; l.settings.scheduleSettings.matchupPeriodCount = 4; l.schedule = l.schedule.filter((m) => m.matchupPeriodId < 5); });
 out.six = { sum: b.sum, playoffs: b.playoffs, rounds: b.D.rounds };
 const e = b.E, order = [0, 1, 2, 3, 4, 5, 6, 7], wins = [9, 8, 7, 6, 5, 4, 3, 2], pts = order.map(() => 0);
@@ -50,9 +52,12 @@ def fake():
     players = {str(i): {"name": f"Player {i}", "mean": [rng.uniform(0, 12) for _ in live.STATS],
                         "average": [rng.uniform(0, 12) for _ in live.STATS], "games": 8, "streak": 0, "rate": .9} for i in range(1, 81)}
     players["2"].update(back=50, streak=4)
+    players["3"]["mates"] = [[20, 4.0], [30, -2.0]]
+    players["5"].update(chance=[.9, .8, .7])
     now = {"year": 2030, "season": "2029-30", "date": "2029-11-07", "day": 16, "monday": "2029-10-22", "shift": -1, "stats": list(live.STATS.values()),
            "params": live.PARAMS, "weeks": weeks, "nba": {str(t): [d for d in range(56) if (d + t) % 2] for t in range(1, 5)},
            "abbrev": {str(t): f"T{t}" for t in range(1, 5)}, "players": players}
+    now["matchup"] = {t: [1.0 if d % 4 else -1.0 for d in days] for t, days in now["nba"].items()}
     entry = lambda i: {"playerId": i, "playerPoolEntry": {"player": {"fullName": f"Player {i}", "defaultPositionId": i % 5 + 1, "proTeamId": i % 4 + 1,
                                                                         "eligibleSlots": [i % 5, 11, 12], "injuryStatus": "ACTIVE"}}}
     teams = [{"id": t + 10, "name": f"Team {t}", "abbrev": f"T{t}", "record": {"overall": {"wins": 1, "losses": 1, "ties": 0, "pointsFor": 1500 + t}},
@@ -105,6 +110,20 @@ class RealLeague(unittest.TestCase):
     def test_return_dates(self):
         self.assertEqual(self.out["four"]["hurt"], 0)
         self.assertGreater(self.out["four"]["later"], 0)
+        # Back on his return date, he plays like someone who just came back, not like someone still out.
+        self.assertGreater(self.out["four"]["back"], .75)
+        self.assertGreaterEqual(self.out["four"]["back"], self.out["four"]["later"])
+
+    def test_chance_is_the_same_in_python(self):
+        for d, (two, five) in zip([16, 30, 49, 50, 51, 70, 200], self.out["four"]["chances"]):
+            self.assertAlmostEqual(two, live.chance(self.now["players"]["2"], d, 16), places=9)
+            self.assertAlmostEqual(five, live.chance(self.now["players"]["5"], d, 16), places=9)
+
+    def test_opponent_and_teammates(self):
+        # Player 3 is on team 4. Day 19: +1% for the opponent, no teammates yet; then +4%, then -2%.
+        self.assertEqual([round(x, 6) for x in self.out["four"]["lift"]], [1.01, 1.05, .99])
+        mine, plain = self.out["four"]["valued"]
+        self.assertAlmostEqual(mine, plain * 1.05)
 
     def test_playoff_formats(self):
         self.assertAlmostEqual(self.out["six"]["sum"], 1)

@@ -42,5 +42,12 @@
     "drift": 0.027,
     "week": 0.122
   },
-  "share_played": 0.712
+  "share_played": 0.712,
+  "returned": 0.91,
+  "context": {
+    "opponent": 0.9685,
+    "home": 0.0196,
+    "missing": -0.0294,
+    "missing_x_size": 0.072
+  }
 }

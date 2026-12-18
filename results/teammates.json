@@ -1,0 +1,35 @@
+{
+  "effects": {
+    "missing_points": 0.5601,
+    "missing_points_x_his_size": -0.3419,
+    "missing_assists": 0.0111,
+    "missing_assists_x_his_threes": -0.0186,
+    "constant": 0.0095
+  },
+  "example": "a 40-point player whose 50-point teammate goes out: +5.2%",
+  "playmaker_out_for_a_shooter": "8 assists a game go missing, for a player who makes 3 threes: -1.3% on top",
+  "tuning": {
+    "games": 40927,
+    "miss_before": 10.17,
+    "miss_after": 10.09,
+    "better_by": "0.79%",
+    "rmse_before": 12.96,
+    "rmse_after": 12.842
+  },
+  "exam": {
+    "games": 322297,
+    "miss_before": 9.561,
+    "miss_after": 9.542,
+    "better_by": "0.21%",
+    "rmse_before": 12.231,
+    "rmse_after": 12.181
+  },
+  "exam_when_it_changes": {
+    "games": 36350,
+    "miss_before": 9.95,
+    "miss_after": 9.829,
+    "better_by": "1.21%",
+    "rmse_before": 12.857,
+    "rmse_after": 12.593
+  }
+}

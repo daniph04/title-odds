@@ -68,17 +68,18 @@ All the numbers are in [`results/`](results), season by season.
 - **Trades helped no more than a rule of thumb lately.** On 2024-25 and 2025-26, the seasons used for tuning, both added 2.6 points of title odds. Two seasons are few, but they are the ones most like today. See [`results/tuning.json`](results/tuning.json).
 - **Against season averages the edge is thin.** The formula won 9 of 11 seasons. On the five seasons with all 30 teams, the range includes zero.
 - **It is too gloomy about old seasons.** It expected players to appear in 75% of games up to 2018-19, and they played 81%. Stars rest more now than then.
-- **Injuries are its weak spot.** In the exam it only knew how many games a player had missed. For a real league it also uses the return dates ESPN publishes, and that part is untested because nobody kept the old ones.
+- **Injuries are its weak spot.** In the exam it only knew how many games a player had missed. For a real league it also uses the return dates ESPN publishes. Until December 2026 it treated a player as still out even after his date, and gave about 15% to games he then played 88% of the time. Now, from the date on, he gets 91% of a healthy player's chance, fitted on the tuning seasons. On the exam seasons players back from 8 or more missed games played 78% of their games, and it says 72%, where it used to say 38% ([`results/returns.json`](results/returns.json)). Whether a player comes back on ESPN's date is still untested, because nobody kept the old dates.
 - **Rosters are frozen after the forecast.** No pickups, no injury slots, and the other manager always says yes.
 - **Some data is gone.** ESPN has no Chicago or New Orleans box scores from 2012-13 to 2017-18, so those six seasons were played with 28 teams. Six more seasons had too many holes and were left out by a rule set beforehand.
 
 ## How it works
 
 1. **Points per game.** Points per minute times minutes, leaning a little on recent games and pulled toward last season. Then the learned correction.
-2. **Chance to play.** Healthy players fade from about 90% next week to about 70% in four months, because that is what happens. Injured players climb back slowly.
-3. **Best lineup, every day.** Lineup slots form a matroid, so a greedy pass is exactly optimal and takes microseconds.
-4. **The rest of the season, thousands of times.** A team's error has one part that never goes away, one that builds up every week, and one that is only this week. Treating each week as fresh luck makes favourites look too safe.
-5. **Trades.** It only considers swaps where both players have the same season average and a similar share of games played. The best ones go through the full simulation with the same random numbers as doing nothing.
+2. **Chance to play.** Healthy players fade from about 90% next week to about 70% in four months, because that is what happens. Injured players climb back slowly. With a return date from ESPN, the chance is zero until that day and close to a healthy player's after it, because that is how players who came back really played.
+3. **Who is around him, and who he plays.** Each game gets a nudge: the defence in front of him (what it has given up so far, mixed with 10 games of league average), home or away, and the regulars missing around him against the ones missing in his last ten games, each still out with his own chance to play that day. On top of the learned forecast these are small, because it already sees who is out today: up to about 9% for the easiest and hardest defences, 1% for home or away, and a few percent when a big teammate is out or comes back. Fitted on the tuning seasons, on the exam seasons it cut the miss per game by 0.5%, and it helped in all 11 ([`results/context.json`](results/context.json)). Each effect had already been tried on its own on those seasons, so this is not a clean first look either.
+4. **Best lineup, every day.** Lineup slots form a matroid, so a greedy pass is exactly optimal and takes microseconds.
+5. **The rest of the season, thousands of times.** A team's error has one part that never goes away, one that builds up every week, and one that is only this week. Treating each week as fresh luck makes favourites look too safe.
+6. **Trades.** It only considers swaps where both players have the same season average and a similar share of games played. The best ones go through the full simulation with the same random numbers as doing nothing.
 
 ## What a hostile review changed
 
@@ -94,7 +95,7 @@ Before the exam, a separate AI agent that had not written the code got one job: 
 Python 3.10 or newer, standard library only. The first run downloads box scores from ESPN's public pages into `.cache/`, with no account.
 
 ```
-python -m unittest              # 26 tests, no downloads
+python -m unittest              # 32 tests, no downloads
 python -m title_odds live       # this season as of today, for real leagues
 python -m title_odds demo       # rebuild the exam results for the page
 python -m title_odds backtest   # the whole exam, a few minutes plus downloads
@@ -107,9 +108,9 @@ Then open `docs/index.html`. To train the correction again, `pip install -r rese
 |---|---|
 | `title_odds/` | The engine: data, model, lineups, simulation, trades, backtest |
 | `docs/` | The page, plain HTML and JavaScript. `espn.js` reads a real league |
-| `research/` | Trains the correction (`train.py`), and the experiment before it (`ml.py`) |
+| `research/` | Trains the correction (`train.py`), the experiment before it (`ml.py`), how players come back from injuries (`returns.py`), and teammates and opponents (`context.py`, after `teammates.py` and `matchups.py`) |
 | `.github/workflows/site.yml` | Reads last night's box scores and publishes the page, every morning of the season |
-| `results/` | The exam (`backtest.json`, `ml.json`) and the same test on the tuning seasons (`tuning.json`) |
+| `results/` | The exam (`backtest.json`, `ml.json`), the same test on the tuning seasons (`tuning.json`), returns from injury (`returns.json`), and teammates and opponents (`context.json`, `teammates.json`, `matchups.json`) |
 | `tests/` | Includes one that wrecks the future and checks the forecast does not move, and one that checks Python and JavaScript agree |
 
 Not affiliated with ESPN or the NBA. Raw box scores are not included here. MIT license.

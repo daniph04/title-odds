@@ -1,0 +1,104 @@
+{
+  "effects": {
+    "opponent": 0.9685,
+    "home": 0.0196,
+    "missing": -0.0294,
+    "missing_x_size": 0.072,
+    "constant": -0.0035
+  },
+  "tuning": {
+    "games": 217504,
+    "miss_before": 11.243,
+    "miss_after": 11.168,
+    "better_by": "0.67%"
+  },
+  "exam": {
+    "all": {
+      "games": 1299568,
+      "miss_before": 10.609,
+      "miss_after": 10.556,
+      "better_by": "0.50%"
+    },
+    "next_4_weeks": {
+      "games": 426869,
+      "miss_before": 10.41,
+      "miss_after": 10.358,
+      "better_by": "0.50%"
+    },
+    "teammates_change_30_points": {
+      "games": 62539,
+      "miss_before": 10.554,
+      "miss_after": 10.489,
+      "better_by": "0.62%"
+    }
+  },
+  "exam_seasons": {
+    "2003-04": {
+      "games": 126924,
+      "miss_before": 10.483,
+      "miss_after": 10.4,
+      "better_by": "0.79%"
+    },
+    "2004-05": {
+      "games": 123378,
+      "miss_before": 10.555,
+      "miss_after": 10.495,
+      "better_by": "0.57%"
+    },
+    "2012-13": {
+      "games": 118190,
+      "miss_before": 10.465,
+      "miss_after": 10.419,
+      "better_by": "0.44%"
+    },
+    "2013-14": {
+      "games": 118324,
+      "miss_before": 10.36,
+      "miss_after": 10.288,
+      "better_by": "0.69%"
+    },
+    "2014-15": {
+      "games": 109733,
+      "miss_before": 10.452,
+      "miss_after": 10.426,
+      "better_by": "0.25%"
+    },
+    "2015-16": {
+      "games": 117293,
+      "miss_before": 10.499,
+      "miss_after": 10.429,
+      "better_by": "0.67%"
+    },
+    "2016-17": {
+      "games": 118789,
+      "miss_before": 10.333,
+      "miss_after": 10.283,
+      "better_by": "0.48%"
+    },
+    "2017-18": {
+      "games": 117393,
+      "miss_before": 10.495,
+      "miss_after": 10.46,
+      "better_by": "0.34%"
+    },
+    "2018-19": {
+      "games": 123940,
+      "miss_before": 10.819,
+      "miss_after": 10.769,
+      "better_by": "0.46%"
+    },
+    "2021-22": {
+      "games": 109425,
+      "miss_before": 11.12,
+      "miss_after": 11.079,
+      "better_by": "0.37%"
+    },
+    "2022-23": {
+      "games": 116179,
+      "miss_before": 11.15,
+      "miss_after": 11.109,
+      "better_by": "0.37%"
+    }
+  },
+  "exam_seasons_better": "11 of 11"
+}

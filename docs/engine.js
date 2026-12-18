@@ -63,17 +63,33 @@
     slotsOf(pid) { const p = this.player(pid); return p.slots || this.slots[p.pos] || this.slots.F; }
     chance(pid, day) {
       const p = this.player(pid);
-      if (p.back && day < p.back) return 0;                     // on the injury list with a return date
+      if (p.back) {
+        if (day < p.back) return 0;                             // on the injury list with a return date
+        // From that date he is a player who just came back, not one still out: they play almost like healthy
+        // players (research/returns.py). The share he played before this absence, not counting it.
+        const before = p.games && p.rate ? Math.min(1, p.games / Math.max(p.games, p.games / p.rate - p.streak)) : 0.85;
+        return Math.min(0.97, Math.max(0.02, (this.d.params.returned || 1) * playProbability(day - p.back, 0, before, this.d.params)));
+      }
       const ahead = Math.max(0, day - this.first);
       if (p.chance) return p.chance[Math.min(p.chance.length - 1, Math.floor(ahead / 14))];      // learned, by fortnight
       return playProbability(ahead, p.streak, p.rate, this.d.params);
+    }
+
+    // How much more (or less) than his usual on one day: the defence he faces and home or away, then the
+    // regulars missing around him against the ones missing lately. Worked out each morning by
+    // title_odds/live.py, in percent; [[day, percent], ...] holds from each day until the next.
+    lift(pid, day) {
+      const p = this.player(pid), m = this.d.matchup && this.d.matchup[p.team];
+      let mates = 0;
+      for (const [d, x] of p.mates || []) { if (d > day) break; mates = x; }
+      return 1 + (((m && m[day]) || 0) + mates) / 100;
     }
 
     // Expected points for every game left on his team's schedule: {day: points}
     values(pid) {
       if (!this.memo[pid]) {
         const p = this.player(pid), v = {};
-        for (const day of this.d.nba[p.team] || []) if (day >= this.from) v[day] = p.mean * this.chance(pid, day);
+        for (const day of this.d.nba[p.team] || []) if (day >= this.from) v[day] = p.mean * this.lift(pid, day) * this.chance(pid, day);
         this.memo[pid] = v;
       }
       return this.memo[pid];

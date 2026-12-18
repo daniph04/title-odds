@@ -1,0 +1,60 @@
+"""Teammates and opponents: only what was known that morning, and the page and Python agree."""
+import unittest
+
+from title_odds import context as cx
+from title_odds import live
+
+from . import fake
+
+
+def without(pid, first):
+    """The same season, with one player missing every game from day `first` on."""
+    def change(raw):
+        rows = raw[pid]["games"]
+        start = rows[0][0]
+        import datetime as dt
+        monday = dt.date.fromisoformat(min(p["games"][0][0] for p in raw.values() if p["games"]))
+        monday -= dt.timedelta(days=monday.weekday())
+        raw[pid]["games"] = [g for g in rows if (dt.date.fromisoformat(g[0]) - monday).days < first]
+        return raw
+    return change
+
+
+class Context(unittest.TestCase):
+    def test_future_games_do_not_matter(self):
+        a, b = fake.season(), fake.season(change=lambda r: {k: {**p, "games": [g[:5] + [0] * 11 if g[0] > "2029-12-20" else g
+                                                                                 for g in p["games"]]} for k, p in r.items()})
+        cut = 50
+        self.assertEqual(cx.defences(a, cut), cx.defences(b, cut))
+        self.assertEqual(cx.absent(a, cut), cx.absent(b, cut))
+        ga, gb = cx.missing(a), cx.missing(b)
+        for pid in list(a.players)[:20]:
+            self.assertEqual(cx.usual(a.players[pid], cut, ga), cx.usual(b.players[pid], cut, gb))
+
+    def test_a_regular_out_is_missed(self):
+        s = fake.season(change=without("0-0", 60))
+        team_days = sorted(d for d in s.sched["T0"] if d >= 60)
+        cut = team_days[2] + 1                          # he has missed three team games by then
+        out = {pid: streak for pid, _, streak, _ in cx.absent(s, cut).get("T0", [])}
+        self.assertIn("0-0", out)
+        self.assertGreaterEqual(out["0-0"], 3)
+        gone = cx.missing(s)
+        points = sum(g[4] for g in s.players["0-0"].games) / len(s.players["0-0"].games)
+        self.assertGreaterEqual(gone[("T0", team_days[1])], points - 1e-9)
+        self.assertEqual(gone[("T0", team_days[0])] >= points, False)       # the first game out was not known that morning
+
+    def test_small_players_pick_up_nothing(self):
+        c = {"missing": -0.03, "missing_x_size": 0.072}
+        self.assertEqual(cx.slope(c, 5), 0)
+        self.assertGreater(cx.slope(c, 40), cx.slope(c, 25))
+
+    def test_chance_matches_the_page(self):
+        p = {"games": 8, "rate": .9, "streak": 4, "back": 50}
+        self.assertEqual(live.chance(p, 49, 16), 0)
+        self.assertGreater(live.chance(p, 50, 16), .75)
+        q = {"games": 8, "rate": .9, "streak": 0, "chance": [.9, .8, .7]}
+        self.assertEqual([live.chance(q, d, 16) for d in (16, 30, 44, 200)], [.9, .8, .7, .7])
+
+
+if __name__ == "__main__":
+    unittest.main()

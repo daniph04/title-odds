@@ -1,0 +1,30 @@
+{
+  "share": 0.91,
+  "rule": "8+ team games missed, 22+ minutes and 60%+ of games before",
+  "tuning": {
+    "games": 2960,
+    "played": 0.71,
+    "said_before": 0.384,
+    "said_now": 0.712,
+    "log_loss_before": 0.9108,
+    "log_loss_now": 0.5816,
+    "first_week": {
+      "played": 0.821,
+      "said_before": 0.147,
+      "said_now": 0.801
+    }
+  },
+  "exam": {
+    "games": 15899,
+    "played": 0.776,
+    "said_before": 0.375,
+    "said_now": 0.724,
+    "log_loss_before": 0.9698,
+    "log_loss_now": 0.5268,
+    "first_week": {
+      "played": 0.88,
+      "said_before": 0.147,
+      "said_now": 0.807
+    }
+  }
+}

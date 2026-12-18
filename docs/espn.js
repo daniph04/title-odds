@@ -166,12 +166,16 @@
         games: n ? n.games : 0, rate: n ? n.rate : 0, streak: n ? n.streak : 99 };
       if (n && n.chance) players[pid].chance = n.chance;
       if (n && n.back) players[pid].back = n.back;
+      if (n && n.mates) players[pid].mates = n.mates;
       players[pid].out = p.injuryStatus === "OUT";
       return pid;
     }));
     const slots = Object.entries(s.rosterSettings.lineupSlotCounts).flatMap(([slot, n]) => (+slot < 12 ? Array(n).fill(slot) : []));
-    const nba = {};
-    for (const id in now.nba) nba[now.abbrev[id]] = now.nba[id].filter((d) => d >= from && d <= weeks[weeks.length - 1].at(-1));
+    const nba = {}, matchup = {};
+    for (const id in now.nba) {
+      nba[now.abbrev[id]] = now.nba[id].filter((d) => d >= from && d <= weeks[weeks.length - 1].at(-1));
+      if (now.matchup) matchup[now.abbrev[id]] = Object.fromEntries(now.nba[id].map((d, i) => [d, now.matchup[id][i]]));
+    }
 
     const record = l.teams.map((t) => t.record.overall), deadline = s.tradeSettings && s.tradeSettings.deadlineDate;
     return {
@@ -179,7 +183,7 @@
       names: l.teams.map((t) => (t.name || t.abbrev || `Team ${t.id}`).trim()), teamIds: l.teams.map((t) => t.id),
       weeks, rounds, playoffWeeks: rounds.flat(), params: now.params, eligible: {},
       rules: { slots, playoffTeams: P, roundWeeks: rounds[0].length, reseed: !!cal.playoffReseed },
-      nba, players, missing, noTrades: !!deadline && deadline < Date.parse(now.date), divisions: cal.divisions.length,
+      nba, matchup, players, missing, noTrades: !!deadline && deadline < Date.parse(now.date), divisions: cal.divisions.length,
       leagues: [{
         rosters, played, wins: record.map((r) => r.wins + r.ties / 2), points: record.map((r) => r.pointsFor),
         records: record.map((r) => `${r.wins}–${r.losses}${r.ties ? "–" + r.ties : ""}`),
