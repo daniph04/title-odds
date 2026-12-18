@@ -1,6 +1,10 @@
-# title-odds
+<a href="https://daniph04.github.io/title-odds/"><img src="docs/assets/banner.svg" width="100%" alt="Title Odds: who wins your fantasy basketball league, and which trade changes that."></a>
 
-**Who wins your fantasy basketball league, and which trade changes that.**
+<p align="center">
+  <a href="https://daniph04.github.io/title-odds/"><img src="docs/assets/btn-open.svg" height="36" alt="Open Title Odds"></a>
+  <a href="https://daniph04.github.io/title-odds/demo.mp4"><img src="docs/assets/btn-video.svg" height="36" alt="Watch the video"></a>
+  <a href="https://daniph04.github.io"><img src="docs/assets/btn-dani.svg" height="36" alt="Chat with DANI"></a>
+</p>
 
 **[Open it](https://daniph04.github.io/title-odds/)** and paste your ESPN league link. It plays the rest of the season thousands of times and gives every team a chance to win the title. Then it looks for trades that help you and that the other manager can say yes to. It was graded on 11 NBA seasons it had never seen.
 
@@ -8,7 +12,7 @@
 
 ## Try it
 
-**[daniph04.github.io/title-odds](https://daniph04.github.io/title-odds/)**. No account and nothing to install: the simulator runs in the browser tab. "Look around a demo league" opens a made-up league with this season's players. Or [watch it in 37 seconds](https://daniph04.github.io/title-odds/demo.mp4).
+**[daniph04.github.io/title-odds](https://daniph04.github.io/title-odds/)**. No account and nothing to install: the simulator runs in the browser tab. "Look around a demo league" opens a made-up league with this season's players. Or [watch it in 41 seconds](https://daniph04.github.io/title-odds/demo.mp4).
 
 **Your own league.** Paste its ESPN link.
 

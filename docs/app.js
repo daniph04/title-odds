@@ -4,7 +4,7 @@
   const B = window.BACKTEST;
   let D = null, E = null, NOW = null;
   const $ = (id) => document.getElementById(id);
-  const ACCENT = "var(--accent)", SECOND = "var(--second)", MUTE = "var(--mute)";
+  const ACCENT = "var(--series)", SECOND = "var(--second)", MUTE = "var(--mute)";
   const N = 4000;
 
   const pct = (x) => (x > 0 && x < 0.01 ? "<1%" : Math.round(x * 100) + "%");
@@ -217,7 +217,7 @@
     return QUESTIONS.map(([h, qs]) => [h, qs.map((x) => x.replace("{team}", name(them)).replace("{star}", who(sorted(them)[0]).name)
       .replace("{mine}", who(swap ? swap.give : sorted(S.team)[1]).name).replace("{theirs}", who(swap ? swap.get : sorted(them)[1]).name))]);
   }
-  const menu = (title) => [el("div", {}, el("h1", { style: "font:400 30px/1.2 var(--serif)" }, title), el("p", { class: "note-line", style: "margin-top:8px" }, "It is a simulator that knows these questions, not a chatbot. Names and teams can be any in your league.")),
+  const menu = (title) => [el("div", {}, el("h1", { style: "font:600 28px/1.25 var(--sans);letter-spacing:-.02em" }, title), el("p", { class: "note-line", style: "margin-top:8px" }, "It is a simulator that knows these questions, not a chatbot. Names and teams can be any in your league.")),
     ...filled().map(([h, qs]) => el("div", {}, el("p", { class: "note-line", style: "margin-bottom:8px" }, h), acts(...qs.map((x) => btn(x, () => ask(x))))))];
   function paintAsk() { if (!$("thread").children.length) $("thread").append(el("div", { class: "stack", id: "menu" }, menu("What do you want to know?"))); }
   function reply(question, nodes) {
@@ -694,7 +694,7 @@
   $("scrim").addEventListener("click", closeSide);
   addEventListener("keydown", (e) => { if (e.key === "Escape") closeSide(); });
 
-  const dark = () => (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+  const dark = () => document.documentElement.dataset.theme !== "light";
   const paintTheme = () => { $("theme").querySelector("span").textContent = dark() ? "Light mode" : "Dark mode"; };
   $("theme").addEventListener("click", () => {
     const next = dark() ? "light" : "dark";

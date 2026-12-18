@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Title Odds</title>
 <meta name="description" content="Who wins your fantasy basketball league, and which trade changes that. Runs in your browser, graded on 11 seasons it never saw.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c96442' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M3 17C6 5 14 3 19 11'/%3E%3Cpath d='M15 16h7M16.5 16l1 5h2l1-5'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='38%25' cy='32%25' r='70%25'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.25' stop-color='%23a5f3ff'/%3E%3Cstop offset='.6' stop-color='%233b82f6'/%3E%3Cstop offset='1' stop-color='%236d28d9'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='28' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
 <link rel="stylesheet" href="style.css">
 <script>try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
@@ -14,7 +16,7 @@
 <div class="app" id="app">
   <aside class="side" id="side" aria-label="Pages and leagues">
     <div class="brand">
-      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17C6 5 14 3 19 11"/><path d="M15 16h7M16.5 16l1 5h2l1-5"/></svg>
+      <span class="orb" aria-hidden="true"></span>
       <span>Title Odds</span>
       <button class="icon only-small" id="close-side" aria-label="Close menu"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
@@ -29,7 +31,7 @@
     <h2 class="label">Leagues</h2>
     <div id="leagues" class="leagues"></div>
     <div class="side-foot">
-      <button class="nav" id="theme"><svg viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 019.5 4.5a8 8 0 1010 10z"/></svg><span>Dark mode</span></button>
+      <button class="nav" id="theme"><svg viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 019.5 4.5a8 8 0 1010 10z"/></svg><span>Light mode</span></button>
     </div>
   </aside>
   <div class="scrim" id="scrim"></div>
@@ -47,6 +49,7 @@
       <section class="page" id="news" hidden></section>
       <section class="page narrow" id="how" hidden></section>
       <section class="connect" id="connect" hidden>
+        <span class="orb big" aria-hidden="true"></span>
         <h1>Who wins your league?</h1>
         <p>Connect your ESPN league. You get every team's chance to win the title, and trades that both sides can say yes to.</p>
         <form id="link-form" autocomplete="off">
