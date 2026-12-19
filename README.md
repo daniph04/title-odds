@@ -73,7 +73,7 @@ The full tables, what did not work and the bugs I found are in the [research not
 
 1. It prices every player from his points per minute and his minutes, pulled toward last season. Boosted trees then correct the mistakes that formula made in past seasons.
 2. It adjusts each game for the defence he faces, home or away, and the teammates who are out.
-3. It prices the risk that he does not play, which grows as the season goes on.
+3. It prices the risk that he does not play, which grows as the season goes on. A regular back from a long absence gets a smaller forecast for his first game.
 4. It sets the best lineup for every team, every day, and plays the season thousands of times. A trade is tested with the same luck as doing nothing.
 
 It also plans pickups. Pick the roster spot you would rotate, the free agents you like and how many adds you have left, and it finds the order that scores the most this week.

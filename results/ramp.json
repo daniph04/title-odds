@@ -1,0 +1,249 @@
+{
+ "rule": "8+ team games missed, 22+ minutes and 60%+ of games before",
+ "tuning": [
+  {
+   "games": "1",
+   "n": 110,
+   "points": 0.788,
+   "minutes": 0.759
+  },
+  {
+   "games": "2",
+   "n": 107,
+   "points": 0.835,
+   "minutes": 0.803
+  },
+  {
+   "games": "3-4",
+   "n": 203,
+   "points": 0.87,
+   "minutes": 0.888
+  },
+  {
+   "games": "5-7",
+   "n": 264,
+   "points": 0.962,
+   "minutes": 0.928
+  },
+  {
+   "games": "8-12",
+   "n": 378,
+   "points": 0.979,
+   "minutes": 0.966
+  }
+ ],
+ "exam": [
+  {
+   "games": "1",
+   "n": 397,
+   "points": 0.764,
+   "minutes": 0.74
+  },
+  {
+   "games": "2",
+   "n": 386,
+   "points": 0.892,
+   "minutes": 0.838
+  },
+  {
+   "games": "3-4",
+   "n": 724,
+   "points": 0.939,
+   "minutes": 0.901
+  },
+  {
+   "games": "5-7",
+   "n": 982,
+   "points": 0.957,
+   "minutes": 0.936
+  },
+  {
+   "games": "8-12",
+   "n": 1413,
+   "points": 0.992,
+   "minutes": 0.944
+  }
+ ],
+ "this_season": [
+  {
+   "games": "1",
+   "n": 5,
+   "points": 0.708,
+   "minutes": 0.842
+  },
+  {
+   "games": "2",
+   "n": 3,
+   "points": 0.999,
+   "minutes": 0.985
+  },
+  {
+   "games": "3-4",
+   "n": 5,
+   "points": 0.987,
+   "minutes": 1.096
+  }
+ ],
+ "exam_long": [
+  {
+   "games": "1",
+   "n": 75,
+   "points": 0.712,
+   "minutes": 0.679
+  },
+  {
+   "games": "2",
+   "n": 71,
+   "points": 0.837,
+   "minutes": 0.805
+  },
+  {
+   "games": "3-4",
+   "n": 132,
+   "points": 0.823,
+   "minutes": 0.867
+  },
+  {
+   "games": "5-7",
+   "n": 173,
+   "points": 0.953,
+   "minutes": 0.954
+  },
+  {
+   "games": "8-12",
+   "n": 240,
+   "points": 0.957,
+   "minutes": 0.961
+  }
+ ],
+ "first_4_games": {
+  "points_by_season": {
+   "mean": -0.12,
+   "low": -0.161,
+   "high": -0.079,
+   "seasons_up": 0,
+   "seasons": 11
+  },
+  "squared_error_saved": {
+   "mean": 0.069,
+   "low": 0.0113,
+   "high": 0.1268,
+   "seasons_up": 8,
+   "seasons": 11
+  }
+ },
+ "as_used": {
+  "tuning": [
+   {
+    "games": "1",
+    "n": 117,
+    "points": 0.838,
+    "minutes": 1.0
+   },
+   {
+    "games": "2",
+    "n": 115,
+    "points": 0.915,
+    "minutes": 1.0
+   },
+   {
+    "games": "3-4",
+    "n": 228,
+    "points": 0.909,
+    "minutes": 1.0
+   },
+   {
+    "games": "5-7",
+    "n": 325,
+    "points": 0.964,
+    "minutes": 1.0
+   },
+   {
+    "games": "8-12",
+    "n": 476,
+    "points": 0.952,
+    "minutes": 1.0
+   }
+  ],
+  "exam": [
+   {
+    "games": "1",
+    "n": 366,
+    "points": 0.84,
+    "minutes": 1.0
+   },
+   {
+    "games": "2",
+    "n": 358,
+    "points": 0.95,
+    "minutes": 1.0
+   },
+   {
+    "games": "3-4",
+    "n": 681,
+    "points": 0.984,
+    "minutes": 1.0
+   },
+   {
+    "games": "5-7",
+    "n": 1063,
+    "points": 0.962,
+    "minutes": 1.0
+   },
+   {
+    "games": "8-12",
+    "n": 1585,
+    "points": 1.017,
+    "minutes": 1.0
+   }
+  ],
+  "first_7": {
+   "points": {
+    "mean": -0.052,
+    "low": -0.079,
+    "high": -0.024,
+    "seasons_up": 2,
+    "seasons": 11
+   },
+   "squared_error_saved": {
+    "mean": 0.0134,
+    "low": -0.0102,
+    "high": 0.037,
+    "seasons_up": 6,
+    "seasons": 11
+   }
+  },
+  "first_2": {
+   "points": {
+    "mean": -0.098,
+    "low": -0.17,
+    "high": -0.026,
+    "seasons_up": 1,
+    "seasons": 11
+   },
+   "squared_error_saved": {
+    "mean": 0.0499,
+    "low": -0.0072,
+    "high": 0.107,
+    "seasons_up": 7,
+    "seasons": 11
+   }
+  },
+  "first_1": {
+   "points": {
+    "mean": -0.158,
+    "low": -0.246,
+    "high": -0.069,
+    "seasons_up": 1,
+    "seasons": 11
+   },
+   "squared_error_saved": {
+    "mean": 0.0899,
+    "low": 0.0115,
+    "high": 0.1682,
+    "seasons_up": 10,
+    "seasons": 11
+   }
+  }
+ }
+}

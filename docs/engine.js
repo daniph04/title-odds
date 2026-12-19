@@ -123,6 +123,16 @@
       return playProbability(ahead, p.streak, p.rate, this.d.params);
     }
 
+    // The day a regular plays again after missing 8 or more team games. He scores less in that one game, whatever
+    // his average says (research/ramp.py). Nobody who has not played yet this season has a streak to count, so
+    // live.py gives him a long one.
+    firstGame(p) {
+      if (!p.back || !p.regular) return null;
+      const days = this.d.nba[p.team] || [];
+      if (p.streak + days.filter((d) => d >= this.first && d < p.back).length < 8) return null;
+      return days.find((d) => d >= p.back) ?? null;
+    }
+
     // How much more (or less) than his usual on one day: the defence he faces and home or away, then the
     // regulars missing around him against the ones missing lately. Worked out each morning by
     // title_odds/live.py, in percent; [[day, percent], ...] holds from each day until the next.
@@ -130,7 +140,8 @@
       const p = this.player(pid), m = this.d.matchup && this.d.matchup[p.team];
       let mates = 0;
       for (const [d, x] of p.mates || []) { if (d > day) break; mates = x; }
-      return 1 + (((m && m[day]) || 0) + mates) / 100;
+      const rusty = this.firstGame(p) === day ? this.d.params.first_game || 1 : 1;
+      return rusty * (1 + (((m && m[day]) || 0) + mates) / 100);
     }
 
     // Expected points for every game left on his team's schedule: {day: points}

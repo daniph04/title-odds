@@ -25,6 +25,9 @@ const a = play(() => {});
 out.four = { sum: a.sum, playoffs: a.playoffs, from: a.D.from, played: a.L.played, records: a.L.records, games: a.L.schedule.length, rounds: a.D.rounds,
   value: a.D.players["1"].mean, hurt: a.E.chance("2", a.D.from), back: a.E.chance("2", 50), later: a.E.chance("2", 60), weeks: a.E.weeklyMeans(a.L.rosters[0]),
   chances: [16, 30, 49, 50, 51, 70, 200].map((d) => [a.E.chance("2", d), a.E.chance("5", d)]),
+  firsts: [[3, 26, 8, true], [2, 26, 8, true], [3, 26, 8, false], [99, 26, 0, true], [9, 0, 8, true]].map(([streak, back, games, regular]) => a.E.firstGame({ team: a.D.players["7"].team, streak, back, games, regular })),
+  rusty: [27, 29].map((d) => [a.E.lift("7", d), now.matchup["4"][now.nba["4"].indexOf(d)]]),
+  recent: [a.D.players["1"].recent, a.D.players["1"].average, a.D.players["4"].recent === undefined],
   lift: [19, 25, 31].map((d) => a.E.lift("3", d)), valued: [a.E.values("3")[25], a.D.players["3"].mean * a.E.chance("3", 25)] };
 const b = play((l) => { l.settings.scheduleSettings.playoffTeamCount = 6; l.settings.scheduleSettings.matchupPeriods = { 1: [1], 2: [2], 3: [3], 4: [4], 5: [5], 6: [6], 7: [7] }; l.settings.scheduleSettings.matchupPeriodCount = 4; l.schedule = l.schedule.filter((m) => m.matchupPeriodId < 5); });
 out.six = { sum: b.sum, playoffs: b.playoffs, rounds: b.D.rounds };
@@ -52,6 +55,8 @@ def fake():
     players = {str(i): {"name": f"Player {i}", "mean": [rng.uniform(0, 12) for _ in live.STATS],
                         "average": [rng.uniform(0, 12) for _ in live.STATS], "games": 8, "streak": 0, "rate": .9} for i in range(1, 81)}
     players["2"].update(back=50, streak=4)
+    players["7"].update(back=26, streak=4, regular=True)
+    players["1"]["recent"] = list(players["1"]["average"])
     players["3"]["mates"] = [[20, 4.0], [30, -2.0]]
     players["5"].update(chance=[.9, .8, .7])
     now = {"year": 2030, "season": "2029-30", "date": "2029-11-07", "day": 16, "monday": "2029-10-22", "shift": -1, "stats": list(live.STATS.values()),
@@ -124,6 +129,32 @@ class RealLeague(unittest.TestCase):
         self.assertEqual([round(x, 6) for x in self.out["four"]["lift"]], [1.01, 1.05, .99])
         mine, plain = self.out["four"]["valued"]
         self.assertAlmostEqual(mine, plain * 1.05)
+
+    def test_first_game_back(self):
+        # Player 7 is on team 4. Only his first game back is discounted.
+        (first, a), (second, b) = self.out["four"]["rusty"]
+        self.assertAlmostEqual(first, live.PARAMS["first_game"] * (1 + a / 100))
+        self.assertAlmostEqual(second, 1 + b / 100)
+
+    def test_who_is_back_from_a_long_absence(self):
+        # Team 4 plays on odd days and the forecast is for day 16. Missed so far, return day, season games, regular.
+        self.assertEqual(self.out["four"]["firsts"], [27, None, None, 27, None])
+        game, last = ["", "", "", 1, 30.0], ["", "", "", 1, 10.0]
+        self.assertTrue(live.regular([game] * 5, []))
+        self.assertFalse(live.regular([last] * 5, [game] * 70))
+        self.assertTrue(live.regular([last] * 4, [game] * 15))
+        self.assertFalse(live.regular([], [game] * 14))
+
+    def test_last_five_games(self):
+        # The page compares them with the season to flag a bad or a good week (research/streaks.py).
+        last5, average, none = self.out["four"]["recent"]
+        self.assertAlmostEqual(last5, average)
+        self.assertTrue(none)
+        game = lambda pts: ["2029-11-01", "T1", "T2", 1, 30, pts, 5, 3, 1, 1, 2, 8, 16, 2, 3, 1]
+        self.assertIsNone(live.recent([game(20)] * 14))
+        rows = [game(30)] * 15 + [game(10)] * 5
+        self.assertEqual(live.recent(rows), live.box(game(10)))
+        self.assertNotEqual(live.recent(rows), live.box(game(30)))
 
     def test_playoff_formats(self):
         self.assertAlmostEqual(self.out["six"]["sum"], 1)

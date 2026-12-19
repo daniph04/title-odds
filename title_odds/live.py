@@ -7,7 +7,8 @@ so on per game). The browser turns them into fantasy points with the rules of wh
 That gives the same number as projecting the fantasy points directly: the formula is linear in them.
 
 One thing here was not in the backtest, because nobody kept the old injury reports: a player with a
-return date on ESPN's injury list has no chance to play before it.
+return date on ESPN's injury list has no chance to play before it, and scores less in his first game back
+after a long absence (research/ramp.py).
 
 Each game also gets a nudge for the defence in front of him, home or away, and the regulars missing around
 him against the ones missing lately (title_odds/context.py, tested in research/context.py).
@@ -96,6 +97,23 @@ def returns(raw, monday, day):
                 if d > day:
                     out[found.group(1)] = d
     return out
+
+
+def recent(games, enough=15, last=5):
+    """Average box score of his last five games, once he has played enough for a bad or good week to stand
+    out from his season. The page compares the two (research/streaks.py)."""
+    if len(games) < enough:
+        return None
+    now = [box(g) for g in games[-last:]]
+    return [round(sum(b[k] for b in now) / len(now), 3) for k in range(len(STATS))]
+
+
+def regular(games, prev, minutes=22):
+    """Plays enough for a long absence to show in his first game back: 22 minutes a game this season, or last
+    season if he has hardly played. docs/engine.js finds that game, because it has ESPN's latest return dates."""
+    now, last = ([g[4] for g in rows] for rows in (games, prev))
+    rows = now if len(now) >= 5 else last if len(last) >= 15 else []
+    return bool(rows) and sum(rows) / len(rows) >= minutes
 
 
 def chance(p, d, day):
@@ -242,6 +260,10 @@ def build(year=None, date=None):
                         "slots": sorted(SLOTS[x] for x in ELIGIBLE.get(pos, {"F", "UTIL"})),
                         "mean": projected, "average": average,
                         "games": len(rows), "streak": streak, "rate": round(rate, 4)}
+        if regular(rows, old):
+            players[pid]["regular"] = True
+        if (last5 := recent(rows)) is not None:
+            players[pid]["recent"] = last5
         if pid in better:
             # Learned in ESPN's default points, so it goes into the box score as "this much more of everything".
             mu, chance = better[pid]

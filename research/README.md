@@ -46,6 +46,14 @@ Two ideas made it worse: a neural net for the correction, and correcting each pl
 - **Learned correction.** Gradient boosting trained on old forecasts and what happened next. The average miss in points per game for the rest of the season goes from 3.67 to 3.61 with CatBoost, the one that ships ([`results/ml.json`](../results/ml.json)).
 - **Opponents and teammates.** Up to about 9% for the easiest and hardest defences, 1% for home or away, and a few percent when a big teammate is out or comes back. It cut the miss per game by 0.5% and helped in all 11 seasons ([`results/context.json`](../results/context.json)). On the title odds it made no difference you can tell from luck: log loss 1.842 with it and 1.841 without. The same goes for trades, 12.2% of titles against 12.0%.
 - **Back from injury.** The old version treated a player as still out after his return date, and gave about 15% to first-week games that he then played 88% of the time. Now he gets 91% of a healthy player's chance. Players back from 8 or more missed games played 78% of their games, and it says 72%, where it used to say 38% ([`results/returns.json`](../results/returns.json)).
+- **First game back.** A regular back from 8 or more missed games scores about 16% under his forecast in that game, then close to normal. The plan was to discount his first seven games. That failed on the exam, so the first game alone is a second try: it cut the squared error in that game by 9% (1.2% to 16.8%), in 10 of 11 seasons ([`results/ramp.json`](../results/ramp.json)).
+
+## Two mistakes managers make
+
+Both came up in a real league. They were checked on box scores, with the rules written down first ([`results/streaks.json`](../results/streaks.json)). Neither changed the numbers. The first one is now said on the player page.
+
+- **Dropping a good player after a bad week.** Regulars who scored 75% of their average or less over five games scored 95% of it in their next ten, and 45% more than in the bad week. Hot ones went the other way: 24% under the hot week, 5% over their average. The forecast already gets both right: it is within 1% for cold players (−1.0% to +2.4%) and 2% for hot ones (−0.3% to +3.6%). ESPN's "last 7 days" column is the worst guide of the three. The player page now says this when a regular is far from his average.
+- **Picking up a fill-in.** A backup who scored more while a starter was out did not drop back to his old numbers when the starter returned. He scored 2% over the forecast, and 20% over what he had scored with the starter. Moving the forecast toward his with-and-without numbers saved 0.3% of the squared error (−0.2% to +0.7%, 6 of 11 seasons), so it did not ship. It is not a reason to trust a hot week either: the forecast is the better guide.
 
 ## Known weak spots
 
@@ -81,4 +89,6 @@ I had a separate AI agent try to break the code before the frozen run. It found 
 | `ml.py` | The comparison of models behind it |
 | `context.py` | Opponents and teammates, after `matchups.py` and `teammates.py` |
 | `returns.py` | Players back from injury |
+| `ramp.py` | The first game back from a long absence |
+| `streaks.py` | Bad weeks, good weeks and fill-ins |
 | `../results/` | Every number above, season by season. `tuning.json` is the same test on the two tuning seasons |

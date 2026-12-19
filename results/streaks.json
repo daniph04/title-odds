@@ -1,0 +1,123 @@
+{
+ "bad_weeks": {
+  "rule": "regulars with 15+ games, 24+ minutes and 25+ points a game; cold: last 5 at most 75% of the season average, hot: 130% or more; graded on the next 10 games",
+  "tuning": {
+   "cold": {
+    "n": 346,
+    "next_10_vs_season_average": 0.949,
+    "next_10_vs_last_5": 1.432,
+    "next_10_vs_formula": 0.999,
+    "back_to_90pct_of_average": 0.59
+   },
+   "normal": {
+    "n": 3556,
+    "next_10_vs_season_average": 0.981,
+    "next_10_vs_last_5": 0.974,
+    "next_10_vs_formula": 0.99,
+    "back_to_90pct_of_average": 0.694
+   },
+   "hot": {
+    "n": 260,
+    "next_10_vs_season_average": 1.086,
+    "next_10_vs_last_5": 0.772,
+    "next_10_vs_formula": 1.043,
+    "back_to_90pct_of_average": 0.804
+   }
+  },
+  "exam": {
+   "cold": {
+    "n": 1337,
+    "next_10_vs_season_average": 0.953,
+    "next_10_vs_last_5": 1.446,
+    "next_10_vs_formula": 1.008,
+    "back_to_90pct_of_average": 0.611
+   },
+   "normal": {
+    "n": 14597,
+    "next_10_vs_season_average": 0.999,
+    "next_10_vs_last_5": 0.984,
+    "next_10_vs_formula": 1.008,
+    "back_to_90pct_of_average": 0.718
+   },
+   "hot": {
+    "n": 1195,
+    "next_10_vs_season_average": 1.055,
+    "next_10_vs_last_5": 0.756,
+    "next_10_vs_formula": 1.019,
+    "back_to_90pct_of_average": 0.777
+   }
+  },
+  "this_season": {
+   "cold": {
+    "n": 13,
+    "next_10_vs_season_average": 0.972,
+    "next_10_vs_last_5": 1.477,
+    "next_10_vs_formula": 0.977,
+    "back_to_90pct_of_average": 0.615
+   },
+   "normal": {
+    "n": 198,
+    "next_10_vs_season_average": 0.98,
+    "next_10_vs_last_5": 0.958,
+    "next_10_vs_formula": 0.983,
+    "back_to_90pct_of_average": 0.727
+   },
+   "hot": {
+    "n": 10,
+    "next_10_vs_season_average": 1.057,
+    "next_10_vs_last_5": 0.783,
+    "next_10_vs_formula": 1.017,
+    "back_to_90pct_of_average": 0.9
+   }
+  },
+  "formula_misses_cold_by_season": {
+   "mean": 0.007,
+   "low": -0.01,
+   "high": 0.024,
+   "seasons_up": 7,
+   "seasons": 11
+  },
+  "formula_misses_hot_by_season": {
+   "mean": 0.017,
+   "low": -0.003,
+   "high": 0.036,
+   "seasons_up": 9,
+   "seasons": 11
+  }
+ },
+ "fill_ins": {
+  "rule": "regulars out with 24+ minutes; teammates with 5+ games with him and 3+ without; pulled toward the formula by 5 games; next 28 days",
+  "alpha": 0.561,
+  "tuning_games": 37499,
+  "tuning_squared_error_saved": 0.0125,
+  "exam_games": 166223,
+  "exam_squared_error_saved": {
+   "mean": 0.0026,
+   "low": -0.0016,
+   "high": 0.0068,
+   "seasons_up": 6,
+   "seasons": 11
+  },
+  "this_season_squared_error_saved": -0.0187,
+  "backups_after_the_regular_is_back": {
+   "tuning": {
+    "n": 6192,
+    "scored_vs_formula": 1.022,
+    "scored_vs_with_him": 1.185,
+    "scored_vs_this_model": 1.108
+   },
+   "exam": {
+    "n": 27080,
+    "scored_vs_formula": 1.024,
+    "scored_vs_with_him": 1.199,
+    "scored_vs_this_model": 1.115
+   },
+   "this_season": {
+    "n": 323,
+    "scored_vs_formula": 0.974,
+    "scored_vs_with_him": 1.112,
+    "scored_vs_this_model": 1.047
+   }
+  }
+ }
+}

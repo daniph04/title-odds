@@ -167,6 +167,8 @@
       if (n && n.chance) players[pid].chance = n.chance;
       if (n && n.back) players[pid].back = n.back;
       if (n && n.mates) players[pid].mates = n.mates;
+      if (n && n.regular) players[pid].regular = true;
+      if (n && n.recent) players[pid].recent = value(n.recent);
       players[pid].out = p.injuryStatus === "OUT";
       return pid;
     }));
@@ -179,7 +181,8 @@
       players[pid] = { id: pid, name: n.name, pos: n.pos || "F", team: n.team,
         slots: new Set(n.slots.map(String)), mean: value(n.mean), average: value(n.average),
         games: n.games, rate: n.rate, streak: n.streak };
-      for (const key of ["chance", "back", "mates"]) if (n[key] !== undefined) players[pid][key] = n[key];
+      for (const key of ["chance", "back", "mates", "regular"]) if (n[key] !== undefined) players[pid][key] = n[key];
+      if (n.recent) players[pid].recent = value(n.recent);
       freeAgents.push(pid);
     }
     const nba = {}, matchup = {};

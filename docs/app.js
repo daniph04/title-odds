@@ -407,12 +407,25 @@
       hard.length ? card("Better for you, harder to sell", "Even on paper, but the other team ends up worse.", null, table(["Trade", "With", "You", "Them"], hard.map(link))) : null].filter(Boolean));
   }
 
+  // What usually follows five games far from a regular's season average, over 11 past seasons (results/streaks.json,
+  // exam seasons): cold ones scored 95% of their average and 45% more than in the cold games, hot ones 5% over
+  // their average and 24% under the hot games. The projection already lands close to both (within 2%).
+  const STREAKS = { cold: 0.75, hot: 1.3, coldNext: 0.95, coldBounce: 45, hotNext: 1.05, hotFade: 24, size: 25 };
+  function streakNote(p) {
+    if (p.recent == null || p.average == null || !p.regular || p.average < STREAKS.size) return null;
+    const r = p.recent / p.average, last = `${one(p.recent)} points a game in his last five, ${one(p.average)} on the season`;
+    if (r <= STREAKS.cold) return `**A bad week, not a bad player.** ${last}. Regulars this far under their average scored ${pct(STREAKS.coldNext)} of it in their next ten games, ${STREAKS.coldBounce}% more than in the bad week. Dropping him for a bad week is usually a mistake. The ${one(p.mean)} above already counts it.`;
+    if (r >= STREAKS.hot) return `**A good week, not a new player.** ${last}. Regulars this far over their average scored ${STREAKS.hotFade}% less than that in their next ten games, still ${Math.round((STREAKS.hotNext - 1) * 100)}% over their average. Go by the ${one(p.mean)} above, not by the last week.`;
+    return null;
+  }
+
   function askPlayer(q, pid) {
     const p = who(pid), t = teamOf(pid), f = E.playoff(pid), v = Object.entries(E.values(pid)).map(([d, x]) => [+d, x]);
     const weeks = E.left.map((w) => ({ w, g: v.filter(([d]) => D.weeks[w].includes(d)) }));
     const health = p.hurt ? `is ${hurtText(p)}` : p.back ? `is out until about ${date(p.back)}` : p.out ? "is listed as out by ESPN" : !p.games ? "has not played yet" : p.streak === 0 ? "played in his team's last game" : `has missed his team's last ${p.streak} game${p.streak > 1 ? "s" : ""}`;
     const owner = t === S.team ? "your roster" : t < 0 ? "nobody's roster" : name(t);
     reply(q, [el("div", { class: "pair" }, face(pid, true)), say(`**${p.name} projects at ${one(p.mean)} points a game.** He is on ${owner}, averages ${p.average == null ? "n/a" : one(p.average)} this season and ${health}. In the playoff weeks he has ${f.games} games and about a ${pct(f.chance)} chance to play each one.`),
+      streakNote(p) ? say(streakNote(p)) : null,
       range(p),
       card("Expected points by fantasy week", "Games on the schedule times the chance he plays them.", null,
         lines({ x: weeks.map((k) => date(D.weeks[k.w][0])), min: 0, max: Math.ceil(Math.max(...weeks.map((k) => k.g.reduce((s, g) => s + g[1], 0))) / 50) * 50, yTicks: [0, 50, 100, 150, 200].filter((y) => y <= Math.ceil(Math.max(...weeks.map((k) => k.g.reduce((s, g) => s + g[1], 0))) / 50) * 50),

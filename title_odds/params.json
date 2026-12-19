@@ -44,6 +44,7 @@
   },
   "share_played": 0.712,
   "returned": 0.91,
+  "first_game": 0.84,
   "context": {
     "opponent": 0.9685,
     "home": 0.0196,
