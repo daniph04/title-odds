@@ -1,5 +1,6 @@
 """Connecting a real league: the projections in now.js, and reading what ESPN sends."""
 import json
+import math
 import random
 import shutil
 import subprocess
@@ -8,7 +9,7 @@ from pathlib import Path
 
 from title_odds import live
 from title_odds.league import DEFAULT_SCORING
-from title_odds.model import points_per_game
+from title_odds.model import points_per_game, rested
 
 ROOT = Path(__file__).resolve().parent.parent
 NODE = """
@@ -58,10 +59,11 @@ def fake():
     players["7"].update(back=26, streak=4, regular=True)
     players["1"]["recent"] = list(players["1"]["average"])
     players["3"]["mates"] = [[20, 4.0], [30, -2.0]]
-    players["5"].update(chance=[.9, .8, .7])
+    players["5"].update(chance=[.9, .8, .7], team="T2")         # on team T2: a second night on day 30, losing, season ends on day 60
     now = {"year": 2030, "season": "2029-30", "date": "2029-11-07", "day": 16, "monday": "2029-10-22", "shift": -1, "stats": list(live.STATS.values()),
            "params": live.PARAMS, "weeks": weeks, "nba": {str(t): [d for d in range(56) if (d + t) % 2] for t in range(1, 5)},
-           "abbrev": {str(t): f"T{t}" for t in range(1, 5)}, "players": players}
+           "abbrev": {str(t): f"T{t}" for t in range(1, 5)}, "players": players,
+           "secondNights": {"T2": [30]}, "nbaRecord": {"T2": [3, 12]}, "nbaEnd": 60}
     now["matchup"] = {t: [1.0 if d % 4 else -1.0 for d in days] for t, days in now["nba"].items()}
     entry = lambda i: {"playerId": i, "playerPoolEntry": {"player": {"fullName": f"Player {i}", "defaultPositionId": i % 5 + 1, "proTeamId": i % 4 + 1,
                                                                         "eligibleSlots": [i % 5, 11, 12], "injuryStatus": "ACTIVE"}}}
@@ -122,7 +124,20 @@ class RealLeague(unittest.TestCase):
     def test_chance_is_the_same_in_python(self):
         for d, (two, five) in zip([16, 30, 49, 50, 51, 70, 200], self.out["four"]["chances"]):
             self.assertAlmostEqual(two, live.chance(self.now["players"]["2"], d, 16), places=9)
-            self.assertAlmostEqual(five, live.chance(self.now["players"]["5"], d, 16), places=9)
+            self.assertAlmostEqual(five, live.chance(self.now["players"]["5"], d, 16, self.now), places=9)
+
+    def test_rest(self):
+        # Learned chance .9 on day 16: only the small shift for every game. Day 30: a second night, and the last
+        # five weeks for a team that has won 3 of 12. Without the rest sizes nothing moves.
+        chances = dict(zip([16, 30, 49, 50, 51, 70, 200], (five for _, five in self.out["four"]["chances"])))
+        r = live.PARAMS["rest"]
+        logit = lambda c: math.log(c / (1 - c))
+        self.assertAlmostEqual(logit(chances[16]), logit(.9) + r["every_game"], places=9)
+        self.assertAlmostEqual(logit(chances[30]), logit(.8) + r["every_game"] + r["second_night"] + r["late_losing"], places=9)
+        self.assertAlmostEqual(logit(chances[49]), logit(.7) + r["every_game"] + r["late_losing"], places=9)
+        self.assertEqual(rested(.9, 30, [30], [3, 12], 60, None), .9)
+        self.assertEqual(rested(.9, 30, [], [6, 12], 60), rested(.9, 31, [], [6, 12], 60))      # 50% is not losing
+        self.assertEqual(rested(.9, 30, [], [3, 9], 60), rested(.9, 30, [], None, 60))          # too few games to tell
 
     def test_opponent_and_teammates(self):
         # Player 3 is on team 4. Day 19: +1% for the opponent, no teammates yet; then +4%, then -2%.

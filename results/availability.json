@@ -1,0 +1,786 @@
+{
+ "rows": {
+  "tuning": 113679,
+  "exam": 609751
+ },
+ "calibration": {
+  "tuning": {
+   "said": 0.7682,
+   "played": 0.7114
+  },
+  "exam": {
+   "said": 0.8214,
+   "played": 0.8053
+  }
+ },
+ "how_often": {
+  "second_night": 0.1945,
+  "second_night_heavy": 0.1158,
+  "second_night_veteran": 0.0283,
+  "veteran": 0.1543,
+  "late_losing": 0.0836,
+  "late_winning": 0.0652,
+  "fragile": 0.1449,
+  "back_lately": 0.0371
+ },
+ "played_when_true": {
+  "second_night": {
+   "said": 0.8254,
+   "played": 0.7824
+  },
+  "second_night_heavy": {
+   "said": 0.831,
+   "played": 0.7894
+  },
+  "second_night_veteran": {
+   "said": 0.7905,
+   "played": 0.7029
+  },
+  "veteran": {
+   "said": 0.7886,
+   "played": 0.7609
+  },
+  "late_losing": {
+   "said": 0.7839,
+   "played": 0.6849
+  },
+  "late_winning": {
+   "said": 0.8155,
+   "played": 0.8152
+  },
+  "fragile": {
+   "said": 0.8008,
+   "played": 0.7713
+  },
+  "back_lately": {
+   "said": 0.7592,
+   "played": 0.753
+  }
+ },
+ "ideas": {
+  "second_night": {
+   "size_on_tuning": -0.595,
+   "exam": {
+    "mean": -0.00012,
+    "low": -0.00205,
+    "high": 0.00181,
+    "t": -0.14,
+    "seasons_up": 5,
+    "seasons": 11
+   },
+   "ship": false,
+   "leave_one_out": {
+    "size_all_seasons": -0.355,
+    "exam": {
+     "mean": 0.00116,
+     "low": -4e-05,
+     "high": 0.00236,
+     "t": 2.15,
+     "seasons_up": 8,
+     "seasons": 11
+    },
+    "tuning": {
+     "2025": 0.00551,
+     "2026": 0.00446
+    },
+    "ship": false
+   }
+  },
+  "second_night_heavy": {
+   "size_on_tuning": -0.538,
+   "exam": {
+    "mean": 0.0002,
+    "low": -0.00069,
+    "high": 0.0011,
+    "t": 0.51,
+    "seasons_up": 6,
+    "seasons": 11
+   },
+   "ship": false,
+   "leave_one_out": {
+    "size_all_seasons": -0.343,
+    "exam": {
+     "mean": 0.00068,
+     "low": 0.0001,
+     "high": 0.00126,
+     "t": 2.61,
+     "seasons_up": 8,
+     "seasons": 11
+    },
+    "tuning": {
+     "2025": 0.00298,
+     "2026": 0.00184
+    },
+    "ship": false
+   }
+  },
+  "second_night_veteran": {
+   "size_on_tuning": -0.782,
+   "exam": {
+    "mean": 0.00047,
+    "low": -0.00021,
+    "high": 0.00116,
+    "t": 1.54,
+    "seasons_up": 7,
+    "seasons": 11
+   },
+   "ship": false,
+   "leave_one_out": {
+    "size_all_seasons": -0.577,
+    "exam": {
+     "mean": 0.00064,
+     "low": 8e-05,
+     "high": 0.0012,
+     "t": 2.55,
+     "seasons_up": 7,
+     "seasons": 11
+    },
+    "tuning": {
+     "2025": 0.00247,
+     "2026": 0.00211
+    },
+    "ship": false
+   }
+  },
+  "veteran": {
+   "size_on_tuning": -0.477,
+   "exam": {
+    "mean": -0.00083,
+    "low": -0.00236,
+    "high": 0.0007,
+    "t": -1.21,
+    "seasons_up": 3,
+    "seasons": 11
+   },
+   "ship": false,
+   "leave_one_out": {
+    "size_all_seasons": -0.246,
+    "exam": {
+     "mean": 0.00025,
+     "low": -0.00058,
+     "high": 0.00109,
+     "t": 0.67,
+     "seasons_up": 5,
+     "seasons": 11
+    },
+    "tuning": {
+     "2025": 0.00306,
+     "2026": 0.00343
+    },
+    "ship": false
+   }
+  },
+  "late_losing": {
+   "size_on_tuning": -1.045,
+   "exam": {
+    "mean": 0.00024,
+    "low": -0.00265,
+    "high": 0.00314,
+    "t": 0.19,
+    "seasons_up": 5,
+    "seasons": 11
+   },
+   "ship": false,
+   "leave_one_out": {
+    "size_all_seasons": -0.644,
+    "exam": {
+     "mean": 0.00223,
+     "low": 0.00028,
+     "high": 0.00418,
+     "t": 2.54,
+     "seasons_up": 9,
+     "seasons": 11
+    },
+    "tuning": {
+     "2025": 0.00962,
+     "2026": 0.00866
+    },
+    "ship": false
+   }
+  },
+  "late_winning": {
+   "size_on_tuning": 0.235,
+   "exam": {
+    "mean": -0.00025,
+    "low": -0.00074,
+    "high": 0.00024,
+    "t": -1.14,
+    "seasons_up": 4,
+    "seasons": 11
+   },
+   "ship": false,
+   "leave_one_out": {
+    "size_all_seasons": 0.036,
+    "exam": {
+     "mean": -9e-05,
+     "low": -0.00026,
+     "high": 8e-05,
+     "t": -1.21,
+     "seasons_up": 7,
+     "seasons": 11
+    },
+    "tuning": {
+     "2025": -0.0,
+     "2026": -0.0
+    },
+    "ship": false
+   }
+  },
+  "fragile": {
+   "size_on_tuning": -0.301,
+   "exam": {
+    "mean": 0.00027,
+    "low": -0.00108,
+    "high": 0.00163,
+    "t": 0.45,
+    "seasons_up": 7,
+    "seasons": 11
+   },
+   "ship": false,
+   "leave_one_out": {
+    "size_all_seasons": -0.219,
+    "exam": {
+     "mean": 0.00027,
+     "low": -0.00079,
+     "high": 0.00132,
+     "t": 0.57,
+     "seasons_up": 7,
+     "seasons": 11
+    },
+    "tuning": {
+     "2025": 0.00323,
+     "2026": -0.00106
+    },
+    "ship": false
+   }
+  },
+  "back_lately": {
+   "size_on_tuning": -0.4,
+   "exam": {
+    "mean": -0.00044,
+    "low": -0.00086,
+    "high": -2e-05,
+    "t": -2.36,
+    "seasons_up": 3,
+    "seasons": 11
+   },
+   "ship": false,
+   "leave_one_out": {
+    "size_all_seasons": -0.145,
+    "exam": {
+     "mean": -6e-05,
+     "low": -0.00023,
+     "high": 0.00011,
+     "t": -0.84,
+     "seasons_up": 4,
+     "seasons": 11
+    },
+    "tuning": {
+     "2025": 0.00051,
+     "2026": 0.00053
+    },
+    "ship": false
+   }
+  }
+ },
+ "by_season": {
+  "2025": {
+   "second_night": {
+    "said": 0.781,
+    "played": 0.663
+   },
+   "second_night_heavy": {
+    "said": 0.791,
+    "played": 0.683
+   },
+   "second_night_veteran": {
+    "said": 0.78,
+    "played": 0.62
+   },
+   "veteran": {
+    "said": 0.782,
+    "played": 0.701
+   },
+   "late_losing": {
+    "said": 0.703,
+    "played": 0.453
+   },
+   "late_winning": {
+    "said": 0.781,
+    "played": 0.783
+   },
+   "fragile": {
+    "said": 0.732,
+    "played": 0.617
+   },
+   "back_lately": {
+    "said": 0.722,
+    "played": 0.625
+   },
+   "all": {
+    "said": 0.781,
+    "played": 0.711
+   }
+  },
+  "2026": {
+   "second_night": {
+    "said": 0.753,
+    "played": 0.652
+   },
+   "second_night_heavy": {
+    "said": 0.764,
+    "played": 0.683
+   },
+   "second_night_veteran": {
+    "said": 0.735,
+    "played": 0.589
+   },
+   "veteran": {
+    "said": 0.737,
+    "played": 0.642
+   },
+   "late_losing": {
+    "said": 0.681,
+    "played": 0.465
+   },
+   "late_winning": {
+    "said": 0.742,
+    "played": 0.816
+   },
+   "fragile": {
+    "said": 0.716,
+    "played": 0.714
+   },
+   "back_lately": {
+    "said": 0.691,
+    "played": 0.618
+   },
+   "all": {
+    "said": 0.756,
+    "played": 0.712
+   }
+  },
+  "2004": {
+   "second_night": {
+    "said": 0.864,
+    "played": 0.83
+   },
+   "second_night_heavy": {
+    "said": 0.87,
+    "played": 0.848
+   },
+   "late_losing": {
+    "said": 0.835,
+    "played": 0.757
+   },
+   "late_winning": {
+    "said": 0.862,
+    "played": 0.916
+   },
+   "fragile": {
+    "said": 0.873,
+    "played": 0.88
+   },
+   "back_lately": {
+    "said": 0.784,
+    "played": 0.776
+   },
+   "all": {
+    "said": 0.864,
+    "played": 0.841
+   }
+  },
+  "2005": {
+   "second_night": {
+    "said": 0.855,
+    "played": 0.799
+   },
+   "second_night_heavy": {
+    "said": 0.858,
+    "played": 0.807
+   },
+   "late_losing": {
+    "said": 0.812,
+    "played": 0.764
+   },
+   "late_winning": {
+    "said": 0.859,
+    "played": 0.777
+   },
+   "fragile": {
+    "said": 0.86,
+    "played": 0.79
+   },
+   "back_lately": {
+    "said": 0.795,
+    "played": 0.758
+   },
+   "all": {
+    "said": 0.855,
+    "played": 0.813
+   }
+  },
+  "2013": {
+   "second_night": {
+    "said": 0.837,
+    "played": 0.833
+   },
+   "second_night_heavy": {
+    "said": 0.844,
+    "played": 0.822
+   },
+   "second_night_veteran": {
+    "said": 0.826,
+    "played": 0.795
+   },
+   "veteran": {
+    "said": 0.828,
+    "played": 0.82
+   },
+   "late_losing": {
+    "said": 0.791,
+    "played": 0.72
+   },
+   "late_winning": {
+    "said": 0.84,
+    "played": 0.851
+   },
+   "fragile": {
+    "said": 0.806,
+    "played": 0.778
+   },
+   "back_lately": {
+    "said": 0.774,
+    "played": 0.769
+   },
+   "all": {
+    "said": 0.837,
+    "played": 0.851
+   }
+  },
+  "2014": {
+   "second_night": {
+    "said": 0.827,
+    "played": 0.815
+   },
+   "second_night_heavy": {
+    "said": 0.84,
+    "played": 0.832
+   },
+   "second_night_veteran": {
+    "said": 0.782,
+    "played": 0.737
+   },
+   "veteran": {
+    "said": 0.784,
+    "played": 0.787
+   },
+   "late_losing": {
+    "said": 0.78,
+    "played": 0.754
+   },
+   "late_winning": {
+    "said": 0.828,
+    "played": 0.864
+   },
+   "fragile": {
+    "said": 0.817,
+    "played": 0.768
+   },
+   "back_lately": {
+    "said": 0.739,
+    "played": 0.7
+   },
+   "all": {
+    "said": 0.827,
+    "played": 0.837
+   }
+  },
+  "2015": {
+   "second_night": {
+    "said": 0.827,
+    "played": 0.751
+   },
+   "second_night_heavy": {
+    "said": 0.833,
+    "played": 0.764
+   },
+   "second_night_veteran": {
+    "said": 0.797,
+    "played": 0.662
+   },
+   "veteran": {
+    "said": 0.796,
+    "played": 0.729
+   },
+   "late_losing": {
+    "said": 0.789,
+    "played": 0.615
+   },
+   "late_winning": {
+    "said": 0.816,
+    "played": 0.817
+   },
+   "fragile": {
+    "said": 0.8,
+    "played": 0.71
+   },
+   "back_lately": {
+    "said": 0.781,
+    "played": 0.78
+   },
+   "all": {
+    "said": 0.826,
+    "played": 0.786
+   }
+  },
+  "2016": {
+   "second_night": {
+    "said": 0.836,
+    "played": 0.817
+   },
+   "second_night_heavy": {
+    "said": 0.833,
+    "played": 0.807
+   },
+   "second_night_veteran": {
+    "said": 0.822,
+    "played": 0.754
+   },
+   "veteran": {
+    "said": 0.82,
+    "played": 0.794
+   },
+   "late_losing": {
+    "said": 0.803,
+    "played": 0.737
+   },
+   "late_winning": {
+    "said": 0.821,
+    "played": 0.832
+   },
+   "fragile": {
+    "said": 0.834,
+    "played": 0.895
+   },
+   "back_lately": {
+    "said": 0.779,
+    "played": 0.795
+   },
+   "all": {
+    "said": 0.835,
+    "played": 0.839
+   }
+  },
+  "2017": {
+   "second_night": {
+    "said": 0.829,
+    "played": 0.796
+   },
+   "second_night_heavy": {
+    "said": 0.833,
+    "played": 0.811
+   },
+   "second_night_veteran": {
+    "said": 0.808,
+    "played": 0.709
+   },
+   "veteran": {
+    "said": 0.804,
+    "played": 0.752
+   },
+   "late_losing": {
+    "said": 0.787,
+    "played": 0.68
+   },
+   "late_winning": {
+    "said": 0.813,
+    "played": 0.828
+   },
+   "fragile": {
+    "said": 0.814,
+    "played": 0.788
+   },
+   "back_lately": {
+    "said": 0.776,
+    "played": 0.798
+   },
+   "all": {
+    "said": 0.828,
+    "played": 0.824
+   }
+  },
+  "2018": {
+   "second_night": {
+    "said": 0.811,
+    "played": 0.753
+   },
+   "second_night_heavy": {
+    "said": 0.816,
+    "played": 0.746
+   },
+   "second_night_veteran": {
+    "said": 0.797,
+    "played": 0.731
+   },
+   "veteran": {
+    "said": 0.798,
+    "played": 0.799
+   },
+   "late_losing": {
+    "said": 0.785,
+    "played": 0.652
+   },
+   "late_winning": {
+    "said": 0.805,
+    "played": 0.705
+   },
+   "fragile": {
+    "said": 0.795,
+    "played": 0.805
+   },
+   "back_lately": {
+    "said": 0.765,
+    "played": 0.699
+   },
+   "all": {
+    "said": 0.812,
+    "played": 0.789
+   }
+  },
+  "2019": {
+   "second_night": {
+    "said": 0.814,
+    "played": 0.759
+   },
+   "second_night_heavy": {
+    "said": 0.816,
+    "played": 0.751
+   },
+   "second_night_veteran": {
+    "said": 0.782,
+    "played": 0.708
+   },
+   "veteran": {
+    "said": 0.783,
+    "played": 0.758
+   },
+   "late_losing": {
+    "said": 0.744,
+    "played": 0.592
+   },
+   "late_winning": {
+    "said": 0.786,
+    "played": 0.83
+   },
+   "fragile": {
+    "said": 0.797,
+    "played": 0.753
+   },
+   "back_lately": {
+    "said": 0.76,
+    "played": 0.738
+   },
+   "all": {
+    "said": 0.814,
+    "played": 0.784
+   }
+  },
+  "2022": {
+   "second_night": {
+    "said": 0.764,
+    "played": 0.68
+   },
+   "second_night_heavy": {
+    "said": 0.768,
+    "played": 0.697
+   },
+   "second_night_veteran": {
+    "said": 0.737,
+    "played": 0.584
+   },
+   "veteran": {
+    "said": 0.738,
+    "played": 0.674
+   },
+   "late_losing": {
+    "said": 0.737,
+    "played": 0.598
+   },
+   "late_winning": {
+    "said": 0.74,
+    "played": 0.733
+   },
+   "fragile": {
+    "said": 0.741,
+    "played": 0.67
+   },
+   "back_lately": {
+    "said": 0.705,
+    "played": 0.709
+   },
+   "all": {
+    "said": 0.763,
+    "played": 0.722
+   }
+  },
+  "2023": {
+   "second_night": {
+    "said": 0.776,
+    "played": 0.731
+   },
+   "second_night_heavy": {
+    "said": 0.78,
+    "played": 0.733
+   },
+   "second_night_veteran": {
+    "said": 0.748,
+    "played": 0.645
+   },
+   "veteran": {
+    "said": 0.747,
+    "played": 0.748
+   },
+   "late_losing": {
+    "said": 0.736,
+    "played": 0.664
+   },
+   "late_winning": {
+    "said": 0.765,
+    "played": 0.795
+   },
+   "fragile": {
+    "said": 0.745,
+    "played": 0.73
+   },
+   "back_lately": {
+    "said": 0.73,
+    "played": 0.781
+   },
+   "all": {
+    "said": 0.775,
+    "played": 0.779
+   }
+  }
+ },
+ "all_together": {
+  "sizes": {
+   "second_night": -0.511,
+   "second_night_heavy": 0.121,
+   "second_night_veteran": 0.049,
+   "veteran": -0.323,
+   "late_losing": -0.885,
+   "late_winning": 0.389,
+   "fragile": -0.045,
+   "back_lately": -0.096
+  },
+  "exam": {
+   "mean": -0.00042,
+   "low": -0.0047,
+   "high": 0.00386,
+   "t": -0.22,
+   "seasons_up": 5,
+   "seasons": 11
+  }
+ }
+}

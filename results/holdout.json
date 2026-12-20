@@ -1,0 +1,28 @@
+{
+ "sizes": {
+  "every_game": -0.09,
+  "second_night": -0.343,
+  "late_losing": -0.691
+ },
+ "rows": 56989,
+ "players": 188,
+ "said": 0.7992,
+ "played": 0.7623,
+ "said_after": 0.7644,
+ "late_losing": {
+  "rows": 4422,
+  "said": 0.7534,
+  "played": 0.5131
+ },
+ "second_night": {
+  "rows": 9912,
+  "said": 0.7988,
+  "played": 0.7242
+ },
+ "log_loss_cut": {
+  "mean": 0.0125,
+  "low": 0.00386,
+  "high": 0.02156
+ },
+ "ship": true
+}

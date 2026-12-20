@@ -119,8 +119,21 @@
         return Math.min(0.97, Math.max(0.02, (this.d.params.returned || 1) * playProbability(day - p.back, 0, before, this.d.params)));
       }
       const ahead = Math.max(0, day - this.first);
-      if (p.chance) return p.chance[Math.min(p.chance.length - 1, Math.floor(ahead / 14))];      // learned, by fortnight
+      if (p.chance) return this.rested(p.chance[Math.min(p.chance.length - 1, Math.floor(ahead / 14))], p.team, day);      // learned, by fortnight
       return playProbability(ahead, p.streak, p.rate, this.d.params);
+    }
+
+    // The learned chance, moved for rest (research/availability.py, checked on 2023-24 by research/holdout.py):
+    // a little for every game, more on the second night of a back-to-back, and much more in the last five weeks
+    // of the season for a team that is losing. Same as rested() in title_odds/model.py.
+    rested(c, team, day) {
+      const r = this.d.params.rest;
+      if (!r || this.d.nbaEnd == null || !(c > 0 && c < 1)) return c;       // a league from before this change
+      let x = Math.log(c / (1 - c)) + r.every_game;
+      if (this.d.secondNights && (this.d.secondNights[team] || []).includes(day)) x += r.second_night;
+      const w = this.d.nbaRecord && this.d.nbaRecord[team];
+      if (w && w[1] >= r.games && w[0] / w[1] < r.losing && this.d.nbaEnd != null && day > this.d.nbaEnd - r.late_days) x += r.late_losing;
+      return 1 / (1 + Math.exp(-x));
     }
 
     // The day a regular plays again after missing 8 or more team games. He scores less in that one game, whatever

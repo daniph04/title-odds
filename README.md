@@ -63,7 +63,7 @@ The first version saw those seasons once. The learned correction, the opponents 
 
 - Somebody is on the other side of the trade. The best ones add 3.2 points to your title odds and take 2.6 from the other team. The ones that help both teams add only 0.8.
 - The edge may be shrinking. On the two most recent seasons a simple rule did almost as well, +2.6 against +2.8.
-- Injuries are the biggest risk. It uses ESPN's return dates, and nobody knows how often those hold.
+- Injuries and rest are the biggest risk. About three quarters of its miss over a season comes from how many games a player plays, not from how well he plays. It uses ESPN's return dates, and nobody knows how often those hold.
 - It assumes the other manager says yes. Real markets are less liquid.
 - Eleven seasons is a small sample. I count each season once, because leagues in the same season share the same players.
 
@@ -73,7 +73,7 @@ The full tables, what did not work and the bugs I found are in the [research not
 
 1. It prices every player from his points per minute and his minutes, pulled toward last season. Boosted trees then correct the mistakes that formula made in past seasons.
 2. It adjusts each game for the defence he faces, home or away, and the teammates who are out.
-3. It prices the risk that he does not play, which grows as the season goes on. A regular back from a long absence gets a smaller forecast for his first game.
+3. It prices the risk that he does not play. That risk grows as the season goes on, is higher on the second night of a back-to-back, and much higher in the last weeks for a team that is losing. A regular back from a long absence gets a smaller forecast for his first game.
 4. It sets the best lineup for every team, every day, and plays the season thousands of times. A trade is tested with the same luck as doing nothing.
 
 It also plans pickups. Pick the roster spot you would rotate, the free agents you like and how many adds you have left, and it finds the order that scores the most this week.

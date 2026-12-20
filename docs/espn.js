@@ -197,7 +197,7 @@
       names: l.teams.map((t) => (t.name || t.abbrev || `Team ${t.id}`).trim()), teamIds: l.teams.map((t) => t.id),
       weeks, rounds, playoffWeeks: rounds.flat(), params: now.params, eligible: {},
       rules: { slots, playoffTeams: P, roundWeeks: rounds[0].length, reseed: !!cal.playoffReseed },
-      nba, matchup, players, freeAgents, missing, noTrades: !!deadline && deadline < Date.parse(now.date), divisions: cal.divisions.length,
+      nba, matchup, players, freeAgents, missing, secondNights: now.secondNights, nbaRecord: now.nbaRecord, nbaEnd: now.nbaEnd, noTrades: !!deadline && deadline < Date.parse(now.date), divisions: cal.divisions.length,
       leagues: [{
         rosters, played, wins: record.map((r) => r.wins + r.ties / 2), points: record.map((r) => r.pointsFor),
         records: record.map((r) => `${r.wins}–${r.losses}${r.ties ? "–" + r.ties : ""}`),

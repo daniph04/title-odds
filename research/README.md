@@ -55,6 +55,53 @@ Both came up in a real league. They were checked on box scores, with the rules w
 - **Dropping a good player after a bad week.** Regulars who scored 75% of their average or less over five games scored 95% of it in their next ten, and 45% more than in the bad week. Hot ones went the other way: 24% under the hot week, 5% over their average. The forecast already gets both right: it is within 1% for cold players (−1.0% to +2.4%) and 2% for hot ones (−0.3% to +3.6%). ESPN's "last 7 days" column is the worst guide of the three. The player page now says this when a regular is far from his average.
 - **Picking up a fill-in.** A backup who scored more while a starter was out did not drop back to his old numbers when the starter returned. He scored 2% over the forecast, and 20% over what he had scored with the starter. Moving the forecast toward his with-and-without numbers saved 0.3% of the squared error (−0.2% to +0.7%, 6 of 11 seasons), so it did not ship. It is not a reason to trust a hot week either: the forecast is the better guide.
 
+## Where the forecast misses
+
+Every other Monday from week 3 to week 15, the 150 best players, on the 11 exam seasons and the 2 tuning seasons. The miss in fantasy points splits exactly into three parts ([`results/errors.json`](../results/errors.json)):
+
+| Share of the squared miss | Next 14 days | Rest of the season |
+|---|---|---|
+| Games played | 58–69% | 69–80% |
+| Minutes per game | 10–14% | 9–14% |
+| Points per minute | 21–29% | 11–17% |
+
+Who plays matters far more than how well. That is where the next work goes.
+
+## Who plays
+
+Eight ideas about rest and injuries, each with its rule written down first ([`results/availability.json`](../results/availability.json)). The forecast to beat is the learned chance to play. Sized on the tuning seasons, none passed on the exam seasons, where eight tries need t ≥ 3.3. Sized on every season but the one graded, the best reached t = 2.6. The first run also had a bug: it graded the last NBA week, which fantasy leagues do not play.
+
+The reason is that teams rest players far more than they used to:
+
+| | Second night of a back-to-back | Losing team, last five weeks |
+|---|---|---|
+| 2003-04: said, played | 86%, 83% | 84%, 76% |
+| 2024-25: said, played | 78%, 66% | 70%, 45% |
+| 2025-26: said, played | 75%, 65% | 68%, 47% |
+
+So three changes went to 2023-24, the season kept apart until now, and it was opened once ([`holdout.py`](holdout.py), [`results/holdout.json`](../results/holdout.json)). They are a small cut for every game, a bigger one for the second night of a back-to-back, and a large one for the last five weeks of the season on a team that has won under 40% of its games. All three are sized on the four most recent seasons.
+
+| 2023-24 | Said | With the change | Played |
+|---|---|---|---|
+| Every game | 79.9% | 76.4% | 76.2% |
+| Second night of a back-to-back | 79.9% | | 72.4% |
+| Losing team, last five weeks | 75.3% | | 51.3% |
+
+The log loss of "did he play" fell by 0.0125 a game (0.004 to 0.022 over 2,000 resamples of players), so it ships, and the page uses it. The exam tables above grade the model from before this change. Fantasy playoffs fall in those last five weeks, so a player on a team that is tanking is worth less than his average says.
+
+This season (2026-27) was not used to size it, and through 20 December, over 9,599 games, it helps too. The log loss fell from 0.4232 to 0.4204. On second nights it now says 76.2% where it said 82.2%, and they played 72.4%. On other nights it says 80.4% and they played 82.6%, so the small cut for every game runs a little low this early in the season. The page grades it every morning.
+
+## Checks from quant trading
+
+The checks a trading desk runs on a backtest, each with its rule written down before the result ([`results/edge.json`](../results/edge.json), [`results/quant.json`](../results/quant.json)).
+
+- **Is the trade edge luck?** The best trades add 3.2 points a season, with t = 4.0 over 11 seasons. A strategy with no edge gets there 0.1% of the time, and the best of 30 useless ones 3.6%. That is a deflated Sharpe ratio of 0.96 ([Bailey and López de Prado, 2014](https://doi.org/10.3905/jpm.2014.40.5.094)). Luck becomes a real worry only after about 100 tries (11%).
+- **Do trades deliver what they promise?** The trades it picked promised 4.0 points of title odds and delivered 3.2 (+1.4 to +4.9). The best of many estimates usually disappoints, the [optimizer's curse](https://doi.org/10.1287/mnsc.1050.0451), but this gap of 0.8 (−0.9 to +2.5) is not clear of luck.
+- **Small promises.** Trades that promised under 1 point delivered nothing you can tell from luck: +0.7 (−0.9 to +2.2). The page already ignores changes under 0.8 points.
+- **Choosing the rule by backtest is overfitting.** Picking the best of 13 trade rules on half the seasons put it below the median on the other half 66% of the time, the [probability of backtest overfitting](https://doi.org/10.21314/JCF.2016.322). The rule set before the test stays.
+- **Rejected:** recalibrating the title odds (worse in 8 of 11 seasons), mixing in each team's scoring pace (no gain), trading only when the formula and the season average agree (no gain), and a second model that picks among the trades, known as meta-labeling (−0.2 and −0.4 points of title odds, 3 of 11 seasons up).
+- **Teammates' nights.** Two regulars of the same team move together by a correlation of 0.02 (0.018 to 0.024), against 0.00 for players on different teams. Real, but under the 0.05 set beforehand as worth modelling.
+
 ## Known weak spots
 
 - **Recent seasons.** On 2024-25 and 2025-26, the tuning seasons, the model's best trades added 2.8 points of title odds and the simple rule 2.6. Two seasons are few, but they are the ones most like today ([`results/tuning.json`](../results/tuning.json)).
@@ -91,4 +138,7 @@ I had a separate AI agent try to break the code before the frozen run. It found 
 | `returns.py` | Players back from injury |
 | `ramp.py` | The first game back from a long absence |
 | `streaks.py` | Bad weeks, good weeks and fill-ins |
+| `errors.py` | Where the forecast misses |
+| `availability.py`, `holdout.py` | Who plays, and the one look at 2023-24. Need numpy, and catboost for the second |
+| `edge.py`, `quant.py` | The checks from quant trading. `edge.py collect` plays the leagues first |
 | `../results/` | Every number above, season by season. `tuning.json` is the same test on the two tuning seasons |

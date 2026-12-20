@@ -50,5 +50,19 @@
     "home": 0.0196,
     "missing": -0.0294,
     "missing_x_size": 0.072
+  },
+  "rest": {
+    "fitted_on": [
+      "2021-22",
+      "2022-23",
+      "2024-25",
+      "2025-26"
+    ],
+    "every_game": -0.09,
+    "second_night": -0.343,
+    "late_losing": -0.691,
+    "late_days": 35,
+    "losing": 0.4,
+    "games": 10
   }
 }

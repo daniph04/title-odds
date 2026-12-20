@@ -1,0 +1,426 @@
+{
+ "tuning": {
+  "next_14_days": {
+   "games": 0.688,
+   "minutes": 0.099,
+   "rate": 0.212,
+   "check": 0.0,
+   "root_mean_squared_miss": 67.8,
+   "mean_miss": {
+    "games": 2.26,
+    "minutes": 1.19,
+    "rate": 0.13
+   },
+   "rows": 2100
+  },
+  "rest_of_season": {
+   "games": 0.799,
+   "minutes": 0.092,
+   "rate": 0.109,
+   "check": 0.0,
+   "root_mean_squared_miss": 434.0,
+   "mean_miss": {
+    "games": 32.04,
+    "minutes": -11.03,
+    "rate": 5.19
+   },
+   "rows": 2100
+  },
+  "by_season": {
+   "2025": {
+    "next_14_days": {
+     "games": 0.682,
+     "minutes": 0.104,
+     "rate": 0.214,
+     "check": 0.0,
+     "root_mean_squared_miss": 67.2,
+     "mean_miss": {
+      "games": 2.53,
+      "minutes": 1.54,
+      "rate": 0.31
+     },
+     "rows": 1050
+    },
+    "rest_of_season": {
+     "games": 0.788,
+     "minutes": 0.09,
+     "rate": 0.122,
+     "check": 0.0,
+     "root_mean_squared_miss": 433.8,
+     "mean_miss": {
+      "games": 29.05,
+      "minutes": -0.77,
+      "rate": 6.76
+     },
+     "rows": 1050
+    }
+   },
+   "2026": {
+    "next_14_days": {
+     "games": 0.694,
+     "minutes": 0.095,
+     "rate": 0.211,
+     "check": 0.0,
+     "root_mean_squared_miss": 68.3,
+     "mean_miss": {
+      "games": 1.99,
+      "minutes": 0.84,
+      "rate": -0.06
+     },
+     "rows": 1050
+    },
+    "rest_of_season": {
+     "games": 0.81,
+     "minutes": 0.094,
+     "rate": 0.096,
+     "check": 0.0,
+     "root_mean_squared_miss": 434.2,
+     "mean_miss": {
+      "games": 35.03,
+      "minutes": -21.29,
+      "rate": 3.62
+     },
+     "rows": 1050
+    }
+   }
+  }
+ },
+ "exam": {
+  "next_14_days": {
+   "games": 0.575,
+   "minutes": 0.138,
+   "rate": 0.287,
+   "check": 0.0,
+   "root_mean_squared_miss": 60.0,
+   "mean_miss": {
+    "games": 7.27,
+    "minutes": 1.99,
+    "rate": 0.62
+   },
+   "rows": 11550
+  },
+  "rest_of_season": {
+   "games": 0.691,
+   "minutes": 0.141,
+   "rate": 0.169,
+   "check": 0.0,
+   "root_mean_squared_miss": 394.8,
+   "mean_miss": {
+    "games": 105.9,
+    "minutes": 3.07,
+    "rate": 19.16
+   },
+   "rows": 11550
+  },
+  "by_season": {
+   "2004": {
+    "next_14_days": {
+     "games": 0.457,
+     "minutes": 0.192,
+     "rate": 0.351,
+     "check": 0.0,
+     "root_mean_squared_miss": 56.7,
+     "mean_miss": {
+      "games": 10.96,
+      "minutes": 1.48,
+      "rate": 0.02
+     },
+     "rows": 1050
+    },
+    "rest_of_season": {
+     "games": 0.625,
+     "minutes": 0.21,
+     "rate": 0.165,
+     "check": 0.0,
+     "root_mean_squared_miss": 389.2,
+     "mean_miss": {
+      "games": 144.58,
+      "minutes": -0.5,
+      "rate": 8.2
+     },
+     "rows": 1050
+    }
+   },
+   "2005": {
+    "next_14_days": {
+     "games": 0.505,
+     "minutes": 0.182,
+     "rate": 0.313,
+     "check": 0.0,
+     "root_mean_squared_miss": 58.3,
+     "mean_miss": {
+      "games": 8.73,
+      "minutes": 3.07,
+      "rate": 2.19
+     },
+     "rows": 1050
+    },
+    "rest_of_season": {
+     "games": 0.642,
+     "minutes": 0.173,
+     "rate": 0.185,
+     "check": 0.0,
+     "root_mean_squared_miss": 422.5,
+     "mean_miss": {
+      "games": 118.33,
+      "minutes": -1.58,
+      "rate": 32.61
+     },
+     "rows": 1050
+    }
+   },
+   "2013": {
+    "next_14_days": {
+     "games": 0.476,
+     "minutes": 0.183,
+     "rate": 0.341,
+     "check": 0.0,
+     "root_mean_squared_miss": 52.5,
+     "mean_miss": {
+      "games": 8.5,
+      "minutes": 2.17,
+      "rate": 0.72
+     },
+     "rows": 1050
+    },
+    "rest_of_season": {
+     "games": 0.657,
+     "minutes": 0.17,
+     "rate": 0.173,
+     "check": 0.0,
+     "root_mean_squared_miss": 350.5,
+     "mean_miss": {
+      "games": 115.33,
+      "minutes": 4.26,
+      "rate": 11.16
+     },
+     "rows": 1050
+    }
+   },
+   "2014": {
+    "next_14_days": {
+     "games": 0.494,
+     "minutes": 0.173,
+     "rate": 0.333,
+     "check": 0.0,
+     "root_mean_squared_miss": 54.4,
+     "mean_miss": {
+      "games": 7.63,
+      "minutes": 2.81,
+      "rate": -0.53
+     },
+     "rows": 1050
+    },
+    "rest_of_season": {
+     "games": 0.682,
+     "minutes": 0.16,
+     "rate": 0.158,
+     "check": 0.0,
+     "root_mean_squared_miss": 353.9,
+     "mean_miss": {
+      "games": 132.46,
+      "minutes": 2.82,
+      "rate": 3.93
+     },
+     "rows": 1050
+    }
+   },
+   "2015": {
+    "next_14_days": {
+     "games": 0.574,
+     "minutes": 0.135,
+     "rate": 0.291,
+     "check": 0.0,
+     "root_mean_squared_miss": 53.8,
+     "mean_miss": {
+      "games": 7.58,
+      "minutes": -0.01,
+      "rate": -0.68
+     },
+     "rows": 1050
+    },
+    "rest_of_season": {
+     "games": 0.711,
+     "minutes": 0.134,
+     "rate": 0.155,
+     "check": 0.0,
+     "root_mean_squared_miss": 350.1,
+     "mean_miss": {
+      "games": 76.03,
+      "minutes": -18.16,
+      "rate": 2.06
+     },
+     "rows": 1050
+    }
+   },
+   "2016": {
+    "next_14_days": {
+     "games": 0.482,
+     "minutes": 0.153,
+     "rate": 0.365,
+     "check": 0.0,
+     "root_mean_squared_miss": 51.8,
+     "mean_miss": {
+      "games": 9.02,
+      "minutes": 1.32,
+      "rate": 0.39
+     },
+     "rows": 1050
+    },
+    "rest_of_season": {
+     "games": 0.693,
+     "minutes": 0.132,
+     "rate": 0.175,
+     "check": 0.0,
+     "root_mean_squared_miss": 384.1,
+     "mean_miss": {
+      "games": 112.42,
+      "minutes": 7.67,
+      "rate": 23.98
+     },
+     "rows": 1050
+    }
+   },
+   "2017": {
+    "next_14_days": {
+     "games": 0.545,
+     "minutes": 0.137,
+     "rate": 0.318,
+     "check": 0.0,
+     "root_mean_squared_miss": 55.3,
+     "mean_miss": {
+      "games": 7.14,
+      "minutes": 1.97,
+      "rate": 2.14
+     },
+     "rows": 1050
+    },
+    "rest_of_season": {
+     "games": 0.678,
+     "minutes": 0.129,
+     "rate": 0.193,
+     "check": 0.0,
+     "root_mean_squared_miss": 373.6,
+     "mean_miss": {
+      "games": 115.48,
+      "minutes": 6.52,
+      "rate": 23.43
+     },
+     "rows": 1050
+    }
+   },
+   "2018": {
+    "next_14_days": {
+     "games": 0.564,
+     "minutes": 0.127,
+     "rate": 0.309,
+     "check": 0.0,
+     "root_mean_squared_miss": 54.4,
+     "mean_miss": {
+      "games": 4.92,
+      "minutes": 1.91,
+      "rate": -0.44
+     },
+     "rows": 1050
+    },
+    "rest_of_season": {
+     "games": 0.714,
+     "minutes": 0.144,
+     "rate": 0.141,
+     "check": 0.0,
+     "root_mean_squared_miss": 370.2,
+     "mean_miss": {
+      "games": 89.39,
+      "minutes": 10.32,
+      "rate": 19.75
+     },
+     "rows": 1050
+    }
+   },
+   "2019": {
+    "next_14_days": {
+     "games": 0.6,
+     "minutes": 0.118,
+     "rate": 0.282,
+     "check": 0.0,
+     "root_mean_squared_miss": 64.5,
+     "mean_miss": {
+      "games": 6.85,
+      "minutes": 1.81,
+      "rate": 2.46
+     },
+     "rows": 1050
+    },
+    "rest_of_season": {
+     "games": 0.68,
+     "minutes": 0.124,
+     "rate": 0.196,
+     "check": 0.0,
+     "root_mean_squared_miss": 456.1,
+     "mean_miss": {
+      "games": 105.34,
+      "minutes": 4.05,
+      "rate": 42.44
+     },
+     "rows": 1050
+    }
+   },
+   "2022": {
+    "next_14_days": {
+     "games": 0.713,
+     "minutes": 0.09,
+     "rate": 0.197,
+     "check": 0.0,
+     "root_mean_squared_miss": 75.3,
+     "mean_miss": {
+      "games": 2.28,
+      "minutes": 2.75,
+      "rate": -0.42
+     },
+     "rows": 1050
+    },
+    "rest_of_season": {
+     "games": 0.752,
+     "minutes": 0.095,
+     "rate": 0.153,
+     "check": 0.0,
+     "root_mean_squared_miss": 446.0,
+     "mean_miss": {
+      "games": 40.61,
+      "minutes": 13.09,
+      "rate": 21.62
+     },
+     "rows": 1050
+    }
+   },
+   "2023": {
+    "next_14_days": {
+     "games": 0.683,
+     "minutes": 0.103,
+     "rate": 0.215,
+     "check": 0.0,
+     "root_mean_squared_miss": 76.5,
+     "mean_miss": {
+      "games": 6.32,
+      "minutes": 2.58,
+      "rate": 1.01
+     },
+     "rows": 1050
+    },
+    "rest_of_season": {
+     "games": 0.742,
+     "minutes": 0.105,
+     "rate": 0.153,
+     "check": 0.0,
+     "root_mean_squared_miss": 427.1,
+     "mean_miss": {
+      "games": 114.98,
+      "minutes": 5.27,
+      "rate": 21.56
+     },
+     "rows": 1050
+    }
+   }
+  }
+ }
+}

@@ -57,6 +57,20 @@ def play_probability(ahead, streak, rate, p=PARAMS["availability"]):
     return min(0.97, max(0.02, x))
 
 
+def rested(c, day, second_nights, record, end, p=PARAMS.get("rest")):
+    """The learned chance to play, moved for rest (research/availability.py, checked on 2023-24 by
+    research/holdout.py): a little for every game, more on the second night of a back-to-back, and much more
+    in the last five weeks of the season for a team that is losing. record: (won, played) this morning."""
+    if not p or not 0 < c < 1:
+        return c
+    x = math.log(c / (1 - c)) + p["every_game"]
+    if day in second_nights:
+        x += p["second_night"]
+    if record and record[1] >= p["games"] and record[0] / record[1] < p["losing"] and day > end - p["late_days"]:
+        x += p["late_losing"]
+    return 1 / (1 + math.exp(-x))
+
+
 class Forecast:
     """method: "model" is the real thing. "average" is the usual shortcut (season average, everybody
     stays healthy) and is kept as a baseline for the backtest. "ml" takes both numbers from the

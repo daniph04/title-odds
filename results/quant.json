@@ -1,0 +1,178 @@
+{
+ "deflated_sharpe": {
+  "1": 1.0,
+  "10": 0.9891,
+  "30": 0.9632,
+  "100": 0.9076,
+  "1000": 0.7228
+ },
+ "best_of_useless": {
+  "1": 0.0012,
+  "10": 0.0121,
+  "30": 0.0359,
+  "100": 0.1147,
+  "1000": 0.7043
+ },
+ "t": 4.03,
+ "rules": {
+  "page": {
+   "mean": 0.0316,
+   "low": 0.0141,
+   "high": 0.0491,
+   "seasons_up": 9,
+   "seasons": 11
+  },
+  "most_points": {
+   "mean": 0.0323,
+   "low": 0.0154,
+   "high": 0.0493,
+   "seasons_up": 10,
+   "seasons": 11
+  },
+  "formula": {
+   "mean": 0.0301,
+   "low": 0.0174,
+   "high": 0.0427,
+   "seasons_up": 10,
+   "seasons": 11
+  },
+  "season_average": {
+   "mean": 0.0318,
+   "low": 0.0224,
+   "high": 0.0413,
+   "seasons_up": 10,
+   "seasons": 11
+  },
+  "first_found": {
+   "mean": 0.0288,
+   "low": 0.0096,
+   "high": 0.0479,
+   "seasons_up": 9,
+   "seasons": 11
+  },
+  "last_found": {
+   "mean": 0.0149,
+   "low": 0.0085,
+   "high": 0.0213,
+   "seasons_up": 11,
+   "seasons": 11
+  },
+  "over_1": {
+   "mean": 0.0311,
+   "low": 0.0134,
+   "high": 0.0487,
+   "seasons_up": 9,
+   "seasons": 11
+  },
+  "over_2": {
+   "mean": 0.0285,
+   "low": 0.0115,
+   "high": 0.0456,
+   "seasons_up": 9,
+   "seasons": 11
+  },
+  "over_3": {
+   "mean": 0.023,
+   "low": 0.0065,
+   "high": 0.0395,
+   "seasons_up": 8,
+   "seasons": 11
+  },
+  "over_5": {
+   "mean": 0.0149,
+   "low": 0.002,
+   "high": 0.0278,
+   "seasons_up": 9,
+   "seasons": 11
+  },
+  "formula_agrees": {
+   "mean": 0.0318,
+   "low": 0.0142,
+   "high": 0.0494,
+   "seasons_up": 9,
+   "seasons": 11
+  },
+  "average_agrees": {
+   "mean": 0.0318,
+   "low": 0.0142,
+   "high": 0.0494,
+   "seasons_up": 10,
+   "seasons": 11
+  },
+  "both_agree": {
+   "mean": 0.0316,
+   "low": 0.0141,
+   "high": 0.049,
+   "seasons_up": 10,
+   "seasons": 11
+  }
+ },
+ "overfitting": {
+  "splits": 462,
+  "below_median": 0.656,
+  "gain_lost_on_unseen_seasons": 0.0079,
+  "chosen_rule_minus_page": -0.0034
+ },
+ "meta": {
+  "linear": {
+   "title": {
+    "mean": 0.0301,
+    "better": {
+     "mean": -0.0015,
+     "low": -0.0124,
+     "high": 0.0094,
+     "seasons_up": 3,
+     "seasons": 11
+    }
+   },
+   "points": {
+    "mean": 97.7513,
+    "better": {
+     "mean": 10.8,
+     "low": -2.8,
+     "high": 24.3,
+     "seasons_up": 8,
+     "seasons": 11
+    }
+   }
+  },
+  "trees": {
+   "title": {
+    "mean": 0.0275,
+    "better": {
+     "mean": -0.004,
+     "low": -0.0131,
+     "high": 0.005,
+     "seasons_up": 3,
+     "seasons": 11
+    }
+   },
+   "points": {
+    "mean": 86.4058,
+    "better": {
+     "mean": -0.6,
+     "low": -18.0,
+     "high": 16.9,
+     "seasons_up": 6,
+     "seasons": 11
+    }
+   }
+  }
+ },
+ "teammates": {
+  "same_team": {
+   "mean": 0.0211,
+   "low": 0.0178,
+   "high": 0.0244,
+   "seasons_up": 11,
+   "seasons": 11
+  },
+  "other_teams": {
+   "mean": 0.0006,
+   "low": -0.0087,
+   "high": 0.01,
+   "seasons_up": 5,
+   "seasons": 11
+  }
+ }
+}
