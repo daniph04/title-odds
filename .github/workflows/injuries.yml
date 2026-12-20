@@ -1,0 +1,26 @@
+# Saves ESPN's NBA injury list twice a day in season, because ESPN keeps no history of it (title_odds/injuries.py).
+name: injuries
+on:
+  schedule:
+    - cron: "0 15 * 10-12,1-4 *"     # morning in New York
+    - cron: "30 22 * 10-12,1-4 *"    # before the night's games
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: injuries
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: python -m title_odds injuries
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add history/injuries
+          git commit -q -m "ESPN injury list, $(date -u +%Y-%m-%dT%H:%MZ)" || exit 0
+          git pull -q --rebase && git push -q

@@ -63,7 +63,7 @@ The first version saw those seasons once. The learned correction, the opponents 
 
 - Somebody is on the other side of the trade. The best ones add 3.2 points to your title odds and take 2.6 from the other team. The ones that help both teams add only 0.8.
 - The edge may be shrinking. On the two most recent seasons a simple rule did almost as well, +2.6 against +2.8.
-- Injuries and rest are the biggest risk. About three quarters of its miss over a season comes from how many games a player plays, not from how well he plays. It uses ESPN's return dates, and nobody knows how often those hold.
+- Injuries and rest are the biggest risk. About three quarters of its miss over a season comes from how many games a player plays, not from how well he plays. It uses ESPN's return dates, and nobody knows how often those hold. ESPN keeps no history of its injury list, so since 20 December 2026 a workflow saves it twice a day in [`history/injuries/`](history/injuries/), to measure that later.
 - It assumes the other manager says yes. Real markets are less liquid.
 - Eleven seasons is a small sample. I count each season once, because leagues in the same season share the same players.
 
