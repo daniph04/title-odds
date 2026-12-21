@@ -91,6 +91,8 @@ The log loss of "did he play" fell by 0.0125 a game (0.004 to 0.022 over 2,000 r
 
 This season (2026-27) was not used to size it, and through 20 December, over 9,599 games, it helps too. The log loss fell from 0.4232 to 0.4204. On second nights it now says 76.2% where it said 82.2%, and they played 72.4%. On other nights it says 80.4% and they played 82.6%, so the small cut for every game runs a little low this early in the season. The page grades it every morning.
 
+A player with a return date from ESPN does not get this cut. I tried it on the games after a long absence, with the same sizes, and it failed: the log loss fell by 0.0026 a game, but the range over five seasons runs from −0.012 to +0.017 ([`returns.py`](returns.py), [`results/returns.json`](../results/returns.json)).
+
 ## Checks from quant trading
 
 The checks a trading desk runs on a backtest, each with its rule written down before the result ([`results/edge.json`](../results/edge.json), [`results/quant.json`](../results/quant.json)).

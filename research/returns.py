@@ -8,23 +8,52 @@ measures what really happens after a return of 8 or more missed team games, fits
 tuning seasons, and checks it on the exam seasons and on this season so far. It writes the number into
 title_odds/params.json and the check into results/returns.json.
 
+    python -m research.returns rest
+
+The rest the page takes off the learned chance (back-to-backs, and the end of the season on a losing team)
+used to skip players with a return date. This checks whether it belongs there too, with the sizes already in
+params.json and nothing fitted. The small cut for every game is left out: `returned` was fitted on games that
+already had it. Rule, written before looking: the log loss must fall on the five latest full seasons, one
+observation per season, with a 95% range that leaves zero out, and it must not rise this season.
+
 What this cannot test: whether a player comes back on ESPN's date. Nobody kept old return dates.
 """
 import json
 import math
 import statistics as st
 import sys
+from multiprocessing import Pool
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from title_odds.backtest import EXAM          # noqa: E402
+from title_odds import data          # noqa: E402
+from title_odds.backtest import EXAM, by_season          # noqa: E402
 from title_odds.fit import TUNE               # noqa: E402
 from title_odds.league import Season          # noqa: E402
-from title_odds.model import play_probability  # noqa: E402
+from title_odds.live import records, second_nights  # noqa: E402
+from title_odds.model import PARAMS, play_probability, rested  # noqa: E402
 
 MISSED, MINUTES, RATE = 8, 22, .6     # a regular who missed at least 8 team games in a row
+
+
+def comebacks(s):
+    """(player, index of his first game back, share of team games played before the absence), for regulars."""
+    end = s.weeks[-1][-1]
+    for pl in s.players.values():
+        for k in range(1, len(pl.days)):
+            day, last, team = pl.days[k], pl.days[k - 1], pl.games[k][1]
+            if pl.games[k - 1][1] != team:
+                continue
+            sched = [d for d in s.sched[team] if d <= end]
+            missed, before = sum(last < d < day for d in sched), [d for d in sched if d <= last]
+            if missed < MISSED or len(before) < 10:
+                continue
+            there = set(pl.days)
+            rate = sum(d in there for d in before) / len(before)
+            if rate >= RATE and st.mean(g[3] for g in pl.games[max(0, k - 10):k]) >= MINUTES:
+                yield pl, k, rate
 
 
 def returns(year):
@@ -32,22 +61,51 @@ def returns(year):
     the same share counting the absence, games missed, played?)"""
     s, out = Season(year), []
     end = s.weeks[-1][-1]
-    for pl in s.players.values():
-        there = set(pl.days)
-        for k in range(1, len(pl.days)):
-            day, last, team = pl.days[k], pl.days[k - 1], pl.games[k][1]
-            if pl.games[k - 1][1] != team:
-                continue
-            sched = sorted(d for d in s.sched[team] if d <= end)
-            missed, before = [d for d in sched if last < d < day], [d for d in sched if d <= last]
-            if len(missed) < MISSED or len(before) < 10:
-                continue
-            rate = sum(d in there for d in before) / len(before)
-            if rate < RATE or st.mean(g[3] for g in pl.games[max(0, k - 10):k]) < MINUTES:
-                continue
-            seen = rate * len(before) / (len(before) + len(missed))
-            out += [(d - day, rate, seen, len(missed), d in there) for d in sched if d > day]
+    for pl, k, rate in comebacks(s):
+        there, day, last = set(pl.days), pl.days[k], pl.days[k - 1]
+        sched = sorted(d for d in s.sched[pl.games[k][1]] if d <= end)
+        missed, before = sum(last < d < day for d in sched), sum(d <= last for d in sched)
+        seen = rate * before / (before + missed)
+        out += [(d - day, rate, seen, missed, d in there) for d in sched if d > day]
     return out
+
+
+def rest_check(year):
+    """(year, [(chance without rest, chance with it, second night?, late and losing?, played?)]) for every team
+    game after a return. The team's record is the one of the day he came back."""
+    raw = data.season(year)
+    s, size = Season(year, raw=raw), {**PARAMS["rest"], "every_game": 0.0}
+    nights, over, known = second_nights(s.sched), max(d for v in s.sched.values() for d in v), {}
+    out = []
+    for pl, k, before in comebacks(s):
+        day, team = pl.days[k], pl.games[k][1]
+        if day not in known:
+            known[day] = records(s, raw, day)
+        for d in s.sched[team]:
+            if day < d <= s.weeks[-1][-1]:
+                p = min(.97, max(.02, PARAMS["returned"] * play_probability(d - day, 0, before)))
+                q = rested(p, d, nights[team], known[day].get(team), over, size)
+                late = rested(p, d, (), known[day].get(team), over, size) != p
+                out.append((p, q, d in nights[team], late, d in set(pl.days)))
+    return year, out
+
+
+def rest():
+    latest, now = [y for y in range(2022, max(TUNE) + 1)], max(TUNE) + 1
+    with Pool(6) as pool:
+        rows = dict(pool.map(rest_check, [*latest, now]))
+    loss = lambda q, i: -st.mean(math.log(r[i] if r[4] else 1 - r[i]) for r in q)
+    group = lambda q: {"games": len(q), "played": round(st.mean(r[4] for r in q), 3), "said_before": round(st.mean(r[0] for r in q), 3),
+                       "said_now": round(st.mean(r[1] for r in q), 3)} if q else None
+    every = [r for y in latest for r in rows[y]]
+    better = by_season({y: loss(rows[y], 0) - loss(rows[y], 1) for y in latest})
+    this = loss(rows[now], 0) - loss(rows[now], 1)
+    out = {"log_loss_cut": better, "this_season": round(this, 4), "all": group(every), "second_night": group([r for r in every if r[2]]),
+           "late_losing": group([r for r in every if r[3]]), "other": group([r for r in every if not r[2] and not r[3]]),
+           "this_season_games": group(rows[now]), "ship": better["low"] > 0 and this >= 0}
+    path = ROOT / "results" / "returns.json"
+    path.write_text(json.dumps({**json.loads(path.read_text()), "rest": out}, indent=2) + "\n")
+    print(json.dumps(out))
 
 
 def chance(rows, share):
@@ -78,7 +136,10 @@ def main():
     now = returns(max(TUNE) + 1)
     if now:
         out["this_season"] = report(now, share)
-    (ROOT / "results" / "returns.json").write_text(json.dumps(out, indent=2) + "\n")
+    saved = ROOT / "results" / "returns.json"
+    if saved.exists() and "rest" in (old := json.loads(saved.read_text())):
+        out["rest"] = old["rest"]
+    saved.write_text(json.dumps(out, indent=2) + "\n")
     path = ROOT / "title_odds" / "params.json"
     params = json.loads(path.read_text())
     params["returned"] = share
@@ -87,4 +148,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    rest() if sys.argv[1:] == ["rest"] else main()

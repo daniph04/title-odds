@@ -3,7 +3,7 @@ name: injuries
 on:
   schedule:
     - cron: "0 15 * 10-12,1-4 *"     # morning in New York
-    - cron: "30 22 * 10-12,1-4 *"    # before the night's games
+    - cron: "37 19 * 10-12,1-4 *"    # before the night's games: GitHub starts these hours late (22:30 ran at 01:23)
   workflow_dispatch:
 permissions:
   contents: write

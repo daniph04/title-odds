@@ -26,5 +26,59 @@
       "said_before": 0.147,
       "said_now": 0.807
     }
+  },
+  "this_season": {
+    "games": 4,
+    "played": 1,
+    "said_before": 0.137,
+    "said_now": 0.813,
+    "log_loss_before": 1.9949,
+    "log_loss_now": 0.207,
+    "first_week": {
+      "played": 1,
+      "said_before": 0.137,
+      "said_now": 0.813
+    }
+  },
+  "rest": {
+    "log_loss_cut": {
+      "mean": 0.0026,
+      "low": -0.012,
+      "high": 0.0172,
+      "seasons_up": 3,
+      "seasons": 5
+    },
+    "this_season": 0.0,
+    "all": {
+      "games": 6761,
+      "played": 0.74,
+      "said_before": 0.716,
+      "said_now": 0.683
+    },
+    "second_night": {
+      "games": 1204,
+      "played": 0.682,
+      "said_before": 0.716,
+      "said_now": 0.623
+    },
+    "late_losing": {
+      "games": 1833,
+      "played": 0.675,
+      "said_before": 0.707,
+      "said_now": 0.619
+    },
+    "other": {
+      "games": 4034,
+      "played": 0.779,
+      "said_before": 0.719,
+      "said_now": 0.719
+    },
+    "this_season_games": {
+      "games": 4,
+      "played": 1,
+      "said_before": 0.813,
+      "said_now": 0.813
+    },
+    "ship": false
   }
 }
