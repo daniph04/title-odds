@@ -8,13 +8,11 @@
 
 **Which trade really helps you win your fantasy basketball league?**
 
-**The problem.** Most people judge a player by his average so far. But he might be hurt, or have a hard schedule ahead.
+I play fantasy basketball, and I wanted to know if a trade was good for me or just looked good. So I made a page that plays the rest of the season 4,000 times and counts how often each team wins.
 
-**What I did.** I made a free web page that plays the rest of the season 4,000 times and counts how often each team wins. Then it tries different trades and shows you which ones help the most. The idea and the way to test it are mine, and I built it with AI coding tools.
+It doesn't always work. In 11 past NBA seasons with made-up leagues, teams that made its favorite trade won 12.2% of the time and teams that didn't trade won 9.1%, but in 2 of those seasons it didn't help. This season is the real test, and the page checks its own predictions every morning.
 
-**What came out.** I tested it on 11 past NBA seasons, using made-up leagues and real player stats. Teams that made its favorite trade won the title about 12 times out of 100. Teams that didn't trade won about 9 times out of 100. In 2 of the 11 seasons it didn't help.
-
-**What I learned.** If you try enough ideas, one of them will look good just by luck. So I used a check that comes from investment funds. It says that if I had tried 30 ideas that don't work, the best one would look this good only about 4 times in 100. That's a good sign, but not the final word: I have looked at those old seasons more than once. The real test is this season, and the page grades itself every morning.
+The idea and the way to test it are mine. I built it with AI coding tools.
 
 *Want the details? The numbers, the method and what went wrong are below.*
 
