@@ -36,7 +36,10 @@ WHOLE = 0.97
 LOST_TEAMS = range(2013, 2019)      # seasons without any Chicago or New Orleans game
 OUT = Path(__file__).resolve().parent.parent / "results" / "backtest.json"
 TRADE_WEEK = 8
-METHODS = ("model", "average", "ml", "learned", "full")     # "full" is what the page runs
+# "full" is what the page runs. "before" is the page until December 2026: no rest rule, and each day's lineup
+# taken as the best lineup of expected points, with no substitutes for the starters who sit out.
+METHODS = ("model", "average", "ml", "learned", "full", "before")
+LEARNED = ("ml", "learned", "full", "before")
 ARMS = ("model", "simple", "random", "learned", "both", "full", "full_both")     # ways of choosing a trade
 PREDICT = {
     "model": lambda r: points_per_game(r["past"], r["prev"]),
@@ -123,9 +126,9 @@ def play_leagues(job):
                     return [o[t]["title"] for t in lg.teams]
 
                 for method in methods:
-                    if method not in ("ml", "learned", "full") or board.learned(method):
+                    if method not in LEARNED or board.learned(method):
                         f = board.at(lg.week, method)
-                        row[method] = odds({t: weekly_means(f, lg.rosters[t], weeks) for t in lg.teams})
+                        row[method] = odds({t: weekly_means(f, lg.rosters[t], weeks, method != "before") for t in lg.teams})
                 if methods:
                     row["pace"] = odds(lg.scoring_so_far(weeks), PARAMS["noise_so_far"])
                 odds_rows.append(row)
@@ -209,7 +212,8 @@ def title(rows, table):
             "by_week": [{"week": c, **{k: round(loss([r for r in rows if r["week"] == c], f), 3)
                                        for k, f in methods.items()}} for c in CUTS],
             "by_season": {label(y): {k: round(v, 3) for k, v in e.items()} for y, e in each.items()},
-            "calibration": {k: calibration(methods[k]) for k in ("model", "average", "pace", "ml", "learned", "full") if k in methods}}
+            "full_better_than_before": by_season({y: e["before"] - e["full"] for y, e in each.items()}) if "before" in methods and "full" in methods else None,
+            "calibration": {k: calibration(methods[k]) for k in ("model", "average", "pace", "ml", "learned", "full", "before") if k in methods}}
 
 
 def trade_summary(rows):

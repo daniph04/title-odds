@@ -1,0 +1,289 @@
+{
+ "seasons": [
+  "2003-04",
+  "2004-05",
+  "2012-13",
+  "2013-14",
+  "2014-15",
+  "2015-16",
+  "2016-17",
+  "2017-18",
+  "2018-19",
+  "2021-22",
+  "2022-23",
+  "2023-24",
+  "2024-25",
+  "2025-26"
+ ],
+ "leagues": 840,
+ "forecasts": 33600,
+ "log_loss": {
+  "all": {
+   "before": 1.8667,
+   "rest": 1.8656,
+   "bench": 1.8597,
+   "full": 1.8594
+  },
+  "recent": {
+   "before": 1.9561,
+   "rest": 1.9315,
+   "bench": 1.9456,
+   "full": 1.9245
+  },
+  "older": {
+   "before": 1.8171,
+   "rest": 1.8289,
+   "bench": 1.8119,
+   "full": 1.8233
+  }
+ },
+ "better_than_before": {
+  "all": {
+   "rest": {
+    "mean": 0.0012,
+    "low": -0.0178,
+    "high": 0.0202,
+    "seasons_up": 8,
+    "seasons": 14
+   },
+   "bench": {
+    "mean": 0.0071,
+    "low": -0.0002,
+    "high": 0.0144,
+    "seasons_up": 11,
+    "seasons": 14
+   },
+   "full": {
+    "mean": 0.0073,
+    "low": -0.0133,
+    "high": 0.0279,
+    "seasons_up": 9,
+    "seasons": 14
+   }
+  },
+  "recent": {
+   "rest": {
+    "mean": 0.0245,
+    "low": -0.0096,
+    "high": 0.0587,
+    "seasons_up": 4,
+    "seasons": 5
+   },
+   "bench": {
+    "mean": 0.0104,
+    "low": -0.0089,
+    "high": 0.0298,
+    "seasons_up": 4,
+    "seasons": 5
+   },
+   "full": {
+    "mean": 0.0315,
+    "low": -0.0053,
+    "high": 0.0684,
+    "seasons_up": 5,
+    "seasons": 5
+   }
+  },
+  "older": {
+   "rest": {
+    "mean": -0.0118,
+    "low": -0.0343,
+    "high": 0.0107,
+    "seasons_up": 4,
+    "seasons": 9
+   },
+   "bench": {
+    "mean": 0.0052,
+    "low": -0.0035,
+    "high": 0.014,
+    "seasons_up": 7,
+    "seasons": 9
+   },
+   "full": {
+    "mean": -0.0061,
+    "low": -0.0312,
+    "high": 0.019,
+    "seasons_up": 4,
+    "seasons": 9
+   }
+  }
+ },
+ "favourites_won_minus_said": {
+  "all": {
+   "before": {
+    "mean": -0.015,
+    "low": -0.056,
+    "high": 0.026,
+    "seasons_up": 6,
+    "seasons": 14
+   },
+   "rest": {
+    "mean": -0.03,
+    "low": -0.063,
+    "high": 0.003,
+    "seasons_up": 5,
+    "seasons": 14
+   },
+   "bench": {
+    "mean": -0.01,
+    "low": -0.049,
+    "high": 0.029,
+    "seasons_up": 7,
+    "seasons": 14
+   },
+   "full": {
+    "mean": -0.029,
+    "low": -0.062,
+    "high": 0.003,
+    "seasons_up": 5,
+    "seasons": 14
+   }
+  },
+  "recent": {
+   "before": {
+    "mean": -0.039,
+    "low": -0.119,
+    "high": 0.041,
+    "seasons_up": 1,
+    "seasons": 5
+   },
+   "rest": {
+    "mean": -0.042,
+    "low": -0.103,
+    "high": 0.019,
+    "seasons_up": 2,
+    "seasons": 5
+   },
+   "bench": {
+    "mean": -0.031,
+    "low": -0.094,
+    "high": 0.032,
+    "seasons_up": 2,
+    "seasons": 5
+   },
+   "full": {
+    "mean": -0.045,
+    "low": -0.102,
+    "high": 0.013,
+    "seasons_up": 2,
+    "seasons": 5
+   }
+  },
+  "older": {
+   "before": {
+    "mean": -0.001,
+    "low": -0.058,
+    "high": 0.056,
+    "seasons_up": 5,
+    "seasons": 9
+   },
+   "rest": {
+    "mean": -0.023,
+    "low": -0.071,
+    "high": 0.025,
+    "seasons_up": 3,
+    "seasons": 9
+   },
+   "bench": {
+    "mean": 0.002,
+    "low": -0.056,
+    "high": 0.061,
+    "seasons_up": 5,
+    "seasons": 9
+   },
+   "full": {
+    "mean": -0.021,
+    "low": -0.069,
+    "high": 0.027,
+    "seasons_up": 3,
+    "seasons": 9
+   }
+  }
+ },
+ "by_season": {
+  "2003-04": {
+   "before": 1.949,
+   "rest": 1.972,
+   "bench": 1.945,
+   "full": 1.969
+  },
+  "2004-05": {
+   "before": 1.758,
+   "rest": 1.818,
+   "bench": 1.743,
+   "full": 1.797
+  },
+  "2012-13": {
+   "before": 1.761,
+   "rest": 1.757,
+   "bench": 1.757,
+   "full": 1.76
+  },
+  "2013-14": {
+   "before": 1.754,
+   "rest": 1.793,
+   "bench": 1.764,
+   "full": 1.802
+  },
+  "2014-15": {
+   "before": 2.059,
+   "rest": 2.022,
+   "bench": 2.032,
+   "full": 1.994
+  },
+  "2015-16": {
+   "before": 1.58,
+   "rest": 1.566,
+   "bench": 1.589,
+   "full": 1.578
+  },
+  "2016-17": {
+   "before": 1.84,
+   "rest": 1.837,
+   "bench": 1.832,
+   "full": 1.833
+  },
+  "2017-18": {
+   "before": 1.784,
+   "rest": 1.807,
+   "bench": 1.781,
+   "full": 1.803
+  },
+  "2018-19": {
+   "before": 1.869,
+   "rest": 1.888,
+   "bench": 1.864,
+   "full": 1.875
+  },
+  "2021-22": {
+   "before": 1.996,
+   "rest": 2.009,
+   "bench": 1.97,
+   "full": 1.984
+  },
+  "2022-23": {
+   "before": 1.915,
+   "rest": 1.903,
+   "bench": 1.911,
+   "full": 1.907
+  },
+  "2023-24": {
+   "before": 1.983,
+   "rest": 1.958,
+   "bench": 1.993,
+   "full": 1.972
+  },
+  "2024-25": {
+   "before": 1.889,
+   "rest": 1.85,
+   "bench": 1.863,
+   "full": 1.818
+  },
+  "2025-26": {
+   "before": 1.998,
+   "rest": 1.938,
+   "bench": 1.992,
+   "full": 1.942
+  }
+ }
+}

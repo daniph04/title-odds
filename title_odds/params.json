@@ -44,6 +44,7 @@
   },
   "share_played": 0.712,
   "returned": 0.91,
+  "returned_from": 0.6,
   "first_game": 0.84,
   "context": {
     "opponent": 0.9685,
@@ -55,14 +56,30 @@
     "fitted_on": [
       "2021-22",
       "2022-23",
+      "2023-24",
       "2024-25",
       "2025-26"
     ],
-    "every_game": -0.09,
-    "second_night": -0.343,
-    "late_losing": -0.691,
-    "late_days": 35,
-    "losing": 0.4,
-    "games": 10
-  }
+    "every_game": -0.104,
+    "second_night": -0.334,
+    "late_losing": -0.963,
+    "late_other": 0.312,
+    "late_days": 70,
+    "late_full": 7,
+    "losing": 0.46,
+    "losing_width": 0.03,
+    "record_prior": 6,
+    "missed": 0.248,
+    "missed_from": 0.7,
+    "missed_to": 0.85
+  },
+  "return_slip": {
+    "slip": 0.54,
+    "today": 0.13,
+    "tau": 12
+  },
+  "day_to_day": [
+    0.54,
+    0.59
+  ]
 }

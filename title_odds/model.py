@@ -57,29 +57,78 @@ def play_probability(ahead, streak, rate, p=PARAMS["availability"]):
     return min(0.97, max(0.02, x))
 
 
-def rested(c, day, second_nights, record, end, p=PARAMS.get("rest")):
-    """The learned chance to play, moved for rest (research/availability.py, checked on 2023-24 by
-    research/holdout.py): a little for every game, more on the second night of a back-to-back, and much more
-    in the last five weeks of the season for a team that is losing. record: (won, played) this morning."""
+def rested(c, day, second_nights, record, end, p=PARAMS.get("rest"), streak=0, rate=1.0):
+    """The learned chance to play, moved for what it gets wrong (research/availability.py and research/rest.py):
+    a little for every game, more on the second night of a back-to-back, and the end of the regular season,
+    when losing teams rest their players and the others play more than it says. That last one grows over the
+    final ten weeks and slides with the team's record, so one win or one loss never flips it. A regular who
+    has missed just his last game or two also plays more than it says. record: (won, played) this morning."""
     if not p or not 0 < c < 1:
         return c
     x = math.log(c / (1 - c)) + p["every_game"]
     if day in second_nights:
         x += p["second_night"]
-    if record and record[1] >= p["games"] and record[0] / record[1] < p["losing"] and day > end - p["late_days"]:
-        x += p["late_losing"]
+    if "losing_width" not in p:             # sizes from before the gradual rule
+        if record and record[1] >= p["games"] and record[0] / record[1] < p["losing"] and day > end - p["late_days"]:
+            x += p["late_losing"]
+        return 1 / (1 + math.exp(-x))
+    late = min(1.0, max(0.0, (day - end + p["late_days"]) / (p["late_days"] - p["late_full"])))
+    if late:
+        x += late * late_shift(record, p)
+    if streak in (1, 2):
+        x += p["missed"] * min(1.0, max(0.0, (rate - p["missed_from"]) / (p["missed_to"] - p["missed_from"])))
     return 1 / (1 + math.exp(-x))
+
+
+def late_shift(record, p=PARAMS.get("rest")):
+    """The end-of-season move at full size for a team with this record, pulled toward .500 while it has
+    played few games: from late_losing for a team clearly under `losing` to late_other for one clearly over."""
+    won, played = record or (0, 0)
+    share = (won + p["record_prior"] / 2) / (played + p["record_prior"])
+    losing = 1 / (1 + math.exp((share - p["losing"]) / p["losing_width"]))
+    return p["late_losing"] * losing + p["late_other"] * (1 - losing)
+
+
+def back_chance(ahead, before, p=PARAMS, due=False):
+    """Chance to play `ahead` days after the date ESPN gives for his return. A player who is back plays
+    almost like a healthy one (research/returns.py), but the date itself often slips: in the first lists
+    kept, he played the first game after it far less often than that, unless the date was that same day
+    (research/dates.py). The doubt fades with the days since the date. before: the share of games he played
+    before this absence. due: the date is today or already past, and ESPN still lists him out."""
+    # The study only had players at 60% or more before the absence. The few below it played more than their
+    # share says, not less (python -m research.returns low), so below that the share is read as that.
+    c = p.get("returned", 1) * play_probability(ahead, 0, max(before, p.get("returned_from", 0)), p["availability"])
+    slip = p.get("return_slip")
+    if slip:
+        c *= 1 - slip["today" if due else "slip"] * math.exp(-ahead / slip["tau"])
+    return min(.97, max(.02, c))
+
+
+def doubtful(c, game, p=PARAMS):
+    """A player ESPN lists day-to-day plays his team's next two games less often than his history says,
+    whoever he is (research/dates.py). game: 0 for the next one, 1 for the one after."""
+    cap = p.get("day_to_day")
+    return min(c, cap[game]) if cap and game < len(cap) else c
+
+
+def cleared(player):
+    """A regular who missed his team's last game or two and is not on ESPN's injury list: rested, not hurt.
+    He plays the next one like anybody healthy (research/dates.py). player: a row of now.js."""
+    return bool(player.get("regular")) and player.get("listed") is False and player.get("streak") in (1, 2)
 
 
 class Forecast:
     """method: "model" is the real thing. "average" is the usual shortcut (season average, everybody
     stays healthy) and is kept as a baseline for the backtest. "ml" takes both numbers from the
     machine-learning experiment: learned = {player: [points per game, [chance to play, by fortnight]]}.
-    around adds the opponent and the missing teammates to each game (context.Around)."""
+    around adds the opponent and the missing teammates to each game (context.Around).
+    rest moves the learned chance as the page does (rested): {"nights": {team: days it also played the day
+    before}, "record": {team: [won, played]}, "end": the last day of the NBA season}."""
 
-    def __init__(self, season, day, method="model", learned=None, around=None):
+    def __init__(self, season, day, method="model", learned=None, around=None, rest=None):
         self.season, self.day, self.method, self.learned, self.around = season, day, method, learned or {}, around
-        self._info, self._values = {}, {}
+        self.rest = rest
+        self._info, self._values, self._chances = {}, {}, {}
 
     def info(self, pid):
         """(points per game, games missed in a row, share of team games played, NBA team)"""
@@ -110,14 +159,24 @@ class Forecast:
             end = self.season.weeks[-1][-1]
             days = [d for d in self.season.sched[team] if self.day <= d <= end]
             if self.method == "average":
-                self._values[pid] = {d: mu for d in days}
+                chance, lift = {d: 1.0 for d in days}, {}
             elif pid in self.learned:
-                chance = self.learned[pid][1]
+                by_fortnight = self.learned[pid][1]
+                chance = {d: by_fortnight[min((d - self.day) // 14, len(by_fortnight) - 1)] for d in days}
+                if self.rest:
+                    nights, record = self.rest["nights"].get(team, ()), self.rest["record"].get(team)
+                    chance = {d: rested(c, d, nights, record, self.rest["end"], streak=streak, rate=rate) for d, c in chance.items()}
                 lift = self.around.lift(pid, mu, team, days) if self.around else {}
-                self._values[pid] = {d: mu * lift.get(d, 1) * chance[min((d - self.day) // 14, len(chance) - 1)] for d in days}
             else:
-                self._values[pid] = {d: mu * play_probability(d - self.day, streak, rate) for d in days}
+                chance, lift = {d: play_probability(d - self.day, streak, rate) for d in days}, {}
+            self._chances[pid] = chance
+            self._values[pid] = {d: mu * lift.get(d, 1) * chance[d] for d in days}
         return self._values[pid]
+
+    def chances(self, pid):
+        """{day: chance that he plays} for the same games."""
+        self.values(pid)
+        return self._chances[pid]
 
     def worth(self, pid, days=28):
         """Expected points per team game over the next few weeks. Used to rank free agents."""

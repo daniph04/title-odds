@@ -53,9 +53,10 @@
     if (!hurt || !D) return false;
     let changed = false;
     for (const pid in D.players) {
-      const p = D.players[pid], h = hurt[pid], back = h && h.back ? h.back : undefined;
+      const p = D.players[pid], h = hurt[pid], back = h && h.back ? h.back : undefined, doubt = !!h && h.status === "Day-To-Day";
       p.hurt = h || null;
       if (p.back !== back) { changed = true; if (back) p.back = back; else delete p.back; }
+      if (!!p.doubt !== doubt || p.listed !== !!h) { changed = true; p.doubt = doubt; p.listed = !!h; }
     }
     return changed;
   }
@@ -129,7 +130,7 @@
     if (D.missing.length) notes.push(el("p", { class: "note-line" }, `Your league also scores ${[...new Set(D.missing)].join(", ")}, which I can't count.`));
     if (D.divisions > 1) notes.push(el("p", { class: "note-line" }, "I rank the playoffs without divisions."));
     if (D === demo) notes.push(el("p", { class: "note-line" }, "This is a made-up league: invented teams, real players, real scores from this season. ", btn("Connect your own", showConnect)));
-    const idea = el("div", {}), feed = el("div", {});
+    const idea = el("div", {}), feed = el("div", {}), room = el("div", {});
     const left = D.weeks[D.cut].filter((d) => d >= D.from);
     const games = (pid) => left.filter((d) => (D.nba[who(pid).team] || []).includes(d)).length;
     $("home").replaceChildren(
@@ -146,9 +147,15 @@
         el("div", { class: "stack" },
           w ? card("This week", "Points so far plus what is still expected.", null, bars([[me, w.mine, w.played[0], ACCENT], [w.them, w.his, w.played[1], MUTE]].map(([t, x, got, color]) => ({ name: name(t), value: x, text: Math.round(x).toString(), color, on: t === me, tip: [[Math.round(got).toString(), "so far"], [Math.round(x - got).toString(), "still expected"]] }))),
             () => table(["Team", "So far", "Expected", "Total"], [[name(me), Math.round(w.played[0]), Math.round(w.mine - w.played[0]), Math.round(w.mine)], [name(w.them), Math.round(w.played[1]), Math.round(w.his - w.played[1]), Math.round(w.his)]], 0)) : null,
-          idea, oddsCard(odds))));
+          room, idea, oddsCard(odds))));
     setTimeout(() => {
       if (S.page !== "home") return;
+      // A player in the injured place who is due back: somebody has to go, and it changes the forecast.
+      const need = E.places(L, rosters, means, me, 2000, 6);
+      if (need) room.replaceChildren(card("A place to free", `${need.hurt ? `${who(need.hurt).name} can be back ${date(need.day)}, and then your roster is one too many` : "Your roster is one too many"}. Your title odds with each of these gone.`, null,
+        el("div", { class: "stack", style: "gap:12px" },
+          el("div", { class: "rows" }, need.options.map((o, i) => playerRow(o.pid, pct(o.title), i ? "" : "The forecast lets this one go", { onclick: () => toPlayer(o.pid) }))),
+          el("p", { class: "note-line" }, "A point of difference is noise."))));
       const { best, fair } = search();
       idea.replaceChildren(best ? card(fair ? "A trade that is good for both" : "A trade to look at", `With ${name(best.them)}. Your title odds go from ${pct(odds[me].title)} to ${pct(best.odds[me].title)}.`, null,
         el("div", { class: "stack", style: "gap:12px" }, el("div", { class: "rows" }, playerRow(best.give[0], one(who(best.give[0]).average), "You give"), playerRow(best.get[0], one(who(best.get[0]).average), "You get")), acts(btn("See both sides", () => ask(tradeName(best)), true))))
@@ -509,7 +516,8 @@
         "**Only the first version had a clean exam.** The learning step, the opponents and the teammates came later and were graded on the same seasons. This season is the clean test, and it is graded here every morning.",
         `**Trades helped less lately.** On 2024-25 and 2025-26, its best trades added ${pts(B.tuning_trades.full.title.mean)} points of title odds and a simple rule of thumb ${pts(B.tuning_trades.simple.title.mean)}.`,
         `**Old data has holes.** ESPN lost every Chicago and New Orleans game from 2012-13 to 2017-18.`,
-        "**Return dates are ESPN's guess.** After the date, a player gets what players back from injury really played, checked on 17 old seasons. Whether he comes back on that date is untested: nobody kept the old ones.",
+        "**Return dates are ESPN's guess, and they slip.** In the first lists I saved, players made the first game after their date about 4 times in 10. The page counts on less than the date says, sized on a few days of lists, and it will be sized again.",
+        "**Favourites may win a little less often than it says.** Over fourteen seasons, teams it gave 25% or more won about 3 points less often than that. Read a 30% as a little under 30%.",
         "**It is only part coach.** It knows the defence a player faces, home or away, and which regulars around him are out. Not rotations, minutes limits or who guards whom.",
         "**Rosters stay frozen in the odds.** They do not count the pickups you or your rivals will make.",
         "**It can't read people.** \"Good for both\" means the numbers are good for both. The other manager may still say no.",

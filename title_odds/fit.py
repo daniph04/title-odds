@@ -146,10 +146,9 @@ def main():
     path = Path(__file__).parent / "params.json"
     old = json.loads(path.read_text())
     rows = [r for y in TUNE for r in samples(Season(y))]
-    new = {"fitted_on": [f"{y - 1}-{y % 100:02d}" for y in TUNE],
-           "points": fit_points(rows), "availability": fit_availability(rows), "noise": old["noise"],
-           "noise_so_far": old.get("noise_so_far", old["noise"]), "returned": old.get("returned", 1),   # research/returns.py
-           "context": old.get("context")}       # research/context.py
+    # Everything else in the file comes from its own study in research/ and stays as it is.
+    new = {**old, "fitted_on": [f"{y - 1}-{y % 100:02d}" for y in TUNE], "points": fit_points(rows), "availability": fit_availability(rows)}
+    new.setdefault("noise_so_far", old["noise"])
     path.write_text(json.dumps(new, indent=2) + "\n")       # the noise step reads these back
     with Pool() as pool:
         jobs = pool.map(residuals, [(y, range(k, 80, 8)) for y in TUNE for k in range(8)])

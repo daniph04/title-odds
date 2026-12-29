@@ -5,8 +5,9 @@ Draft, weekly pickups and matchups are made up. Every point scored is a real box
 import json
 import random
 
-from . import context
+from . import context, data
 from .data import CACHE
+from .league import records, second_nights
 from .lineup import best_lineup
 from .model import PARAMS, Forecast
 from .sim import bracket, seeds
@@ -29,24 +30,33 @@ class Board:
 
     def __init__(self, season):
         self.season = season
-        self._f, self._learned, self._gone = {}, {}, None
+        self._f, self._learned, self._gone, self._rest = {}, {}, None, None
         self.actual = {pid: {g[0]: g[4] for g in pl.games} for pid, pl in season.players.items()}
 
     def at(self, week, method="model"):
+        """"full" is what the page runs: the learned forecast, opponents and teammates, and the rest rule.
+        "before" is the same without the rest rule, as the page was until December 2026."""
         if (week, method) not in self._f:
             day = self.season.weeks[week][0]
-            learned = self.learned(method).get(str(week)) if method in ("ml", "learned", "full") else None
-            around = None
-            if method == "full" and learned:
+            learned = self.learned(method).get(str(week)) if method in ("ml", "learned", "full", "before") else None
+            around = rest = None
+            if method in ("full", "before") and learned:
                 self._gone = self._gone or context.missing(self.season)
                 around = context.Around(self.season, day, self._gone, {p: c for p, (_, c) in learned.items()}, PARAMS["context"])
-            self._f[week, method] = Forecast(self.season, day, method, learned, around)
+            if method == "full" and learned and PARAMS.get("rest"):
+                if self._rest is None:
+                    sched = self.season.sched
+                    self._rest = (data.season(self.season.year), {t: set(d) for t, d in second_nights(sched).items()},
+                                  max(d for v in sched.values() for d in v))
+                raw, nights, end = self._rest
+                rest = {"nights": nights, "record": records(self.season, raw, day), "end": end}
+            self._f[week, method] = Forecast(self.season, day, method, learned, around, rest)
         return self._f[week, method]
 
     def learned(self, method):
         """Forecasts saved by research/ml.py or research/train.py, if it has been run for this season.
         "full" is the learned forecast with opponents and teammates on top: what the page uses."""
-        method = "learned" if method == "full" else method
+        method = "learned" if method in ("full", "before") else method
         if method not in self._learned:
             path = CACHE / f"{method}_{self.season.year}.json"
             self._learned[method] = json.loads(path.read_text()) if path.exists() else {}

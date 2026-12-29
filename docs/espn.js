@@ -87,7 +87,7 @@
       const id = ((i.athlete.links || []).map((x) => (x.href || "").match(/\/id\/(\d+)/)).find(Boolean) || [])[1], d = i.details || {};
       if (!id) continue;
       const back = i.status === "Out" && d.returnDate ? Math.round((Date.parse(d.returnDate.slice(0, 10)) - monday) / 864e5) : 0;
-      out[id] = { status: i.status, what: [d.side, d.type].filter((x) => x && x !== "Not Specified").join(" ").toLowerCase(), back: back > now.day ? back : 0, updated: i.date };
+      out[id] = { status: i.status, what: [d.side, d.type].filter((x) => x && x !== "Not Specified").join(" ").toLowerCase(), back: back >= now.day ? back : 0, updated: i.date };
     }
     return out;
   }
@@ -113,7 +113,7 @@
     return league;
   }
 
-  function convert(l, now) {
+  function convert(l, now, at = Date.now()) {
     const s = l.settings, cal = s.scheduleSettings, st = l.status;
     if (l.seasonId !== now.year) throw new Problem(`That league is from another season. I only have ${now.season}.`);
     if (s.scoringSettings.scoringType !== "H2H_POINTS") throw new Problem("Your league counts categories or total points. This only works for head-to-head points leagues.");
@@ -139,12 +139,17 @@
     const scoreOf = (side) => side.pointsByScoringPeriod || {};
     const games = l.schedule.filter((m) => m.home && m.away && m.matchupPeriodId <= lastRegular);
     const week = games.filter((m) => m.matchupPeriodId === current);
-    // Once anybody has points today, today counts as played.
+    // Today still counts for the teams whose game has not started. now.tips has the starting times; a file
+    // without them falls back on the old rule: once anybody has points today, today is over for everybody.
     const started = week.some((m) => [m.home, m.away].some((x) => scoreOf(x)[l.scoringPeriodId] > 0));
-    const from = started ? today + 1 : today;
+    const tip = (id) => now.tips && now.tips[id] && now.tips[id][today];
+    const playing = Object.keys(now.nba).filter((id) => now.nba[id].includes(today));
+    const known = playing.length > 0 && playing.every((id) => tip(id) != null);
+    const over = (id) => (known ? tip(id) * 1000 <= at : started);
+    const from = playing.some((id) => !over(id)) ? today : today + 1;
     const played = Array(T).fill(0), beaten = l.teams.map(() => Array(T).fill(0));
     for (const m of week) for (const x of [m.home, m.away])
-      for (const [d, v] of Object.entries(scoreOf(x))) if (+d + now.shift < from) played[index.get(x.teamId)] += v;
+      for (const [d, v] of Object.entries(scoreOf(x))) if (+d + now.shift <= today) played[index.get(x.teamId)] += v;
     for (const m of games) {
       const h = index.get(m.home.teamId), a = index.get(m.away.teamId);
       if (m.winner === "HOME") beaten[h][a]++;
@@ -170,9 +175,15 @@
       if (n && n.regular) players[pid].regular = true;
       if (n && n.recent) players[pid].recent = value(n.recent);
       players[pid].out = p.injuryStatus === "OUT";
+      // ESPN's word on him right now, which is newer than this morning's file.
+      players[pid].listed = !!p.injuryStatus && p.injuryStatus !== "ACTIVE";
+      players[pid].doubt = p.injuryStatus === "DAY_TO_DAY";
+      if (e.lineupSlotId === 13) players[pid].ir = true;       // in an injured-reserve place
       return pid;
     }));
-    const slots = Object.entries(s.rosterSettings.lineupSlotCounts).flatMap(([slot, n]) => (+slot < 12 ? Array(n).fill(slot) : []));
+    const counts = Object.entries(s.rosterSettings.lineupSlotCounts);
+    const slots = counts.flatMap(([slot, n]) => (+slot < 12 ? Array(n).fill(slot) : []));
+    const reserve = counts.reduce((sum, [slot, n]) => sum + (+slot === 13 ? n : 0), 0), rosterSize = counts.reduce((sum, [, n]) => sum + n, 0) - reserve;
     // Public NBA projections for players not on a roster. Their league waiver status
     // is not in this response, so the pickup planner asks the user to confirm dates.
     const freeAgents = [];
@@ -181,13 +192,13 @@
       players[pid] = { id: pid, name: n.name, pos: n.pos || "F", team: n.team,
         slots: new Set(n.slots.map(String)), mean: value(n.mean), average: value(n.average),
         games: n.games, rate: n.rate, streak: n.streak };
-      for (const key of ["chance", "back", "mates", "regular"]) if (n[key] !== undefined) players[pid][key] = n[key];
+      for (const key of ["chance", "back", "mates", "regular", "doubt", "listed"]) if (n[key] !== undefined) players[pid][key] = n[key];
       if (n.recent) players[pid].recent = value(n.recent);
       freeAgents.push(pid);
     }
     const nba = {}, matchup = {};
     for (const id in now.nba) {
-      nba[now.abbrev[id]] = now.nba[id].filter((d) => d >= from && d <= weeks[weeks.length - 1].at(-1));
+      nba[now.abbrev[id]] = now.nba[id].filter((d) => d >= from && !(d === today && over(id)) && d <= weeks[weeks.length - 1].at(-1));
       if (now.matchup) matchup[now.abbrev[id]] = Object.fromEntries(now.nba[id].map((d, i) => [d, now.matchup[id][i]]));
     }
 
@@ -196,7 +207,7 @@
       live: true, title: s.name, season: now.season, monday: now.monday, cut, first: now.day, from, today,
       names: l.teams.map((t) => (t.name || t.abbrev || `Team ${t.id}`).trim()), teamIds: l.teams.map((t) => t.id),
       weeks, rounds, playoffWeeks: rounds.flat(), params: now.params, eligible: {},
-      rules: { slots, playoffTeams: P, roundWeeks: rounds[0].length, reseed: !!cal.playoffReseed },
+      rules: { slots, rosterSize, reserve, playoffTeams: P, roundWeeks: rounds[0].length, reseed: !!cal.playoffReseed },
       nba, matchup, players, freeAgents, missing, secondNights: now.secondNights, nbaRecord: now.nbaRecord, nbaEnd: now.nbaEnd, noTrades: !!deadline && deadline < Date.parse(now.date), divisions: cal.divisions.length,
       leagues: [{
         rosters, played, wins: record.map((r) => r.wins + r.ties / 2), points: record.map((r) => r.pointsFor),

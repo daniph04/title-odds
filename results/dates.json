@@ -1,0 +1,67 @@
+{
+ "lists": 15,
+ "from": "2026-12-20",
+ "to": "2026-12-27",
+ "cases": 90,
+ "players": 56,
+ "first_game": {
+  "said": 0.818,
+  "played": 0.378,
+  "low": 0.281,
+  "high": 0.487
+ },
+ "next_two_games": {
+  "games": 87,
+  "said": 0.806,
+  "played": 0.46
+ },
+ "by_days_ahead": {
+  "0-1": {
+   "cases": 21,
+   "played": 0.429
+  },
+  "2-4": {
+   "cases": 62,
+   "played": 0.387
+  },
+  "5+": {
+   "cases": 7,
+   "played": 0.143
+  }
+ },
+ "discount": {
+  "slip": 0.54,
+  "tau": 12,
+  "ships": true
+ },
+ "day_to_day": {
+  "players": 54,
+  "next_three_games": [
+   {
+    "cases": 86,
+    "played": 0.535
+   },
+   {
+    "cases": 68,
+    "played": 0.588
+   },
+   {
+    "cases": 38,
+    "played": 0.684
+   }
+  ]
+ },
+ "due_today": {
+  "cases": 11,
+  "players": 8,
+  "said": 0.831,
+  "played": 0.727,
+  "slip": 0.13
+ },
+ "not_listed": {
+  "cases": 21,
+  "players": 18,
+  "said_as_healthy": 0.891,
+  "played": 0.81
+ }
+}

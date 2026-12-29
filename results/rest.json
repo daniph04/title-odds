@@ -1,0 +1,121 @@
+{
+ "seasons": [
+  "2021-22",
+  "2022-23",
+  "2023-24",
+  "2024-25",
+  "2025-26"
+ ],
+ "games": 535434,
+ "sizes": {
+  "every_game": -0.104,
+  "second_night": -0.334,
+  "late_losing": -0.963,
+  "late_other": 0.312,
+  "missed": 0.248
+ },
+ "shape": {
+  "late_days": 70,
+  "late_full": 7,
+  "losing": 0.46,
+  "losing_width": 0.03,
+  "record_prior": 6,
+  "missed_from": 0.7,
+  "missed_to": 0.85
+ },
+ "left_one_season_out": {
+  "gradual_v_cliff": {
+   "mean": 0.00259,
+   "t": 2.77,
+   "seasons_better": 4,
+   "by_season": [
+    0.00144,
+    -0.0005,
+    0.00387,
+    0.00352,
+    0.00461
+   ]
+  },
+  "gradual_v_none": {
+   "mean": 0.00676,
+   "t": 3.1,
+   "seasons_better": 5,
+   "by_season": [
+    0.00159,
+    0.00134,
+    0.01131,
+    0.00959,
+    0.00998
+   ]
+  },
+  "missed": {
+   "mean": 0.00034,
+   "t": 4.85,
+   "seasons_better": 5,
+   "by_season": [
+    0.00062,
+    0.00024,
+    0.00026,
+    0.00031,
+    0.00027
+   ]
+  },
+  "all_v_shipped": {
+   "mean": 0.00198,
+   "t": 1.57,
+   "seasons_better": 4,
+   "by_season": [
+    0.00146,
+    -0.00248,
+    0.0039,
+    0.00219,
+    0.00485
+   ]
+  }
+ },
+ "ships": {
+  "gradual": true,
+  "missed": true
+ },
+ "check": {
+  "late_and_losing": {
+   "games": 65825,
+   "said_before": 0.6,
+   "says_now": 0.561,
+   "played": 0.558
+  },
+  "late_other_teams": {
+   "games": 173876,
+   "said_before": 0.727,
+   "says_now": 0.744,
+   "played": 0.745
+  },
+  "missed_one_or_two": {
+   "games": 37223,
+   "said_before": 0.644,
+   "says_now": 0.687,
+   "played": 0.684
+  },
+  "all": {
+   "games": 535434,
+   "said_before": 0.736,
+   "says_now": 0.737,
+   "played": 0.737
+  }
+ },
+ "this_season": {
+  "all": {
+   "games": 9588,
+   "said_before": 0.768,
+   "says_now": 0.771,
+   "played": 0.811
+  },
+  "missed_one_or_two": {
+   "games": 890,
+   "said_before": 0.553,
+   "says_now": 0.605,
+   "played": 0.708
+  },
+  "note": "no late games yet to check"
+ }
+}

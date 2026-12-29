@@ -1,0 +1,62 @@
+{
+ "seasons": [
+  "2021-22",
+  "2022-23",
+  "2023-24",
+  "2024-25",
+  "2025-26"
+ ],
+ "leagues": 60,
+ "team_weeks": 31200,
+ "level": {
+  "shortcut": 1.0371,
+  "exact": 1.0187
+ },
+ "lift": {
+  "mean": 0.0183,
+  "largest": 0.2108
+ },
+ "slope": {
+  "all": {
+   "team_weeks": 31200,
+   "slope": 1.14,
+   "low": 1.05,
+   "high": 1.24
+  },
+  "next_week": {
+   "team_weeks": 2400,
+   "slope": 1.02,
+   "low": 0.65,
+   "high": 1.38
+  },
+  "four_weeks_on": {
+   "team_weeks": 21600,
+   "slope": 1.18,
+   "low": 1.06,
+   "high": 1.29
+  }
+ },
+ "by_season": {
+  "2021-22": {
+   "slope": 1.31,
+   "error_cut": 0.000601
+  },
+  "2022-23": {
+   "slope": 1.25,
+   "error_cut": 0.000479
+  },
+  "2023-24": {
+   "slope": 0.71,
+   "error_cut": 0.000138
+  },
+  "2024-25": {
+   "slope": 1.25,
+   "error_cut": 0.000528
+  },
+  "2025-26": {
+   "slope": 1.17,
+   "error_cut": 0.000341
+  }
+ },
+ "ships": true
+}

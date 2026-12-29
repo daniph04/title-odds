@@ -3,7 +3,7 @@ import unittest
 
 from title_odds import context as cx
 from title_odds import live
-from title_odds.model import Forecast
+from title_odds.model import Forecast, back_chance
 
 from . import fake
 
@@ -85,7 +85,8 @@ class Context(unittest.TestCase):
     def test_chance_matches_the_page(self):
         p = {"games": 8, "rate": .9, "streak": 4, "back": 50}
         self.assertEqual(live.chance(p, 49, 16), 0)
-        self.assertGreater(live.chance(p, 50, 16), .75)
+        self.assertEqual(live.chance(p, 50, 16), back_chance(0, 1))     # 8 of 8 before the 4 he has missed
+        self.assertGreater(live.chance(p, 80, 16), live.chance(p, 50, 16))
         q = {"games": 8, "rate": .9, "streak": 0, "chance": [.9, .8, .7]}
         self.assertEqual([live.chance(q, d, 16) for d in (16, 30, 44, 200)], [.9, .8, .7, .7])
 

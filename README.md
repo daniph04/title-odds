@@ -24,6 +24,8 @@ The idea and the way to test it are mine. I built it with AI coding tools.
 
 I tuned the model on 2024-25 and 2025-26, froze it, and ran it on 11 older seasons with 1,320 made-up leagues and real box scores.
 
+These tables grade the page as it was before the [December 2026 review](research/README.md#the-december-2026-review). What the review changed, and whether it helped, is tested there.
+
 ### Trades
 
 3,960 teams each made one trade in week 9. Both players had the same market price, so any gain had to come from better pricing.
@@ -58,7 +60,8 @@ The first version saw those seasons once. The learned correction, the opponents 
 
 - Somebody is on the other side of the trade. The best ones add 3.2 points to your title odds and take 2.6 from the other team. The ones that help both teams add only 0.8.
 - The edge may be shrinking. On the two most recent seasons a simple rule did almost as well, +2.6 against +2.8.
-- Injuries and rest are the biggest risk. About three quarters of its miss over a season comes from how many games a player plays, not from how well he plays. It uses ESPN's return dates, and nobody knows how often those hold. ESPN keeps no history of its injury list, so since 20 December 2026 a workflow saves it twice a day in [`history/injuries/`](history/injuries/), to measure that later.
+- Injuries and rest are the biggest risk. About three quarters of its miss over a season comes from how many games a player plays, not from how well he plays. ESPN's return dates slip: in the first week of lists I saved, players made the first game on or after their date 38% of the time, where the page had said 82%. The page now counts on less, but that is sized on 90 cases. A workflow saves the list twice a day in [`history/injuries/`](history/injuries/) to size it properly.
+- Favourites may win a little less often than it says. Teams it gave 25% or more won 3 points less often than that over fourteen seasons, with a range from 6 less to about even ([`results/parts.json`](results/parts.json)).
 - It assumes the other manager says yes. Real markets are less liquid.
 - Eleven seasons is a small sample. I count each season once, because leagues in the same season share the same players.
 
@@ -83,12 +86,8 @@ A fantasy league is a small market, so I borrowed ideas from trading.
 
 1. It prices every player from his points per minute and his minutes, pulled toward last season. Boosted trees then correct the mistakes that formula made in past seasons.
 2. It adjusts each game for the defence he faces, home or away, and the teammates who are out.
-3. It prices the risk that he does not play. That risk grows as the season goes on, is higher on the second night of a back-to-back, and much higher in the last weeks for a team that is losing. A regular back from a long absence gets a smaller forecast for his first game.
-4. It sets the best lineup for every team, every day, and plays the season thousands of times. A trade is tested with the same luck as doing nothing.
-
-It also plans pickups. Pick the roster spot you would rotate, the free agents you like and how many adds you have left, and it finds the order that scores the most this week.
-
-It reads NBA head-to-head points leagues on ESPN. Category leagues do not work yet. For a private league, the page shows you how to copy the data over, with no password.
+3. It prices the risk that he does not play. That risk grows as the season goes on and is higher on the second night of a back-to-back. From ten weeks before the end it moves with his team's record: losing teams rest their players, the others play a little more. A return date from ESPN counts for less than it says, because dates slip, and a day-to-day tag makes the next two games close to a coin toss.
+4. It sets the best lineup for every team, every day, among the players who turn up: when a starter sits out, somebody comes off the bench. A player in the injured place needs a roster place the day he is back, so somebody goes. Then it plays the season thousands of times. A trade is tested with the same luck as doing nothing.
 
 ## Run it
 

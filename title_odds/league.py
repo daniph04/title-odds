@@ -107,3 +107,23 @@ class Season:
         """NBA team as known on `day`: the team of his last game, or of his first if he has not played."""
         k = bisect.bisect_left(pl.days, day)
         return pl.games[k - 1 if k else 0][1]
+
+
+def records(s, raw, day):
+    """{NBA team: [won, played]} before `day`, from the players' points."""
+    score = {}
+    for p in raw.values():
+        for g in p["games"]:
+            if s.day(g[0]) < day:
+                score[g[1], g[0]] = score.get((g[1], g[0]), 0) + g[5]
+    out = {}
+    for p in raw.values():
+        for g in p["games"]:
+            if (g[1], g[0]) in score and (g[2], g[0]) in score and g[4] > 0:
+                out.setdefault(g[1], {})[g[0]] = score[g[1], g[0]] > score[g[2], g[0]]
+    return {t: [sum(v.values()), len(v)] for t, v in out.items()}
+
+
+def second_nights(sched):
+    """{NBA team: days it also played the day before}"""
+    return {t: sorted(d for d in days if d - 1 in set(days)) for t, days in sched.items()}

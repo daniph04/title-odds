@@ -97,6 +97,9 @@ class Injuries(unittest.TestCase):
         raw = {"injuries": [{"injuries": [hurt(1, "Out", "2026-12-23"), hurt(2, "Out", "2026-12-01"),
                                           hurt(3, "Day-To-Day", "2026-12-23"), hurt(4, "Out", None)]}]}
         self.assertEqual(live.returns(raw, monday, 56), {"1": 65})
+        self.assertEqual(live.returns(raw, monday, 65), {"1": 65})       # due back today: still out until ESPN says otherwise
+        self.assertEqual(live.returns(raw, monday, 66), {})
+        self.assertEqual(live.listed(raw), ({"1", "2", "3", "4"}, {"3"}))
 
 
 if __name__ == "__main__":

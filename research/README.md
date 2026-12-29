@@ -91,7 +91,39 @@ The log loss of "did he play" fell by 0.0125 a game (0.004 to 0.022 over 2,000 r
 
 This season (2026-27) was not used to size it, and through 20 December, over 9,599 games, it helps too. The log loss fell from 0.4232 to 0.4204. On second nights it now says 76.2% where it said 82.2%, and they played 72.4%. On other nights it says 80.4% and they played 82.6%, so the small cut for every game runs a little low this early in the season. The page grades it every morning.
 
+The cliff in that rule, the last five weeks and under 40% of wins, was replaced in December 2026 by a gradual one. See the review below.
+
 A player with a return date from ESPN does not get this cut. I tried it on the games after a long absence, with the same sizes, and it failed: the log loss fell by 0.0026 a game, but the range over five seasons runs from −0.012 to +0.017 ([`returns.py`](returns.py), [`results/returns.json`](../results/returns.json)).
+
+## The December 2026 review
+
+A full pass over the forecast, after a player's playoff value fell by a fifth because his team lost one game. Nine things were wrong. Each fix has its own check, and the small samples are marked.
+
+| What was wrong | What it does now | Check |
+|---|---|---|
+| Rest on losing teams was a cliff: only the last five weeks, only under 40% of wins. A team at 12-18 and the same team at 12-19 were two different forecasts. | The effect grows from ten weeks before the end to its full size in the last one, and slides with the record, pulled toward .500. The other teams play a little more late in the season. | Log loss of "did he play" down 0.0026 a game against the cliff, in 4 of 5 seasons left out. Late and losing: it said 60.0%, now 56.1%, they played 55.8% ([`rest.py`](rest.py), [`results/rest.json`](../results/rest.json)) |
+| A regular who had missed a game or two was read as half injured. | A small lift for him. | It said 64.4%, now 68.7%, they played 68.4%. Better in 5 of 5 seasons left out |
+| ESPN's return dates were taken at their word. | A discount that fades over about two weeks after the date, and a smaller one when the date is today. | 90 cases, 56 players: they made the first game on or after the date 38% of the time (28% to 49%) where the page said 82%. **Provisional**: eight days of lists ([`dates.py`](dates.py), [`results/dates.json`](../results/dates.json)) |
+| "Day-to-day" meant nothing to the page. | His chance for the next two games is capped at what those players did. | They played 54% of their next games (86 cases) and 59% of the ones after (68). The third game was back to normal. **Provisional** |
+| A regular who sat out and is on no injury list was read as hurt. | He is read as healthy: he rested. | 21 cases: they played 81%, a healthy player's forecast says 89%. Under 22 minutes a game the rule is off, because there the missed game is more often the coach's choice. **Provisional** |
+| A player back after missing most of the season was read as somebody who would keep missing games. | The share of games he played before the absence is never read below 60%, where the study of returns starts. | 81 players over 23 seasons: it said 59%, they played 70%, and with the floor it says 64% ([`returns.py`](returns.py)) |
+| Lineups were the best lineup of expected points. That forgets the substitute who plays when a starter sits, so deep teams and teams with doubtful stars ran low. | The expected lineup, exactly, over who turns up. | Inside one league and week, the teams it lifts most do score more: slope 1.14 (1.05 to 1.24), and the error falls in 5 of 5 seasons. Forecasts were 3.7% low and are now 1.9% low ([`lineups.py`](lineups.py), [`results/lineups.json`](../results/lineups.json)) |
+| A team with a player in the injured place was counted with one player more than it can have. | The day he can be back, the player who costs fewest points goes. The page shows your title odds for each choice. | Tests |
+| Today's games were dropped as soon as anybody in the league had points. | Tip-off times: today still counts for the teams that have not started. | Tests |
+
+Running `python -m title_odds fit` also erased every setting that was not its own from `params.json`. Fixed.
+
+**Did the title odds get better?** That is the question the page is for, so both big parts were switched on and off over fourteen seasons ([`parts.py`](parts.py), [`results/parts.json`](../results/parts.json)):
+
+| Log loss of the title forecast, better than before (95% range) | All 14 seasons | 2021-22 to 2025-26 | The 9 older ones |
+|---|---|---|---|
+| Rest rule only | +0.001 (−0.018 to +0.020), 8 of 14 | +0.025 (−0.010 to +0.059), 4 of 5 | −0.012 (−0.034 to +0.011), 4 of 9 |
+| Substitutes only | +0.007 (0.000 to +0.014), 11 of 14 | +0.010 (−0.009 to +0.030), 4 of 5 | +0.005 (−0.004 to +0.014), 7 of 9 |
+| Both, what the page runs | +0.007 (−0.013 to +0.028), 9 of 14 | +0.032 (−0.005 to +0.068), 5 of 5 | −0.006 (−0.031 to +0.019), 4 of 9 |
+
+Read it plainly: better in every recent season, and no range leaves zero out. The rest rule was sized on the five recent seasons, so those are not a clean test of it, and it does not travel back to the years when teams rested players less. The page only forecasts today's NBA, so it ships. This season is the clean test.
+
+The same run suggests that favourites win less often than the page says. Teams it gave 25% or more won 2.9 points less often than that (−6.2 to +0.3 over the fourteen seasons), and 1.5 less before the review (−5.6 to +2.6). On the five recent seasons the two are alike, 4.5 and 3.9. The simulation's noise is not the cause: measured again on what the page runs, it came out at 0.039, 0.028 and 0.121, a little under the 0.041, 0.032 and 0.128 in use, so it stays. It is in the weak spots below.
 
 ## Checks from quant trading
 
@@ -109,8 +141,10 @@ The checks a trading desk runs on a backtest, each with its rule written down be
 - **Recent seasons.** On 2024-25 and 2025-26, the tuning seasons, the model's best trades added 2.8 points of title odds and the simple rule 2.6. Two seasons are few, but they are the ones most like today ([`results/tuning.json`](../results/tuning.json)).
 - **Season averages are hard to beat.** The model beat them in 10 of 11 seasons. On the five seasons with all 30 teams it won four, and the range includes zero.
 - **Old seasons had less rest.** Up to 2018-19 it expected players in 75% of games and they played 81%.
-- **Return dates.** Whether players come back on ESPN's date is untested, because nobody kept the old dates.
-- **Frozen rosters.** The title odds do not count future pickups or injured-reserve moves, and every trade is accepted.
+- **Return dates.** They slip, and the discount for it is sized on eight days of saved lists. So are the day-to-day cap and the rule for players who rested. All three will be sized again as the lists pile up.
+- **Favourites.** Teams it gave 25% or more won about 3 points less often than it said, and the range runs from 6 less to about even. Read a 30% as a little under 30%.
+- **The rest rule is for today's NBA.** On seasons before 2019-20 it made the title forecast slightly worse.
+- **Frozen rosters.** The title odds do not count future pickups, and every trade is accepted. A player due back from the injured place does push somebody out.
 - **Missing data.** ESPN has no Chicago or New Orleans box scores from 2012-13 to 2017-18, so those six seasons were played with 28 teams. Six more seasons had too many holes and were left out by a rule set beforehand.
 - **Pickup planner.** It is exact among the players you choose, and it is covered by tests, but it was not part of this backtest.
 
@@ -139,6 +173,9 @@ I had a separate AI agent try to break the code before the frozen run. It found 
 | `context.py` | Opponents and teammates, after `matchups.py` and `teammates.py` |
 | `returns.py` | Players back from injury |
 | `ramp.py` | The first game back from a long absence |
+| `rest.py` | The rest rule: its sizes, and the check with each season left out. Needs numpy |
+| `dates.py` | ESPN's return dates, day-to-day tags and rested players, from the saved injury lists |
+| `lineups.py`, `parts.py` | The substitutes, and whether they and the rest rule make the title odds better. `lineups.py` needs numpy |
 | `streaks.py` | Bad weeks, good weeks and fill-ins |
 | `errors.py` | Where the forecast misses |
 | `availability.py`, `holdout.py` | Who plays, and the one look at 2023-24. Need numpy, and catboost for the second |

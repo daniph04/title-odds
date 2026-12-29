@@ -16,7 +16,16 @@ params.json and nothing fitted. The small cut for every game is left out: `retur
 already had it. Rule, written before looking: the log loss must fall on the five latest full seasons, one
 observation per season, with a 95% range that leaves zero out, and it must not rise this season.
 
-What this cannot test: whether a player comes back on ESPN's date. Nobody kept old return dates.
+    python -m research.returns low
+
+The study above only has players who had played 60% of their team's games before the absence. The page used
+the same formula for everybody, so a player who had missed most of the season before it was read as somebody
+who would keep missing games. This looks at the few who were below 60%: what the formula said, what they did,
+and the log loss with the share read as never below 60%. One observation per player. Nothing is fitted: 60%
+is where the study's own data starts.
+
+What this cannot test: whether a player comes back on ESPN's date. Nobody kept old return dates then; the
+lists saved since December 2026 are in research/dates.py.
 """
 import json
 import math
@@ -38,7 +47,7 @@ from title_odds.model import PARAMS, play_probability, rested  # noqa: E402
 MISSED, MINUTES, RATE = 8, 22, .6     # a regular who missed at least 8 team games in a row
 
 
-def comebacks(s):
+def comebacks(s, least=RATE):
     """(player, index of his first game back, share of team games played before the absence), for regulars."""
     end = s.weeks[-1][-1]
     for pl in s.players.values():
@@ -52,7 +61,7 @@ def comebacks(s):
                 continue
             there = set(pl.days)
             rate = sum(d in there for d in before) / len(before)
-            if rate >= RATE and st.mean(g[3] for g in pl.games[max(0, k - 10):k]) >= MINUTES:
+            if rate >= least and st.mean(g[3] for g in pl.games[max(0, k - 10):k]) >= MINUTES:
                 yield pl, k, rate
 
 
@@ -108,6 +117,36 @@ def rest():
     print(json.dumps(out))
 
 
+def low_rows(year):
+    """(player, days since the return, share of games before the absence, played?) for players under RATE."""
+    s, out = Season(year), []
+    end = s.weeks[-1][-1]
+    name = {id(pl): pid for pid, pl in s.players.items()}
+    for pl, k, rate in comebacks(s, 0.0):
+        if rate < RATE:
+            there, day = set(pl.days), pl.days[k]
+            out += [((year, name[id(pl)]), d - day, rate, d in there) for d in s.sched[pl.games[k][1]] if day < d <= end]
+    return out
+
+
+def low():
+    years = [y for y in range(2004, max(TUNE) + 1) if (data.CACHE / f"season_{y}.json").exists()]
+    with Pool(6) as pool:
+        rows = [r for part in pool.map(low_rows, years) for r in part]
+    said = lambda r, floor: min(.97, max(.02, PARAMS["returned"] * play_probability(r[1], 0, max(floor, r[2]))))
+    loss = lambda q, y: -math.log(q if y else 1 - q)
+    players = sorted({r[0] for r in rows})
+    gain = [st.mean(loss(said(r, 0), r[3]) - loss(said(r, RATE), r[3]) for r in rows if r[0] == p) for p in players]
+    half = 1.96 * st.stdev(gain) / math.sqrt(len(gain))
+    out = {"seasons": len(years), "players": len(players), "games": len(rows), "played": round(st.mean(r[3] for r in rows), 3),
+           "said": round(st.mean(said(r, 0) for r in rows), 3), "said_with_floor": round(st.mean(said(r, RATE) for r in rows), 3),
+           "log_loss_cut_per_player": {"mean": round(st.mean(gain), 4), "low": round(st.mean(gain) - half, 4), "high": round(st.mean(gain) + half, 4),
+                                       "players_better": sum(g > 0 for g in gain)}, "floor": RATE}
+    path = ROOT / "results" / "returns.json"
+    path.write_text(json.dumps({**json.loads(path.read_text()), "low_share": out}, indent=2) + "\n")
+    print(json.dumps(out))
+
+
 def chance(rows, share):
     """share=None is the old way: the curve for a player still out, asked the day before he returns."""
     if share is None:
@@ -137,8 +176,8 @@ def main():
     if now:
         out["this_season"] = report(now, share)
     saved = ROOT / "results" / "returns.json"
-    if saved.exists() and "rest" in (old := json.loads(saved.read_text())):
-        out["rest"] = old["rest"]
+    if saved.exists():
+        out.update({k: v for k, v in json.loads(saved.read_text()).items() if k in ("rest", "low_share")})
     saved.write_text(json.dumps(out, indent=2) + "\n")
     path = ROOT / "title_odds" / "params.json"
     params = json.loads(path.read_text())
@@ -148,4 +187,4 @@ def main():
 
 
 if __name__ == "__main__":
-    rest() if sys.argv[1:] == ["rest"] else main()
+    {"rest": rest, "low": low}.get("".join(sys.argv[1:]), main)()

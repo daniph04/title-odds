@@ -2,21 +2,25 @@
 import random
 from functools import lru_cache
 
-from .lineup import best_lineup
+from .lineup import best_lineup, expected_lineup
 from .model import PARAMS
 
 
-def weekly_means(forecast, roster, weeks):
-    """Expected points of a roster in each of those weeks, with the best lineup every day."""
+def weekly_means(forecast, roster, weeks, bench=True):
+    """Expected points of a roster in each of those weeks, with the best lineup every day among the players
+    who turn up (lineup.expected_lineup). bench=False is the old shortcut, the best lineup of expected points,
+    kept so research/lineups.py can compare the two."""
     season = forecast.season
-    table = [(pid, forecast.values(pid), season.players[pid].slots) for pid in roster]
+    table = [(pid, forecast.values(pid), forecast.chances(pid), season.players[pid].slots) for pid in roster]
     out = {}
     for w in weeks:
         total = 0.0
         for d in season.weeks[w]:
-            cands = [(pid, v[d], slots) for pid, v, slots in table if d in v]
-            if cands:
-                total += best_lineup(cands, season.rules.slots)[0]
+            if bench:
+                total += expected_lineup([(pid, v[d] / c[d], c[d], slots) for pid, v, c, slots in table if d in v and c[d] > 0], season.rules.slots)
+            else:
+                cands = [(pid, v[d], slots) for pid, v, _, slots in table if d in v]
+                total += best_lineup(cands, season.rules.slots)[0] if cands else 0.0
         out[w] = total
     return out
 

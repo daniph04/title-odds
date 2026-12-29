@@ -80,5 +80,20 @@
       "said_now": 0.813
     },
     "ship": false
+  },
+  "low_share": {
+    "seasons": 23,
+    "players": 81,
+    "games": 1878,
+    "played": 0.704,
+    "said": 0.586,
+    "said_with_floor": 0.641,
+    "log_loss_cut_per_player": {
+      "mean": 0.0154,
+      "low": -0.001,
+      "high": 0.0319,
+      "players_better": 60
+    },
+    "floor": 0.6
   }
 }

@@ -24,8 +24,8 @@ from pathlib import Path
 from . import context as cx
 from . import data, learned
 from .data import FIELDS
-from .league import DEFAULT_SCORING, ELIGIBLE, Season, fantasy_weeks
-from .model import PARAMS, Forecast, play_probability, points_per_game, rested
+from .league import DEFAULT_SCORING, ELIGIBLE, Season, fantasy_weeks, records, second_nights
+from .model import PARAMS, Forecast, back_chance, cleared, doubtful, play_probability, points_per_game, rested
 from .replay import Board, League
 
 OUT = Path(__file__).resolve().parent.parent / "docs" / "data" / "now.js"
@@ -86,7 +86,8 @@ def calendar(raw):
 
 
 def returns(raw, monday, day):
-    """{player id: first day he could be back}, only for dates still ahead."""
+    """{player id: first day he could be back}, for the players ESPN lists as out. A date that is today
+    still counts: he is out until somebody says otherwise."""
     out = {}
     for team in raw.get("injuries", []):
         for i in team.get("injuries", []):
@@ -94,8 +95,33 @@ def returns(raw, monday, day):
             back = (i.get("details") or {}).get("returnDate")
             if found and back and i.get("status") == "Out":
                 d = (dt.date.fromisoformat(back[:10]) - monday).days
-                if d > day:
+                if d >= day:
                     out[found.group(1)] = d
+    return out
+
+
+def listed(raw):
+    """({player ids on ESPN's injury list this morning}, {the ones listed day-to-day})"""
+    every, doubt = set(), set()
+    for team in raw.get("injuries", []):
+        for i in team.get("injuries", []):
+            found = re.search(r"/id/(\d+)", " ".join(x.get("href", "") for x in i["athlete"].get("links", [])))
+            if found:
+                every.add(found.group(1))
+                if i.get("status") == "Day-To-Day":
+                    doubt.add(found.group(1))
+    return every, doubt
+
+
+def tips(raw, shift, day, ahead=2):
+    """{team id: {day: when its game starts, in seconds}} for today and the next days, so the page knows
+    during the evening which of today's games are still to come."""
+    out = {}
+    for t in raw["settings"]["proTeams"]:
+        for games in t.get("proGamesByScoringPeriod", {}).values():
+            for g in games:
+                if t["id"] and day <= g["scoringPeriodId"] + shift <= day + ahead:
+                    out.setdefault(t["id"], {})[g["scoringPeriodId"] + shift] = g["date"] // 1000
     return out
 
 
@@ -116,21 +142,23 @@ def regular(games, prev, minutes=22):
     return bool(rows) and sum(rows) / len(rows) >= minutes
 
 
-def chance(p, d, day, rest=None):
+def chance(p, d, day, rest=None, days=()):
     """docs/engine.js's chance to play, so the points missing around a player agree with the page.
-    rest: now.js's secondNights, nbaRecord and nbaEnd, if known."""
+    rest: now.js's secondNights, nbaRecord and nbaEnd, if known. days: his team's games, for a player listed
+    day-to-day."""
     if p.get("back"):
         if d < p["back"]:
             return 0.0
         g, r = p["games"], p["rate"]
-        before = min(1, g / max(g, g / r - p["streak"])) if g and r else .85
-        return min(.97, max(.02, PARAMS.get("returned", 1) * play_probability(d - p["back"], 0, before)))
-    if p.get("chance"):
+        return back_chance(d - p["back"], min(1, g / max(g, g / r - p["streak"])) if g and r else .85, due=p["back"] <= day)
+    if p.get("chance") and not cleared(p):
         c, team = p["chance"][min(len(p["chance"]) - 1, (d - day) // 14)], p.get("team")
-        if rest is None or rest.get("nbaEnd") is None:
-            return c
-        return rested(c, d, (rest.get("secondNights") or {}).get(team, ()), (rest.get("nbaRecord") or {}).get(team), rest["nbaEnd"])
-    return play_probability(d - day, p["streak"], p["rate"])
+        if rest is not None and rest.get("nbaEnd") is not None:
+            c = rested(c, d, (rest.get("secondNights") or {}).get(team, ()), (rest.get("nbaRecord") or {}).get(team), rest["nbaEnd"],
+                       streak=p["streak"], rate=p["rate"])
+    else:
+        c = play_probability(d - day, 0 if cleared(p) else p["streak"], p["rate"])
+    return doubtful(c, sum(day <= x < d for x in days)) if p.get("doubt") else c
 
 
 def context(s, day, players, size, nba, abbrev, vs, c=PARAMS.get("context"), rest=None):
@@ -162,7 +190,7 @@ def context(s, day, players, size, nba, abbrev, vs, c=PARAMS.get("context"), res
         for d in nba[team_id[team]]:
             if d < day:
                 continue
-            now = sum(fp * (1 - (chance(p, d, day, rest) if p else cx.chance(d - day, streak, rate))) for p, fp, streak, rate in out)
+            now = sum(fp * (1 - (chance(p, d, day, rest, nba[team_id[team]]) if p else cx.chance(d - day, streak, rate))) for p, fp, streak, rate in out)
             v = round(k * (now - before), 1) + 0.0         # no -0.0
             if abs(v - last) >= .5 or (v == 0) != (last == 0):
                 steps.append([d, v])
@@ -170,26 +198,6 @@ def context(s, day, players, size, nba, abbrev, vs, c=PARAMS.get("context"), res
         if steps:
             mates[pid] = steps
     return matchup, mates
-
-
-def records(s, raw, day):
-    """{NBA team: [won, played]} before `day`, from the players' points."""
-    score = {}
-    for p in raw.values():
-        for g in p["games"]:
-            if s.day(g[0]) < day:
-                score[g[1], g[0]] = score.get((g[1], g[0]), 0) + g[5]
-    out = {}
-    for p in raw.values():
-        for g in p["games"]:
-            if (g[1], g[0]) in score and (g[2], g[0]) in score and g[4] > 0:
-                out.setdefault(g[1], {})[g[0]] = score[g[1], g[0]] > score[g[2], g[0]]
-    return {t: [sum(v.values()), len(v)] for t, v in out.items()}
-
-
-def second_nights(sched):
-    """{NBA team: days it also played the day before}"""
-    return {t: sorted(d for d in days if d - 1 in set(days)) for t, days in sched.items()}
 
 
 def check(s, raw, older, weeks, sched, day, model):
@@ -212,7 +220,7 @@ def check(s, raw, older, weeks, sched, day, model):
             for bucket, p in zip(row["days"], chance):
                 for d in bucket:
                     if d < day:
-                        q = rested(p, d, second.get(row["team"], ()), record.get(row["team"]), end)
+                        q = rested(p, d, second.get(row["team"], ()), record.get(row["team"]), end, streak=row["x"][5], rate=row["x"][6])
                         said, played, games = said + q, played + (d in there), games + 1
             if len(since) >= 3:
                 real = sum(g[4] for g in since) / len(since)
@@ -263,7 +271,8 @@ def sample(s, weeks, day, year, shift, abbrev, injured):
 def build(year=None, date=None):
     date = date or today()
     year = year or date.year + (date.month >= 8)
-    monday, shift, nba, abbrev, vs = calendar(data._get(GAME.format(year)))
+    espn = data._get(GAME.format(year))
+    monday, shift, nba, abbrev, vs = calendar(espn)
     day = (date - monday).days
     raw, prev, older = data.season(year, fresh=True), data.season(year - 1), data.season(year - 2)
     s = Season(year, raw=raw, prev=prev)
@@ -297,9 +306,15 @@ def build(year=None, date=None):
             mu, chance = better[pid]
             k = min(1.3, max(.75, mu / f.mean(pid)))
             players[pid].update(mean=[round(k * x, 3) for x in projected], chance=[round(c, 3) for c in chance])
-    for pid, d in returns(data._get(INJURIES), monday, day).items():
+    hurt = data._get(INJURIES)
+    for pid, d in returns(hurt, monday, day).items():
         if pid in players:
             players[pid]["back"] = d
+    every, doubt = listed(hurt)
+    for pid, p in players.items():
+        p["listed"] = pid in every
+        if pid in doubt:
+            p["doubt"] = True
     size = {pid: better[pid][0] if pid in better else f.mean(pid) for pid, p in players.items() if p["games"] >= 3}
     # For the rest the page takes off the chance to play: back-to-backs, the end of the regular season, records.
     rest = {"secondNights": second_nights(sched), "nbaEnd": max(d for v in nba.values() for d in v),
@@ -307,7 +322,7 @@ def build(year=None, date=None):
     matchup, mates = context(s, day, players, size, nba, abbrev, vs, rest=rest)
     for pid, steps in mates.items():
         players[pid]["mates"] = steps
-    return {"year": year, "season": f"{year - 1}-{year % 100:02d}", "date": date.isoformat(), "day": day, **rest,
+    return {"year": year, "season": f"{year - 1}-{year % 100:02d}", "date": date.isoformat(), "day": day, **rest, "tips": tips(espn, shift, day),
             "monday": monday.isoformat(), "shift": shift, "stats": list(STATS.values()), "params": PARAMS,
             "weeks": weeks, "nba": nba, "matchup": matchup, "abbrev": abbrev, "players": players, "within": model.get("within"),
             "learned_from": {"seasons": len(model["trained_on"]), "first": model["trained_on"][0], "rows": model["rows"]},

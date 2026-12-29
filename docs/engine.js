@@ -32,6 +32,36 @@
     return { total, used: used.filter(Boolean) };
   }
 
+  // Expected points of the day when the manager starts the best lineup among the players who turn up.
+  // cands: [{value: points if he plays, chance, kind: {unit, base}}], each independent of the others. A lineup
+  // is a number, how many players of each kind, and room(lineup) says whether they can all start. Putting
+  // expected points straight into bestLineup counts a doubtful star as a sure fraction of himself and leaves the
+  // man behind him on the bench for good; this is exact (research/lineups.py). Same as expected_lineup() in
+  // title_odds/lineup.py.
+  function expectedLineup(cands, room) {
+    const c = cands.filter((x) => x.value > 0 && x.chance > 0).sort((a, b) => b.value - a.value);
+    // One more of his kind, or -1 when his kind already fills every slot it can.
+    const more = (lineup, k) => (Math.floor(lineup / k.unit) % k.base === k.base - 1 ? -1 : lineup + k.unit);
+    let all = 0, total = 0;
+    for (const x of c) { if (all >= 0) all = more(all, x.kind); total += x.value * x.chance; }
+    if (all >= 0 && room(all)) return total;                    // everybody fits: no bench to count
+    let states = new Map([[0, 1]]);
+    total = 0;
+    for (const x of c) {
+      const after = new Map(), put = (k, v) => after.set(k, (after.get(k) || 0) + v);
+      for (const [lineup, chance] of states) {
+        const next = more(lineup, x.kind);
+        if (next >= 0 && room(next)) {
+          total += x.value * x.chance * chance;
+          put(next, chance * x.chance);
+          if (x.chance < 1) put(lineup, chance * (1 - x.chance));
+        } else put(lineup, chance);
+      }
+      states = after;
+    }
+    return total;
+  }
+
   function random(seed) {                       // mulberry32
     let a = seed >>> 0;
     return () => {
@@ -99,6 +129,11 @@
       this.slots = {};
       for (const p in demo.eligible) this.slots[p] = new Set(demo.eligible[p]);
       this.memo = {};
+      this.odds = {};
+      this.kinds = new Map();                                   // "0,5,11" -> its place in a count of players
+      this.unit = {};
+      this.next = 1;
+      this.fits = new Map();
       this.playoffDays = new Set(demo.playoffWeeks.flatMap((w) => demo.weeks[w]));
       const { roundWeeks } = demo.rules, pw = demo.playoffWeeks.map((w) => w - demo.cut);
       this.rounds = demo.rounds ? demo.rounds.map((r) => r.map((w) => w - demo.cut)) : [pw.slice(0, roundWeeks), pw.slice(roundWeeks)];
@@ -110,29 +145,50 @@
     player(pid) { return this.d.players[pid]; }
     slotsOf(pid) { const p = this.player(pid); return p.slots || this.slots[p.pos] || this.slots.F; }
     chance(pid, day) {
-      const p = this.player(pid);
+      const p = this.player(pid), P = this.d.params;
       if (p.back) {
         if (day < p.back) return 0;                             // on the injury list with a return date
         // From that date he is a player who just came back, not one still out: they play almost like healthy
-        // players (research/returns.py). The share he played before this absence, not counting it.
-        const before = p.games && p.rate ? Math.min(1, p.games / Math.max(p.games, p.games / p.rate - p.streak)) : 0.85;
-        return Math.min(0.97, Math.max(0.02, (this.d.params.returned || 1) * playProbability(day - p.back, 0, before, this.d.params)));
+        // players (research/returns.py). The share he played before this absence, not counting it. But the date
+        // itself often slips, unless it is today, and less so as the days go by (research/dates.py).
+        // Never below the lowest share the study saw: the few under it played more than that, not less.
+        const before = Math.max(P.returned_from || 0, p.games && p.rate ? Math.min(1, p.games / Math.max(p.games, p.games / p.rate - p.streak)) : 0.85);
+        const ahead = day - p.back, s = P.return_slip, slip = s ? 1 - (p.back <= this.first ? s.today : s.slip) * Math.exp(-ahead / s.tau) : 1;
+        return Math.min(0.97, Math.max(0.02, (P.returned || 1) * playProbability(ahead, 0, before, P) * slip));
       }
       const ahead = Math.max(0, day - this.first);
-      if (p.chance) return this.rested(p.chance[Math.min(p.chance.length - 1, Math.floor(ahead / 14))], p.team, day);      // learned, by fortnight
-      return playProbability(ahead, p.streak, p.rate, this.d.params);
+      // A regular who missed his last game or two and is not on ESPN's injury list: rested, not hurt.
+      const fine = p.regular && p.listed === false && (p.streak === 1 || p.streak === 2);
+      const c = p.chance && !fine ? this.rested(p.chance[Math.min(p.chance.length - 1, Math.floor(ahead / 14))], p, day)       // learned, by fortnight
+        : playProbability(ahead, fine ? 0 : p.streak, p.rate, P);
+      if (!p.doubt || !P.day_to_day) return c;
+      // Listed day-to-day: his next two games are closer to a coin toss, whoever he is (research/dates.py).
+      const game = (this.d.nba[p.team] || []).filter((d) => d >= this.first && d < day).length;
+      return game < P.day_to_day.length ? Math.min(c, P.day_to_day[game]) : c;
     }
 
-    // The learned chance, moved for rest (research/availability.py, checked on 2023-24 by research/holdout.py):
-    // a little for every game, more on the second night of a back-to-back, and much more in the last five weeks
-    // of the season for a team that is losing. Same as rested() in title_odds/model.py.
-    rested(c, team, day) {
+    // The learned chance, moved for what it gets wrong (research/availability.py and research/rest.py): a little
+    // for every game, more on the second night of a back-to-back, and the end of the regular season, when losing
+    // teams rest their players and the others play more than it says. That one grows over the last ten weeks and
+    // slides with the team's record, so one win or one loss never flips it. A regular who has missed just his
+    // last game or two also plays more than it says. Same as rested() in title_odds/model.py.
+    rested(c, p, day) {
       const r = this.d.params.rest;
       if (!r || this.d.nbaEnd == null || !(c > 0 && c < 1)) return c;       // a league from before this change
       let x = Math.log(c / (1 - c)) + r.every_game;
-      if (this.d.secondNights && (this.d.secondNights[team] || []).includes(day)) x += r.second_night;
-      const w = this.d.nbaRecord && this.d.nbaRecord[team];
-      if (w && w[1] >= r.games && w[0] / w[1] < r.losing && this.d.nbaEnd != null && day > this.d.nbaEnd - r.late_days) x += r.late_losing;
+      if (this.d.secondNights && (this.d.secondNights[p.team] || []).includes(day)) x += r.second_night;
+      const w = this.d.nbaRecord && this.d.nbaRecord[p.team];
+      if (r.losing_width == null) {                                         // a league saved with the older sizes
+        if (w && w[1] >= r.games && w[0] / w[1] < r.losing && day > this.d.nbaEnd - r.late_days) x += r.late_losing;
+        return 1 / (1 + Math.exp(-x));
+      }
+      const late = Math.min(1, Math.max(0, (day - this.d.nbaEnd + r.late_days) / (r.late_days - r.late_full)));
+      if (late) {
+        const [won, played] = w || [0, 0], share = (won + r.record_prior / 2) / (played + r.record_prior);
+        const losing = 1 / (1 + Math.exp((share - r.losing) / r.losing_width));
+        x += late * (r.late_losing * losing + r.late_other * (1 - losing));
+      }
+      if (p.streak === 1 || p.streak === 2) x += r.missed * Math.min(1, Math.max(0, (p.rate - r.missed_from) / (r.missed_to - r.missed_from)));
       return 1 / (1 + Math.exp(-x));
     }
 
@@ -160,11 +216,115 @@
     // Expected points for every game left on his team's schedule: {day: points}
     values(pid) {
       if (!this.memo[pid]) {
-        const p = this.player(pid), v = {};
-        for (const day of this.d.nba[p.team] || []) if (day >= this.from) v[day] = p.mean * this.lift(pid, day) * this.chance(pid, day);
+        const p = this.player(pid), v = {}, c = {};
+        for (const day of this.d.nba[p.team] || []) if (day >= this.from) { c[day] = this.chance(pid, day); v[day] = p.mean * this.lift(pid, day) * c[day]; }
         this.memo[pid] = v;
+        this.odds[pid] = c;
       }
       return this.memo[pid];
+    }
+
+    // Players are told apart only by the slots they can fill. A lineup is then a number: how many of each kind,
+    // each kind with as many digits as it has slots to fill. null: he fits nowhere.
+    kind(pid) {
+      if (this.unit[pid] === undefined) {
+        const mine = this.slotsOf(pid), slots = this.d.rules.slots, key = slots.filter((s, i) => slots.indexOf(s) === i && mine.has(s)).join();
+        if (key && !this.kinds.has(key)) {
+          const base = slots.filter((s) => mine.has(s)).length + 1;
+          this.kinds.set(key, { unit: this.next, base, slots: mine });
+          this.next *= base;
+          if (this.next > Number.MAX_SAFE_INTEGER) this.plain = true;       // too many kinds to count: the short way
+        }
+        this.unit[pid] = this.kinds.get(key) || null;
+      }
+      return this.unit[pid];
+    }
+    room(lineup) {
+      let ok = this.fits.get(lineup);
+      if (ok === undefined) {
+        const c = [];
+        for (const k of this.kinds.values()) for (let n = Math.floor(lineup / k.unit) % k.base; n > 0; n--) c.push({ value: 1, slots: k.slots });
+        ok = bestLineup(c, this.d.rules.slots).used.length === c.length;
+        this.fits.set(lineup, ok);
+      }
+      return ok;
+    }
+
+    // Expected points of these players on one day, with the best lineup among the ones who play.
+    dayPoints(roster, day) {
+      const c = [];
+      for (const pid of roster) {
+        const v = this.values(pid)[day], kind = v > 0 ? this.kind(pid) : null;
+        if (kind) c.push({ value: v / this.odds[pid][day], chance: this.odds[pid][day], kind });
+      }
+      if (this.plain) return bestLineup(c.map((x) => ({ value: x.value * x.chance, slots: x.kind.slots })), this.d.rules.slots).total;
+      return c.length ? expectedLineup(c, (n) => this.room(n)) : 0;
+    }
+
+    // Who could go on `day`, cheapest first: [{day, pid, cost}]. cost: the points the team loses from then on.
+    // away(pid): the first day he takes up a place.
+    leaving(roster, day, away) {
+      const last = this.d.weeks.at(-1).at(-1), out = [];
+      for (const pid of roster) {
+        if (away(pid) > day) continue;                                      // still on the injured list: no place to free
+        const rest = roster.filter((x) => x !== pid);
+        let cost = 0;
+        for (const d of this.d.nba[this.player(pid).team] || []) if (d >= day && d <= last) cost += this.dayPoints(roster, d) - this.dayPoints(rest, d);
+        out.push({ day, pid, cost });
+      }
+      return out.sort((x, y) => x.cost - y.cost);
+    }
+
+    // A player in an injured-reserve place does not count against the roster limit, until he is back. From that
+    // day somebody has to go, and the manager lets go whoever costs him fewest points from then on. Without this
+    // a team with an injured star would be counted with one player more than it can ever have. A player in that
+    // place with no date could be back any day, so he counts from today. force: who goes first, instead.
+    // [{day, pid, cost}]
+    drops(roster, force = null) {
+      const size = this.d.rules.rosterSize;
+      if (!size || roster.length <= size) return [];
+      const key = roster.join() + "|" + force;
+      if (this.cuts && this.cuts.key === key) return this.cuts.out;
+      const held = roster.filter((pid) => this.player(pid).ir).slice(0, this.d.rules.reserve || 0);
+      const back = (pid) => (held.includes(pid) ? Math.max(this.from, this.player(pid).back || 0) : this.from);
+      const moments = [];
+      let active = roster.length - held.length;
+      for (; active > size; active--) moments.push(this.from);              // over the limit already
+      for (const day of held.map(back).sort((a, b) => a - b)) if (++active > size) { moments.push(day); active--; }
+      const out = [];
+      let now = roster.slice(), first = [];
+      moments.forEach((day, k) => {
+        const could = this.leaving(now, day, back);
+        if (!k) first = could;
+        const best = (!k && could.find((c) => c.pid === force)) || could[0];
+        if (!best) return;
+        out.push(best);
+        now = now.filter((x) => x !== best.pid);
+      });
+      this.cuts = { key, out, first };
+      return out;
+    }
+
+    weeklyMeans(roster, force = null) {
+      const cuts = this.drops(roster, force);
+      return this.left.map((w) => this.d.weeks[w].reduce((sum, day) =>
+        sum + this.dayPoints(cuts.length ? roster.filter((pid) => !cuts.some((c) => c.pid === pid && day >= c.day)) : roster, day), 0));
+    }
+
+    // The place you have to free: the few players who would cost you fewest points, and your title odds with
+    // each of them gone. Fewest points is not always best for the title, because the playoffs weigh more.
+    // null when no place is needed. {day, hurt, options: [{pid, cost, title}]}, the one the forecast counts on first.
+    places(league, rosters, means, me, n = 2000, few = 4) {
+      const cuts = this.drops(rosters[me]);
+      if (!cuts.length) return null;
+      const day = cuts[0].day, first = this.cuts.first;
+      const hurt = rosters[me].find((pid) => this.player(pid).ir && Math.max(this.from, this.player(pid).back || 0) === day) ?? null;
+      const options = first.slice(0, few).map((c) => {
+        const m = means.slice();
+        m[me] = this.weeklyMeans(rosters[me], c.pid);
+        return { pid: c.pid, cost: c.cost, title: this.titleOdds(league, m, n)[me].title };
+      });
+      return { day, hurt, options };
     }
 
     playoff(pid) {
@@ -174,21 +334,10 @@
                chance: days.length ? days.reduce((s, d) => s + this.chance(pid, d), 0) / days.length : 0 };
     }
 
-    weeklyMeans(roster) {
-      return this.left.map((w) => this.d.weeks[w].reduce((sum, day) => {
-        const c = [];
-        for (const pid of roster) {
-          const v = this.values(pid)[day];
-          if (v !== undefined) c.push({ pid, value: v, slots: this.slotsOf(pid) });
-        }
-        return sum + bestLineup(c, this.d.rules.slots).total;
-      }, 0));
-    }
-
     pickupGains(roster, drop, candidates) {
       if (!roster.includes(drop)) throw new Error("Choose a player on your roster.");
       const days = this.d.weeks[this.d.cut].filter((d) => d >= this.from), base = roster.filter((p) => p !== drop);
-      const score = (r, day) => bestLineup(r.map((pid) => ({ pid, value: this.values(pid)[day] || 0, slots: this.slotsOf(pid) })), this.d.rules.slots).total;
+      const score = (r, day) => this.dayPoints(r, day);
       const fixed = days.map((d) => score(base, d)), gains = {};
       for (const pid of [drop, ...candidates]) {
         if (base.includes(pid)) throw new Error("A candidate cannot already occupy another roster spot.");
@@ -367,7 +516,7 @@
     }
   }
 
-  const api = { Engine, bestLineup, playProbability, planSlot };
+  const api = { Engine, bestLineup, expectedLineup, playProbability, planSlot };
   if (typeof module !== "undefined") module.exports = api;
   else root.TitleOdds = api;
 })(typeof window === "undefined" ? globalThis : window);

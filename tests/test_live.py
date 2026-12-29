@@ -9,7 +9,7 @@ from pathlib import Path
 
 from title_odds import live
 from title_odds.league import DEFAULT_SCORING
-from title_odds.model import points_per_game, rested
+from title_odds.model import PARAMS, back_chance, late_shift, play_probability, points_per_game, rested
 
 ROOT = Path(__file__).resolve().parent.parent
 NODE = """
@@ -44,6 +44,31 @@ out.problems = {
   started: fails(() => play((l) => { l.status.currentMatchupPeriod = 6; })), undrafted: fails(() => play((l) => { l.teams[0].roster.entries = []; })),
 };
 out.missing = play((l) => l.settings.scoringSettings.scoringItems.push({ statId: 9, points: -1 })).D.missing;
+// Tonight: teams 1 and 3 play on day 16, one game starts at second 1000 and the other at 5000.
+out.tips = [0, 3000, 6000].map((at) => {
+  const D = X.convert(X.parsePaste(JSON.stringify(league)), { ...now, tips: { 1: { 16: 1000 }, 3: { 16: 5000 } } }, at * 1000);
+  return [D.from, D.nba.T1[0], D.nba.T3[0], D.leagues[0].played[0]];
+});
+// An eleventh player in the injured place of a team with ten healthy ones.
+const hurt = (id) => ({ playerId: id, lineupSlotId: 13, playerPoolEntry: { player: { fullName: "Player " + id, defaultPositionId: 2, proTeamId: 2, eligibleSlots: [1, 11, 12, 13], injuryStatus: "OUT" } } });
+const sum = (v) => v.reduce((s, x) => s + x, 0);
+out.reserve = [81, 82].map((id) => {
+  const c = play((l) => l.teams[1].roster.entries.push(hurt(id))), R = c.L.rosters[1], cuts = c.E.drops(R), mine = c.E.weeklyMeans(R);
+  const without = c.E.weeklyMeans(R.filter((p) => p !== String(id)));
+  const means = c.L.rosters.map((r) => c.E.weeklyMeans(r)), places = c.E.places(c.L, c.L.rosters, means, 1, 300);
+  const forced = sum(c.E.weeklyMeans(R, places.options[1].pid)), odds = c.E.titleOdds(c.L, means, 300)[1].title;
+  c.D.rules.rosterSize = 0;
+  return { places, forced, odds, none: a.E.places(a.L, a.L.rosters, a.L.rosters.map((r) => a.E.weeklyMeans(r)), 1, 300),
+    rules: [c.D.rules.reserve, R.length], ir: c.D.players[id].ir, cuts, mine, without, free: sum(new Engine(c.D).weeklyMeans(R)), ten: a.E.weeklyMeans(a.L.rosters[1]), from: c.D.from, on: R.includes(cuts[0].pid) };
+});
+out.size = a.D.rules.rosterSize;
+const d = play((l) => { l.teams[0].roster.entries[5].playerPoolEntry.player.injuryStatus = "DAY_TO_DAY"; });
+out.doubt = [16, 18, 20].map((day) => [d.E.chance("6", day), a.E.chance("6", day)]);
+const h = play((l) => { l.teams[0].roster.entries[7].playerPoolEntry.player.injuryStatus = "OUT"; });
+out.cleared = [16, 30].map((day) => [a.E.chance("8", day), h.E.chance("8", day)]);
+// Out, and the date ESPN gives for his return is today.
+const due = X.convert(X.parsePaste(JSON.stringify(league)), { ...now, players: { ...now.players, 2: { ...now.players[2], back: 16 } } });
+out.due = new Engine(due).chance("2", 16);
 console.log(JSON.stringify(out));
 """
 
@@ -57,9 +82,12 @@ def fake():
                         "average": [rng.uniform(0, 12) for _ in live.STATS], "games": 8, "streak": 0, "rate": .9} for i in range(1, 81)}
     players["2"].update(back=50, streak=4)
     players["7"].update(back=26, streak=4, regular=True)
+    players["8"].update(streak=1, regular=True)                 # missed his team's last game; ESPN does not list him
     players["1"]["recent"] = list(players["1"]["average"])
     players["3"]["mates"] = [[20, 4.0], [30, -2.0]]
     players["5"].update(chance=[.9, .8, .7], team="T2")         # on team T2: a second night on day 30, losing, season ends on day 60
+    for i, back in ((81, 30), (82, None)):                      # nobody's yet: the tests put them in an injured place
+        players[str(i)] = {**players["9"], "name": f"Player {i}", "streak": 12, **({"back": back} if back else {})}
     now = {"year": 2030, "season": "2029-30", "date": "2029-11-07", "day": 16, "monday": "2029-10-22", "shift": -1, "stats": list(live.STATS.values()),
            "params": live.PARAMS, "weeks": weeks, "nba": {str(t): [d for d in range(56) if (d + t) % 2] for t in range(1, 5)},
            "abbrev": {str(t): f"T{t}" for t in range(1, 5)}, "players": players,
@@ -116,10 +144,14 @@ class RealLeague(unittest.TestCase):
 
     def test_return_dates(self):
         self.assertEqual(self.out["four"]["hurt"], 0)
-        self.assertGreater(self.out["four"]["later"], 0)
-        # Back on his return date, he plays like someone who just came back, not like someone still out.
-        self.assertGreater(self.out["four"]["back"], .75)
-        self.assertGreaterEqual(self.out["four"]["back"], self.out["four"]["later"])
+        # On his return date he is a player who just came back (not one still out), less the chance that the
+        # date slips. Ten days on, most of that doubt is gone.
+        p = self.now["players"]["2"]
+        before = min(1, p["games"] / max(p["games"], p["games"] / p["rate"] - p["streak"]))
+        self.assertAlmostEqual(self.out["four"]["back"], back_chance(0, before), places=9)
+        self.assertAlmostEqual(self.out["four"]["later"], back_chance(10, before), places=9)
+        self.assertGreater(self.out["four"]["later"], self.out["four"]["back"])
+        self.assertLess(self.out["four"]["back"], .75 * PARAMS["returned"])
 
     def test_chance_is_the_same_in_python(self):
         for d, (two, five) in zip([16, 30, 49, 50, 51, 70, 200], self.out["four"]["chances"]):
@@ -127,17 +159,68 @@ class RealLeague(unittest.TestCase):
             self.assertAlmostEqual(five, live.chance(self.now["players"]["5"], d, 16, self.now), places=9)
 
     def test_rest(self):
-        # Learned chance .9 on day 16: only the small shift for every game. Day 30: a second night, and the last
-        # five weeks for a team that has won 3 of 12. Without the rest sizes nothing moves.
+        # Learned chance .9, .8, .7 by fortnight, on a team that has won 3 of 12 with the season ending on day 60.
+        # Every game: the small shift, and the end of the season, which grows from day -10 to day 53.
+        # Day 30 is also a second night. Without the rest sizes nothing moves.
         chances = dict(zip([16, 30, 49, 50, 51, 70, 200], (five for _, five in self.out["four"]["chances"])))
         r = live.PARAMS["rest"]
         logit = lambda c: math.log(c / (1 - c))
-        self.assertAlmostEqual(logit(chances[16]), logit(.9) + r["every_game"], places=9)
-        self.assertAlmostEqual(logit(chances[30]), logit(.8) + r["every_game"] + r["second_night"] + r["late_losing"], places=9)
-        self.assertAlmostEqual(logit(chances[49]), logit(.7) + r["every_game"] + r["late_losing"], places=9)
+        late = lambda d: min(1, (d + 10) / 63) * late_shift([3, 12])
+        self.assertAlmostEqual(logit(chances[16]), logit(.9) + r["every_game"] + late(16), places=9)
+        self.assertAlmostEqual(logit(chances[30]), logit(.8) + r["every_game"] + r["second_night"] + late(30), places=9)
+        self.assertAlmostEqual(logit(chances[49]), logit(.7) + r["every_game"] + late(49), places=9)
+        self.assertAlmostEqual(logit(chances[200]), logit(.7) + r["every_game"] + late_shift([3, 12]), places=9)
         self.assertEqual(rested(.9, 30, [30], [3, 12], 60, None), .9)
-        self.assertEqual(rested(.9, 30, [], [6, 12], 60), rested(.9, 31, [], [6, 12], 60))      # 50% is not losing
-        self.assertEqual(rested(.9, 30, [], [3, 9], 60), rested(.9, 30, [], None, 60))          # too few games to tell
+
+    def test_tonight(self):
+        # Before the first game, between the two, and after both have started: day 16 counts for the team that
+        # has not started yet, and the points already scored today are in.
+        self.assertEqual(self.out["tips"], [[16, 16, 16, 150], [16, 18, 16, 150], [17, 18, 18, 150]])
+
+    def test_injured_place(self):
+        self.assertEqual(self.out["size"], 10)
+        dated, open_ = self.out["reserve"]
+        for case, day in ((dated, 30), (open_, dated["from"])):
+            # One place too many from the day he can be back: somebody goes, whoever costs least.
+            self.assertEqual((case["rules"], case["ir"], len(case["cuts"]), case["cuts"][0]["day"], case["on"]), ([1, 11], True, 1, day, True))
+            self.assertLessEqual(sum(case["mine"]), case["free"] + 1e-9)               # never more than with eleven players
+            self.assertGreaterEqual(sum(case["mine"]), sum(case["without"]) - 1e-9)    # he could always let the injured one go
+            self.assertLess(sum(case["mine"]), case["free"])
+        self.assertAlmostEqual(dated["mine"][0], dated["ten"][0])                      # this week nothing changes: he is out
+
+    def test_who_to_let_go(self):
+        for i, case in enumerate(self.out["reserve"]):
+            places = case["places"]
+            self.assertIsNone(case["none"])                                            # ten players, ten places
+            self.assertEqual((places["hurt"], places["day"]), (str(81 + i), case["cuts"][0]["day"]))
+            costs = [o["cost"] for o in places["options"]]
+            self.assertEqual((len(costs), costs), (4, sorted(costs)))
+            self.assertEqual(places["options"][0]["pid"], case["cuts"][0]["pid"])      # the one the forecast counts on
+            self.assertEqual(places["options"][0]["title"], case["odds"])              # and with him gone, the forecast itself
+            self.assertLessEqual(case["forced"], sum(case["mine"]) + 1e-9)             # any other choice costs points
+
+    def test_rested_is_not_hurt(self):
+        # A regular who missed one game. Not on ESPN's list: he plays like anybody healthy. On it: the old doubt.
+        p = self.now["players"]["8"]
+        for (fine, hurt), ahead in zip(self.out["cleared"], (0, 14)):
+            self.assertEqual(fine, play_probability(ahead, 0, p["rate"]))
+            self.assertEqual(hurt, play_probability(ahead, 1, p["rate"]))
+            self.assertEqual(fine, live.chance({**p, "listed": False}, 16 + ahead, 16))
+            self.assertEqual(hurt, live.chance({**p, "listed": True}, 16 + ahead, 16))
+        self.assertGreater(self.out["cleared"][0][0], self.out["cleared"][0][1] + .2)
+
+    def test_due_back_today(self):
+        p = {**self.now["players"]["2"], "back": 16}
+        self.assertAlmostEqual(self.out["due"], live.chance(p, 16, 16), places=9)
+        self.assertGreater(self.out["due"], self.out["four"]["back"] + .2)      # much likelier than a date still ahead
+
+    def test_day_to_day(self):
+        first, second = PARAMS["day_to_day"]
+        (a, was), (b, _), (c, same) = self.out["doubt"]
+        self.assertEqual((a, b, c), (first, second, same))
+        self.assertGreater(was, first)
+        p, days = {**self.now["players"]["6"], "doubt": True}, self.now["nba"]["3"]
+        self.assertEqual([live.chance(p, d, 16, None, days) for d in (16, 18, 20)], [a, b, c])
 
     def test_opponent_and_teammates(self):
         # Player 3 is on team 4. Day 19: +1% for the opponent, no teammates yet; then +4%, then -2%.
