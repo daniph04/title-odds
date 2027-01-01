@@ -25,7 +25,7 @@ from . import context as cx
 from . import data, learned
 from .data import FIELDS
 from .league import DEFAULT_SCORING, ELIGIBLE, Season, fantasy_weeks, records, second_nights
-from .model import PARAMS, Forecast, back_chance, cleared, doubtful, play_probability, points_per_game, rested
+from .model import PARAMS, Forecast, back_chance, cleared, doubtful, play_probability, points_per_game, rested, resting
 from .replay import Board, League
 
 OUT = Path(__file__).resolve().parent.parent / "docs" / "data" / "now.js"
@@ -113,6 +113,17 @@ def listed(raw):
     return every, doubt
 
 
+def nights_off(raw):
+    """{player ids ESPN lists for rest, not for an injury}"""
+    out = set()
+    for team in raw.get("injuries", []):
+        for i in team.get("injuries", []):
+            found = re.search(r"/id/(\d+)", " ".join(x.get("href", "") for x in i["athlete"].get("links", [])))
+            if found and (i.get("details") or {}).get("type") == "Rest":
+                out.add(found.group(1))
+    return out
+
+
 def tips(raw, shift, day, ahead=2):
     """{team id: {day: when its game starts, in seconds}} for today and the next days, so the page knows
     during the evening which of today's games are still to come."""
@@ -146,9 +157,9 @@ def chance(p, d, day, rest=None, days=()):
     """docs/engine.js's chance to play, so the points missing around a player agree with the page.
     rest: now.js's secondNights, nbaRecord and nbaEnd, if known. days: his team's games, for a player listed
     day-to-day."""
-    if p.get("back"):
-        if d < p["back"]:
-            return 0.0
+    if p.get("back") and d < p["back"]:
+        return 0.0
+    if p.get("back") and not resting(p):
         g, r = p["games"], p["rate"]
         return back_chance(d - p["back"], min(1, g / max(g, g / r - p["streak"])) if g and r else .85, due=p["back"] <= day)
     if p.get("chance") and not cleared(p):
@@ -158,7 +169,8 @@ def chance(p, d, day, rest=None, days=()):
                        streak=p["streak"], rate=p["rate"])
     else:
         c = play_probability(d - day, 0 if cleared(p) else p["streak"], p["rate"])
-    return doubtful(c, sum(day <= x < d for x in days)) if p.get("doubt") else c
+    # Back from a night off, ESPN still calls him day-to-day for a day. Before it, the tag means he may sit.
+    return doubtful(c, sum(day <= x < d for x in days)) if p.get("doubt") and not (resting(p) and p["streak"]) else c
 
 
 def context(s, day, players, size, nba, abbrev, vs, c=PARAMS.get("context"), rest=None):
@@ -310,11 +322,13 @@ def build(year=None, date=None):
     for pid, d in returns(hurt, monday, day).items():
         if pid in players:
             players[pid]["back"] = d
-    every, doubt = listed(hurt)
+    (every, doubt), off = listed(hurt), nights_off(hurt)
     for pid, p in players.items():
         p["listed"] = pid in every
         if pid in doubt:
             p["doubt"] = True
+        if pid in off:
+            p["resting"] = True
     size = {pid: better[pid][0] if pid in better else f.mean(pid) for pid, p in players.items() if p["games"] >= 3}
     # For the rest the page takes off the chance to play: back-to-backs, the end of the regular season, records.
     rest = {"secondNights": second_nights(sched), "nbaEnd": max(d for v in nba.values() for d in v),

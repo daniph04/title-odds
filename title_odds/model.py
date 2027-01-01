@@ -111,10 +111,18 @@ def doubtful(c, game, p=PARAMS):
     return min(c, cap[game]) if cap and game < len(cap) else c
 
 
+def resting(player):
+    """ESPN lists him, but for rest: a night off, not an injury. From the date it gives he plays like anybody
+    healthy (research/dates.py). Not if he has already missed three or more: that is no night off.
+    player: a row of now.js."""
+    return bool(player.get("resting")) and player.get("streak", 0) <= 2
+
+
 def cleared(player):
-    """A regular who missed his team's last game or two and is not on ESPN's injury list: rested, not hurt.
-    He plays the next one like anybody healthy (research/dates.py). player: a row of now.js."""
-    return bool(player.get("regular")) and player.get("listed") is False and player.get("streak") in (1, 2)
+    """He missed his team's last game or two, and it was rest: a regular who is not on ESPN's injury list, or
+    anybody ESPN lists as resting. He plays the next one like anybody healthy (research/dates.py)."""
+    rest = resting(player) or bool(player.get("regular")) and player.get("listed") is False
+    return rest and player.get("streak") in (1, 2)
 
 
 class Forecast:

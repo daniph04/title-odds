@@ -87,7 +87,7 @@
       const id = ((i.athlete.links || []).map((x) => (x.href || "").match(/\/id\/(\d+)/)).find(Boolean) || [])[1], d = i.details || {};
       if (!id) continue;
       const back = i.status === "Out" && d.returnDate ? Math.round((Date.parse(d.returnDate.slice(0, 10)) - monday) / 864e5) : 0;
-      out[id] = { status: i.status, what: [d.side, d.type].filter((x) => x && x !== "Not Specified").join(" ").toLowerCase(), back: back >= now.day ? back : 0, updated: i.date };
+      out[id] = { status: i.status, what: [d.side, d.type].filter((x) => x && x !== "Not Specified").join(" ").toLowerCase(), back: back >= now.day ? back : 0, resting: d.type === "Rest", updated: i.date };
     }
     return out;
   }
@@ -171,6 +171,7 @@
         games: n ? n.games : 0, rate: n ? n.rate : 0, streak: n ? n.streak : 99 };
       if (n && n.chance) players[pid].chance = n.chance;
       if (n && n.back) players[pid].back = n.back;
+      if (n && n.resting) players[pid].resting = true;
       if (n && n.mates) players[pid].mates = n.mates;
       if (n && n.regular) players[pid].regular = true;
       if (n && n.recent) players[pid].recent = value(n.recent);
@@ -192,7 +193,7 @@
       players[pid] = { id: pid, name: n.name, pos: n.pos || "F", team: n.team,
         slots: new Set(n.slots.map(String)), mean: value(n.mean), average: value(n.average),
         games: n.games, rate: n.rate, streak: n.streak };
-      for (const key of ["chance", "back", "mates", "regular", "doubt", "listed"]) if (n[key] !== undefined) players[pid][key] = n[key];
+      for (const key of ["chance", "back", "mates", "regular", "doubt", "listed", "resting"]) if (n[key] !== undefined) players[pid][key] = n[key];
       if (n.recent) players[pid].recent = value(n.recent);
       freeAgents.push(pid);
     }

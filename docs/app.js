@@ -53,10 +53,10 @@
     if (!hurt || !D) return false;
     let changed = false;
     for (const pid in D.players) {
-      const p = D.players[pid], h = hurt[pid], back = h && h.back ? h.back : undefined, doubt = !!h && h.status === "Day-To-Day";
+      const p = D.players[pid], h = hurt[pid], back = h && h.back ? h.back : undefined, doubt = !!h && h.status === "Day-To-Day", resting = !!h && h.resting;
       p.hurt = h || null;
       if (p.back !== back) { changed = true; if (back) p.back = back; else delete p.back; }
-      if (!!p.doubt !== doubt || p.listed !== !!h) { changed = true; p.doubt = doubt; p.listed = !!h; }
+      if (!!p.doubt !== doubt || p.listed !== !!h || !!p.resting !== resting) { changed = true; Object.assign(p, { doubt, listed: !!h, resting }); }
     }
     return changed;
   }
@@ -468,7 +468,7 @@
     const calMax = Math.ceil(Math.max(...["full", "pace"].flatMap((k) => t.calibration[k]).flatMap((x) => [x.said, x.won])) * 10) / 10;
     const trade = (label, k, on) => ({ name: label, value: won(k), text: pct1(won(k)), color: on ? ACCENT : MUTE, on,
       tip: [[pts(tr[k].title.mean) + " points", "change in title odds"], [`${pts(tr[k].title.low)} to ${pts(tr[k].title.high)}`, "95% range"], [`${tr[k].title.seasons_up} of ${n}`, "seasons better off"], [pts(tr[k].their_title.mean) + " points", "for the other team"]] });
-    const hits = [["full", "This model"], ["learned", "Without opponents and teammates"], ["model", "The formula alone"], ["average", "Season averages, all healthy"], ["pace", "Scoring pace"], ["standings", "The standings"], ["equal", "Blind pick"]];
+    const hits = [["full", "This model"], ["learned", "Without opponents, teammates and rest"], ["model", "The formula alone"], ["average", "Season averages, all healthy"], ["pace", "Scoring pace"], ["standings", "The standings"], ["equal", "Blind pick"]];
     const list = (items, ordered) => el(ordered ? "ol" : "ul", { class: ordered ? "steps" : "limits" }, items.map((x) => el("li", {}, bold(x))));
     const miss = NOW && NOW.check ? NOW.check.mondays : [];
     $("how").replaceChildren(...[
@@ -513,10 +513,11 @@
       el("h2", {}, "What it does not know"),
       card("Read this before you blame it", null, null, list([
         `**The real sample is ${n} seasons.** The ${num(t.leagues)} leagues share the same players, so every range here counts a season once.`,
-        "**Only the first version had a clean exam.** The learning step, the opponents and the teammates came later and were graded on the same seasons. This season is the clean test, and it is graded here every morning.",
-        `**Trades helped less lately.** On 2024-25 and 2025-26, its best trades added ${pts(B.tuning_trades.full.title.mean)} points of title odds and a simple rule of thumb ${pts(B.tuning_trades.simple.title.mean)}.`,
+        "**Only the first version had a clean exam.** The learning step, the opponents, the teammates, the rest rule and the substitutes came later and were graded on the same seasons. This season is the clean test, and it is graded here every morning.",
+        `**Trades do not always help.** Its best ones helped in ${tr.full.title.seasons_up} of ${n} seasons. The ones that suit both teams added ${pts(tr.full_both.title.mean)} points, which luck alone could do.`,
+        `**The last two seasons prove little.** On 2024-25 and 2025-26 its best trades added ${pts(B.tuning_trades.full.title.mean)} points of title odds and a simple rule of thumb ${pts(B.tuning_trades.simple.title.mean)}, but it was tuned on those seasons.`,
         `**Old data has holes.** ESPN lost every Chicago and New Orleans game from 2012-13 to 2017-18.`,
-        "**Return dates are ESPN's guess, and they slip.** In the first lists I saved, players made the first game after their date about 4 times in 10. The page counts on less than the date says, sized on a few days of lists, and it will be sized again.",
+        "**Return dates are ESPN's guess, and they slip.** In the first lists I saved, players made the first game after their date about 4 times in 10. The page counts on less than the date says, sized on a few days of lists, and it will be sized again. A night off is not an injury: a player listed for rest counts as healthy from his date.",
         "**Favourites may win a little less often than it says.** Over fourteen seasons, teams it gave 25% or more won about 3 points less often than that. Read a 30% as a little under 30%.",
         "**It is only part coach.** It knows the defence a player faces, home or away, and which regulars around him are out. Not rotations, minutes limits or who guards whom.",
         "**Rosters stay frozen in the odds.** They do not count the pickups you or your rivals will make.",

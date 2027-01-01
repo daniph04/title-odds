@@ -2,6 +2,7 @@
 
     python -m research.dates          # the check, into results/dates.json
     python -m research.dates write    # and the sizes into title_odds/params.json
+    python -m research.dates rest     # only the players listed for rest, into the same file
 
 history/injuries/ keeps ESPN's list twice a day. Every time a rotation player (18 minutes a game, 5 games)
 is listed Out with a return date still ahead, that is one case: did he play his team's first game on or
@@ -23,6 +24,12 @@ UTC) so that a game already under way cannot leak in:
   not listed    A regular (22 minutes a game) who missed his team's last game or two and is not on the list
                 at all: rested, not hurt. The page reads him as a healthy player. Below 22 minutes the missed
                 game is more often the coach's choice, and those keep the usual doubt.
+
+Players ESPN lists for rest are counted apart, and left out of the injuries above:
+
+  rest          Listed Out for rest, with a date: does he play his team's first game on or after it? And
+                listed day-to-day for rest, the day after sitting one out: does he play the next? One case per
+                player and game.
 
 All of it is a few days of lists. It ships because the misses are large, and it is marked provisional.
 """
@@ -61,6 +68,8 @@ def cases(raw, lists):
             if len(games) < GAMES or sum(g[4] for g in games) / len(games) < MINUTES:
                 continue
             team, played = games[-1][1], {g[0] for g in games}
+            if x.get("type") == "Rest":
+                continue
             if x["status"] == "Day-To-Day":
                 nxt = sorted(day for day in team_days[team] if taken <= day <= last)
                 if nxt:
@@ -109,6 +118,8 @@ def listed(raw, lists):
             streak = sum(day > games[-1][0] for day in done)
             rate = len(games) / max(1, len(done) - streak)
             x = status.get(pid)
+            if x and x.get("type") == "Rest":
+                continue
             if x is None:
                 if streak in (1, 2) and sum(g[4] for g in games) / len(games) >= REGULAR:
                     out["not_listed"].append((pid, int(ahead[0] in played), play_probability(0, 0, min(1, len(games) / len(done)))))
@@ -118,6 +129,50 @@ def listed(raw, lists):
                 said = PARAMS["returned"] * play_probability(0, 0, max(PARAMS.get("returned_from", 0), min(1, rate)))
                 out["due_today"].append((pid, int(ahead[0] in played), said))
     return out
+
+
+def rest(raw, lists):
+    """Players listed for rest. {(player, game): (out or day-to-day, played?, chance as a healthy player,
+    chance as an injured one)}. No line for minutes: ESPN says it is rest, so nobody has to guess."""
+    last = max(g[0] for p in raw.values() for g in p["games"])
+    team_days = {}
+    for p in raw.values():
+        for g in p["games"]:
+            team_days.setdefault(g[1], set()).add(g[0])
+    slip, out = PARAMS["return_slip"]["slip"], {"out": {}, "day_to_day": {}}
+    for path in lists:
+        d = json.loads(Path(path).read_text())
+        taken = d["taken"][:10]
+        for x in d["players"]:
+            p = raw.get(x["id"] or "")
+            games = [g for g in p["games"] if g[4] > 0 and g[0] < taken] if p else []
+            if x.get("type") != "Rest" or len(games) < GAMES:
+                continue
+            team, played = games[-1][1], {g[0] for g in p["games"] if g[4] > 0}
+            done = [day for day in team_days[team] if day < taken]
+            streak = sum(day > games[-1][0] for day in done)
+            group, back = "out" if x["status"] == "Out" else "day_to_day", (x["back"] or "")[:10]
+            if streak > 2 or (back <= taken if group == "out" else not streak):
+                continue
+            nxt = sorted(day for day in team_days[team] if (back if group == "out" else taken) <= day <= last)
+            if nxt:
+                fine = play_probability(0, 0, min(1, len(games) / max(1, len(done) - streak)))
+                hurt = PARAMS["returned"] * fine * (1 - slip) if group == "out" else min(fine, PARAMS["day_to_day"][0])
+                out[group][x["id"], nxt[0]] = (int(nxt[0] in played), fine, hurt)
+    return out
+
+
+def rest_only():
+    """Adds "rest" to results/dates.json and leaves what the page's sizes came from as it was."""
+    raw = data.season(max(int(p.stem.split("_")[1]) for p in data.CACHE.glob("season_*.json")))
+    lists = sorted(glob.glob(str(ROOT / "history" / "injuries" / "*.json")))
+    mean = lambda v: round(sum(v) / len(v), 3) if v else None
+    out = json.loads(OUT.read_text())
+    out["rest"] = {"lists": len(lists), "from": Path(lists[0]).stem[:10], "to": Path(lists[-1]).stem[:10],
+                   **{k: {"cases": len(v), "played": sum(y for y, *_ in v.values()), "said_as_healthy": mean([f for _, f, _ in v.values()]),
+                          "said_as_injured": mean([h for *_, h in v.values()])} for k, v in rest(raw, lists).items()}}
+    OUT.write_text(json.dumps(out, indent=1) + "\n")
+    print(json.dumps(out["rest"], indent=1))
 
 
 def fit(rows):
@@ -163,6 +218,7 @@ def main(write=False):
     out["due_today"]["slip"] = round(max(0, 1 - out["due_today"]["played"] / out["due_today"]["said"]), 2) if due else None
     OUT.write_text(json.dumps(out, indent=1) + "\n")
     print(json.dumps(out, indent=1))
+    rest_only()
     if write and out["discount"]["ships"]:
         path = ROOT / "title_odds" / "params.json"
         params = json.loads(path.read_text())
@@ -172,4 +228,4 @@ def main(write=False):
 
 
 if __name__ == "__main__":
-    main("write" in sys.argv[1:])
+    rest_only() if "rest" in sys.argv[1:] else main("write" in sys.argv[1:])

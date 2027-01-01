@@ -341,26 +341,26 @@
   "leagues": 1320,
   "overall": {
    "model": {
-    "log_loss": 1.852,
+    "log_loss": 1.85,
     "brier": 0.0806,
-    "favourite_won": 0.29
+    "favourite_won": 0.297
    },
    "average": {
     "log_loss": 1.89,
     "brier": 0.0819,
     "favourite_won": 0.271
    },
-   "ml": {
-    "log_loss": 1.84,
-    "brier": 0.0804,
+   "learned": {
+    "log_loss": 1.838,
+    "brier": 0.0803,
     "favourite_won": 0.302
    },
-   "learned": {
-    "log_loss": 1.841,
-    "brier": 0.0804,
-    "favourite_won": 0.303
-   },
    "full": {
+    "log_loss": 1.846,
+    "brier": 0.0805,
+    "favourite_won": 0.301
+   },
+   "before": {
     "log_loss": 1.842,
     "brier": 0.0804,
     "favourite_won": 0.301
@@ -383,102 +383,102 @@
   },
   "better_than": {
    "average": {
-    "mean": 0.0372,
-    "low": 0.0127,
-    "high": 0.0617,
-    "seasons_up": 9,
-    "seasons": 11
-   },
-   "ml": {
-    "mean": -0.0126,
-    "low": -0.0322,
-    "high": 0.0071,
-    "seasons_up": 4,
+    "mean": 0.0392,
+    "low": 0.0158,
+    "high": 0.0626,
+    "seasons_up": 10,
     "seasons": 11
    },
    "learned": {
-    "mean": -0.0113,
-    "low": -0.0364,
-    "high": 0.0139,
-    "seasons_up": 5,
+    "mean": -0.0127,
+    "low": -0.0374,
+    "high": 0.012,
+    "seasons_up": 4,
     "seasons": 11
    },
    "full": {
-    "mean": -0.0105,
-    "low": -0.0355,
-    "high": 0.0144,
-    "seasons_up": 5,
+    "mean": -0.004,
+    "low": -0.0348,
+    "high": 0.0268,
+    "seasons_up": 6,
+    "seasons": 11
+   },
+   "before": {
+    "mean": -0.0085,
+    "low": -0.0322,
+    "high": 0.0152,
+    "seasons_up": 4,
     "seasons": 11
    },
    "pace": {
-    "mean": 0.1443,
-    "low": 0.0998,
-    "high": 0.1888,
+    "mean": 0.1463,
+    "low": 0.0948,
+    "high": 0.1978,
     "seasons_up": 11,
     "seasons": 11
    },
    "standings": {
-    "mean": 0.2012,
-    "low": 0.1759,
-    "high": 0.2266,
+    "mean": 0.2033,
+    "low": 0.177,
+    "high": 0.2295,
     "seasons_up": 11,
     "seasons": 11
    },
    "equal": {
-    "mean": 0.4502,
-    "low": 0.3624,
-    "high": 0.538,
+    "mean": 0.4522,
+    "low": 0.3711,
+    "high": 0.5334,
     "seasons_up": 11,
     "seasons": 11
    }
   },
   "better_than_all_30_teams": {
    "average": {
-    "mean": 0.0297,
-    "low": -0.0278,
-    "high": 0.0871,
+    "mean": 0.0353,
+    "low": -0.0143,
+    "high": 0.0849,
     "seasons_up": 4,
     "seasons": 5
    },
-   "ml": {
-    "mean": -0.0225,
-    "low": -0.0709,
-    "high": 0.026,
-    "seasons_up": 2,
-    "seasons": 5
-   },
    "learned": {
-    "mean": -0.0213,
-    "low": -0.0825,
-    "high": 0.0399,
+    "mean": -0.0218,
+    "low": -0.081,
+    "high": 0.0374,
     "seasons_up": 2,
     "seasons": 5
    },
    "full": {
-    "mean": -0.0191,
-    "low": -0.081,
-    "high": 0.0429,
+    "mean": -0.0022,
+    "low": -0.0765,
+    "high": 0.072,
+    "seasons_up": 3,
+    "seasons": 5
+   },
+   "before": {
+    "mean": -0.0134,
+    "low": -0.0663,
+    "high": 0.0394,
     "seasons_up": 2,
     "seasons": 5
    },
    "pace": {
-    "mean": 0.1543,
-    "low": 0.056,
-    "high": 0.2527,
+    "mean": 0.16,
+    "low": 0.0505,
+    "high": 0.2694,
     "seasons_up": 5,
     "seasons": 5
    },
    "standings": {
-    "mean": 0.1845,
-    "low": 0.1557,
-    "high": 0.2134,
+    "mean": 0.1902,
+    "low": 0.1585,
+    "high": 0.2219,
     "seasons_up": 5,
     "seasons": 5
    },
    "equal": {
-    "mean": 0.3786,
-    "low": 0.2237,
-    "high": 0.5334,
+    "mean": 0.3842,
+    "low": 0.2387,
+    "high": 0.5298,
     "seasons_up": 5,
     "seasons": 5
    }
@@ -486,44 +486,44 @@
   "by_week": [
    {
     "week": 4,
-    "model": 2.008,
+    "model": 2.012,
     "average": 2.039,
-    "ml": 1.986,
-    "learned": 1.984,
-    "full": 1.984,
+    "learned": 1.985,
+    "full": 1.995,
+    "before": 1.984,
     "pace": 2.183,
     "standings": 2.169,
     "equal": 2.303
    },
    {
     "week": 8,
-    "model": 1.973,
+    "model": 1.966,
     "average": 1.988,
-    "ml": 1.957,
-    "learned": 1.957,
+    "learned": 1.948,
     "full": 1.96,
+    "before": 1.96,
     "pace": 2.116,
     "standings": 2.147,
     "equal": 2.303
    },
    {
     "week": 12,
-    "model": 1.849,
+    "model": 1.843,
     "average": 1.888,
-    "ml": 1.849,
-    "learned": 1.855,
-    "full": 1.854,
+    "learned": 1.85,
+    "full": 1.856,
+    "before": 1.854,
     "pace": 1.968,
     "standings": 2.04,
     "equal": 2.303
    },
    {
     "week": 16,
-    "model": 1.579,
+    "model": 1.58,
     "average": 1.643,
-    "ml": 1.567,
-    "learned": 1.568,
-    "full": 1.569,
+    "learned": 1.567,
+    "full": 1.574,
+    "before": 1.569,
     "pace": 1.721,
     "standings": 1.859,
     "equal": 2.303
@@ -531,167 +531,174 @@
   ],
   "by_season": {
    "2003-04": {
-    "model": 1.903,
+    "model": 1.907,
     "average": 1.956,
-    "ml": 1.879,
-    "learned": 1.885,
-    "full": 1.895,
+    "learned": 1.883,
+    "full": 1.915,
+    "before": 1.895,
     "pace": 2.001,
     "standings": 2.07,
     "equal": 2.303
    },
    "2004-05": {
-    "model": 1.776,
+    "model": 1.774,
     "average": 1.8,
-    "ml": 1.782,
-    "learned": 1.792,
-    "full": 1.79,
+    "learned": 1.789,
+    "full": 1.842,
+    "before": 1.79,
     "pace": 1.903,
     "standings": 1.993,
     "equal": 2.303
    },
    "2012-13": {
-    "model": 1.711,
+    "model": 1.718,
     "average": 1.75,
-    "ml": 1.723,
-    "learned": 1.732,
-    "full": 1.725,
+    "learned": 1.736,
+    "full": 1.727,
+    "before": 1.725,
     "pace": 1.817,
     "standings": 1.942,
     "equal": 2.303
    },
    "2013-14": {
-    "model": 1.729,
+    "model": 1.749,
     "average": 1.763,
-    "ml": 1.725,
-    "learned": 1.734,
-    "full": 1.73,
+    "learned": 1.742,
+    "full": 1.8,
+    "before": 1.73,
     "pace": 1.825,
     "standings": 1.933,
     "equal": 2.303
    },
    "2014-15": {
-    "model": 1.985,
+    "model": 1.964,
     "average": 2.049,
-    "ml": 2.004,
-    "learned": 2.016,
-    "full": 2.018,
+    "learned": 1.999,
+    "full": 1.97,
+    "before": 2.018,
     "pace": 2.241,
     "standings": 2.225,
     "equal": 2.303
    },
    "2015-16": {
-    "model": 1.686,
+    "model": 1.692,
     "average": 1.735,
-    "ml": 1.668,
-    "learned": 1.665,
-    "full": 1.674,
+    "learned": 1.671,
+    "full": 1.673,
+    "before": 1.674,
     "pace": 1.802,
     "standings": 1.956,
     "equal": 2.303
    },
    "2016-17": {
-    "model": 1.839,
+    "model": 1.831,
     "average": 1.834,
-    "ml": 1.811,
-    "learned": 1.802,
-    "full": 1.8,
+    "learned": 1.794,
+    "full": 1.773,
+    "before": 1.8,
     "pace": 1.963,
     "standings": 2.042,
     "equal": 2.303
    },
    "2017-18": {
-    "model": 1.807,
+    "model": 1.808,
     "average": 1.886,
-    "ml": 1.8,
     "learned": 1.79,
-    "full": 1.788,
+    "full": 1.787,
+    "before": 1.788,
     "pace": 1.923,
     "standings": 1.949,
     "equal": 2.303
    },
    "2018-19": {
-    "model": 1.84,
+    "model": 1.841,
     "average": 1.917,
-    "ml": 1.864,
-    "learned": 1.871,
-    "full": 1.875,
+    "learned": 1.872,
+    "full": 1.872,
+    "before": 1.875,
     "pace": 1.912,
     "standings": 2.014,
     "equal": 2.303
    },
    "2021-22": {
-    "model": 2.069,
+    "model": 2.053,
     "average": 2.024,
-    "ml": 2.023,
-    "learned": 2.024,
+    "learned": 2.01,
     "full": 2.024,
+    "before": 2.024,
     "pace": 2.288,
     "standings": 2.233,
     "equal": 2.303
    },
    "2022-23": {
-    "model": 2.032,
+    "model": 2.017,
     "average": 2.071,
-    "ml": 1.959,
-    "learned": 1.94,
-    "full": 1.941,
+    "learned": 1.929,
+    "full": 1.929,
+    "before": 1.941,
     "pace": 2.288,
     "standings": 2.232,
     "equal": 2.303
    }
   },
+  "full_better_than_before": {
+   "mean": -0.0045,
+   "low": -0.0269,
+   "high": 0.0178,
+   "seasons_up": 7,
+   "seasons": 11
+  },
   "calibration": {
    "model": [
     {
-     "n": 12375,
+     "n": 11895,
      "said": 0.006,
-     "won": 0.007
+     "won": 0.006
     },
     {
-     "n": 8241,
+     "n": 8284,
      "said": 0.034,
-     "won": 0.035
+     "won": 0.034
     },
     {
-     "n": 10850,
+     "n": 11146,
      "said": 0.074,
      "won": 0.07
     },
     {
-     "n": 8106,
+     "n": 8351,
      "said": 0.123,
-     "won": 0.122
+     "won": 0.12
     },
     {
-     "n": 5462,
+     "n": 5531,
      "said": 0.173,
-     "won": 0.174
+     "won": 0.173
     },
     {
-     "n": 3406,
-     "said": 0.223,
-     "won": 0.225
+     "n": 3446,
+     "said": 0.222,
+     "won": 0.234
     },
     {
-     "n": 2034,
+     "n": 1967,
      "said": 0.272,
-     "won": 0.278
+     "won": 0.286
     },
     {
-     "n": 1668,
+     "n": 1556,
      "said": 0.34,
-     "won": 0.332
+     "won": 0.335
     },
     {
-     "n": 508,
-     "said": 0.439,
-     "won": 0.478
+     "n": 478,
+     "said": 0.436,
+     "won": 0.464
     },
     {
-     "n": 140,
-     "said": 0.545,
-     "won": 0.471
+     "n": 137,
+     "said": 0.547,
+     "won": 0.511
     }
    ],
    "average": [
@@ -798,111 +805,111 @@
      "won": 0.444
     }
    ],
-   "ml": [
-    {
-     "n": 12475,
-     "said": 0.006,
-     "won": 0.006
-    },
-    {
-     "n": 8299,
-     "said": 0.034,
-     "won": 0.034
-    },
-    {
-     "n": 11011,
-     "said": 0.074,
-     "won": 0.071
-    },
-    {
-     "n": 7933,
-     "said": 0.123,
-     "won": 0.126
-    },
-    {
-     "n": 5293,
-     "said": 0.173,
-     "won": 0.171
-    },
-    {
-     "n": 3344,
-     "said": 0.222,
-     "won": 0.232
-    },
-    {
-     "n": 1969,
-     "said": 0.273,
-     "won": 0.276
-    },
-    {
-     "n": 1731,
-     "said": 0.341,
-     "won": 0.333
-    },
-    {
-     "n": 552,
-     "said": 0.44,
-     "won": 0.475
-    },
-    {
-     "n": 180,
-     "said": 0.549,
-     "won": 0.456
-    }
-   ],
    "learned": [
     {
-     "n": 12605,
+     "n": 12182,
      "said": 0.006,
      "won": 0.006
     },
     {
-     "n": 8358,
+     "n": 8348,
      "said": 0.034,
-     "won": 0.035
+     "won": 0.033
     },
     {
-     "n": 10941,
+     "n": 11234,
      "said": 0.074,
-     "won": 0.07
+     "won": 0.072
     },
     {
-     "n": 7823,
+     "n": 8041,
      "said": 0.123,
-     "won": 0.126
+     "won": 0.121
     },
     {
-     "n": 5236,
+     "n": 5330,
      "said": 0.173,
-     "won": 0.178
+     "won": 0.177
     },
     {
-     "n": 3326,
-     "said": 0.223,
-     "won": 0.222
+     "n": 3302,
+     "said": 0.222,
+     "won": 0.229
     },
     {
-     "n": 1954,
+     "n": 1921,
      "said": 0.273,
-     "won": 0.275
+     "won": 0.281
     },
     {
-     "n": 1783,
+     "n": 1719,
      "said": 0.34,
-     "won": 0.335
+     "won": 0.331
     },
     {
-     "n": 563,
-     "said": 0.44,
-     "won": 0.453
+     "n": 519,
+     "said": 0.439,
+     "won": 0.48
     },
     {
-     "n": 195,
-     "said": 0.552,
-     "won": 0.477
+     "n": 191,
+     "said": 0.55,
+     "won": 0.466
     }
    ],
    "full": [
+    {
+     "n": 13360,
+     "said": 0.006,
+     "won": 0.008
+    },
+    {
+     "n": 8519,
+     "said": 0.034,
+     "won": 0.039
+    },
+    {
+     "n": 10727,
+     "said": 0.073,
+     "won": 0.076
+    },
+    {
+     "n": 7325,
+     "said": 0.123,
+     "won": 0.122
+    },
+    {
+     "n": 4742,
+     "said": 0.173,
+     "won": 0.181
+    },
+    {
+     "n": 3215,
+     "said": 0.223,
+     "won": 0.216
+    },
+    {
+     "n": 1922,
+     "said": 0.273,
+     "won": 0.261
+    },
+    {
+     "n": 1971,
+     "said": 0.341,
+     "won": 0.32
+    },
+    {
+     "n": 701,
+     "said": 0.441,
+     "won": 0.412
+    },
+    {
+     "n": 280,
+     "said": 0.556,
+     "won": 0.521
+    }
+   ],
+   "before": [
     {
      "n": 12512,
      "said": 0.006,
@@ -960,38 +967,38 @@
   "week": 8,
   "teams": 3960,
   "before": 0.0909,
-  "promised": 0.0335,
+  "promised": 0.0303,
   "model": {
    "title": {
-    "mean": 0.0306,
-    "low": 0.016,
-    "high": 0.0451,
-    "seasons_up": 10,
+    "mean": 0.0288,
+    "low": 0.0111,
+    "high": 0.0465,
+    "seasons_up": 9,
     "seasons": 11
    },
    "points": {
-    "mean": 89.5,
-    "low": 55.1,
-    "high": 124.0,
+    "mean": 89.0,
+    "low": 56.3,
+    "high": 121.7,
     "seasons_up": 11,
     "seasons": 11
    },
    "their_title": {
-    "mean": -0.0258,
-    "low": -0.0409,
-    "high": -0.0106,
+    "mean": -0.0197,
+    "low": -0.0335,
+    "high": -0.0059,
     "seasons_up": 1,
     "seasons": 11
    },
    "their_points": {
-    "mean": -82.9,
-    "low": -117.7,
-    "high": -48.1,
+    "mean": -84.9,
+    "low": -117.5,
+    "high": -52.4,
     "seasons_up": 0,
     "seasons": 11
    },
-   "helped": 0.699,
-   "made": 0.991
+   "helped": 0.696,
+   "made": 0.993
   },
   "simple": {
    "title": {
@@ -1059,145 +1066,145 @@
   },
   "learned": {
    "title": {
-    "mean": 0.0288,
-    "low": 0.0124,
-    "high": 0.0451,
+    "mean": 0.0338,
+    "low": 0.0132,
+    "high": 0.0545,
     "seasons_up": 10,
     "seasons": 11
    },
    "points": {
-    "mean": 85.3,
-    "low": 41.2,
-    "high": 129.5,
+    "mean": 85.7,
+    "low": 38.5,
+    "high": 132.9,
     "seasons_up": 10,
     "seasons": 11
    },
    "their_title": {
-    "mean": -0.0242,
-    "low": -0.0329,
-    "high": -0.0156,
+    "mean": -0.0295,
+    "low": -0.0429,
+    "high": -0.0162,
     "seasons_up": 0,
     "seasons": 11
    },
    "their_points": {
-    "mean": -78.6,
-    "low": -122.7,
-    "high": -34.5,
-    "seasons_up": 1,
+    "mean": -80.4,
+    "low": -127.9,
+    "high": -33.0,
+    "seasons_up": 2,
     "seasons": 11
    },
    "helped": 0.674,
-   "made": 0.994
+   "made": 0.995
   },
   "both": {
    "title": {
-    "mean": 0.0051,
-    "low": -0.0025,
-    "high": 0.0126,
-    "seasons_up": 6,
-    "seasons": 11
-   },
-   "points": {
-    "mean": 30.6,
-    "low": 22.8,
-    "high": 38.5,
-    "seasons_up": 11,
-    "seasons": 11
-   },
-   "their_title": {
-    "mean": 0.0025,
-    "low": -0.0042,
-    "high": 0.0093,
-    "seasons_up": 6,
-    "seasons": 11
-   },
-   "their_points": {
-    "mean": -3.7,
-    "low": -11.1,
-    "high": 3.6,
-    "seasons_up": 4,
-    "seasons": 11
-   },
-   "helped": 0.593,
-   "made": 0.755
-  },
-  "full": {
-   "title": {
-    "mean": 0.0316,
-    "low": 0.0141,
-    "high": 0.0491,
-    "seasons_up": 9,
-    "seasons": 11
-   },
-   "points": {
-    "mean": 87.0,
-    "low": 41.0,
-    "high": 133.0,
-    "seasons_up": 10,
-    "seasons": 11
-   },
-   "their_title": {
-    "mean": -0.026,
-    "low": -0.0388,
-    "high": -0.0132,
-    "seasons_up": 1,
-    "seasons": 11
-   },
-   "their_points": {
-    "mean": -80.6,
-    "low": -126.7,
-    "high": -34.5,
-    "seasons_up": 1,
-    "seasons": 11
-   },
-   "helped": 0.679,
-   "made": 0.994
-  },
-  "full_both": {
-   "title": {
-    "mean": 0.0078,
-    "low": 0.0006,
-    "high": 0.0151,
+    "mean": 0.0106,
+    "low": 0.0023,
+    "high": 0.0189,
     "seasons_up": 8,
     "seasons": 11
    },
    "points": {
-    "mean": 25.3,
-    "low": 18.4,
-    "high": 32.2,
-    "seasons_up": 11,
+    "mean": 12.6,
+    "low": 3.1,
+    "high": 22.1,
+    "seasons_up": 9,
     "seasons": 11
    },
    "their_title": {
-    "mean": 0.0043,
-    "low": -0.0026,
-    "high": 0.0111,
+    "mean": 0.0008,
+    "low": -0.0054,
+    "high": 0.0069,
+    "seasons_up": 4,
+    "seasons": 11
+   },
+   "their_points": {
+    "mean": 8.9,
+    "low": 0.6,
+    "high": 17.2,
+    "seasons_up": 8,
+    "seasons": 11
+   },
+   "helped": 0.555,
+   "made": 0.531
+  },
+  "full": {
+   "title": {
+    "mean": 0.0278,
+    "low": 0.0092,
+    "high": 0.0464,
+    "seasons_up": 8,
+    "seasons": 11
+   },
+   "points": {
+    "mean": 86.2,
+    "low": 44.9,
+    "high": 127.6,
+    "seasons_up": 10,
+    "seasons": 11
+   },
+   "their_title": {
+    "mean": -0.0197,
+    "low": -0.0343,
+    "high": -0.0051,
+    "seasons_up": 2,
+    "seasons": 11
+   },
+   "their_points": {
+    "mean": -81.9,
+    "low": -123.5,
+    "high": -40.3,
+    "seasons_up": 2,
+    "seasons": 11
+   },
+   "helped": 0.683,
+   "made": 0.993
+  },
+  "full_both": {
+   "title": {
+    "mean": 0.0035,
+    "low": -0.0025,
+    "high": 0.0096,
+    "seasons_up": 6,
+    "seasons": 11
+   },
+   "points": {
+    "mean": 10.4,
+    "low": 4.8,
+    "high": 16.0,
+    "seasons_up": 10,
+    "seasons": 11
+   },
+   "their_title": {
+    "mean": 0.0023,
+    "low": -0.0037,
+    "high": 0.0082,
     "seasons_up": 6,
     "seasons": 11
    },
    "their_points": {
-    "mean": 1.2,
-    "low": -7.2,
-    "high": 9.5,
-    "seasons_up": 6,
+    "mean": 6.7,
+    "low": -0.4,
+    "high": 13.9,
+    "seasons_up": 8,
     "seasons": 11
    },
-   "helped": 0.586,
-   "made": 0.749
+   "helped": 0.553,
+   "made": 0.388
   },
   "model_minus_simple": {
    "title": {
-    "mean": 0.0167,
-    "low": 0.0081,
-    "high": 0.0253,
-    "seasons_up": 9,
+    "mean": 0.0149,
+    "low": 0.0041,
+    "high": 0.0257,
+    "seasons_up": 8,
     "seasons": 11
    },
    "points": {
-    "mean": 51.3,
-    "low": 11.9,
-    "high": 90.6,
-    "seasons_up": 10,
+    "mean": 50.7,
+    "low": 10.6,
+    "high": 90.9,
+    "seasons_up": 9,
     "seasons": 11
    }
   },
@@ -1206,100 +1213,100 @@
     "model": 0.0528,
     "simple": 0.0417,
     "random": -0.0111,
-    "learned": 0.0667,
-    "both": -0.0083,
-    "full": 0.075,
-    "full_both": -0.0028
+    "learned": 0.0833,
+    "both": -0.0028,
+    "full": 0.0639,
+    "full_both": -0.0139
    },
    "2004-05": {
-    "model": 0.0028,
+    "model": -0.0056,
     "simple": -0.0028,
     "random": 0.025,
     "learned": 0.0306,
-    "both": 0.025,
-    "full": 0.0333,
-    "full_both": 0.0083
+    "both": 0.0333,
+    "full": 0.0,
+    "full_both": 0.0028
    },
    "2012-13": {
-    "model": 0.0472,
+    "model": 0.05,
     "simple": 0.0194,
     "random": 0.0,
-    "learned": 0.05,
+    "learned": 0.0667,
     "both": -0.0028,
-    "full": 0.0472,
-    "full_both": -0.0028
+    "full": 0.0639,
+    "full_both": 0.0
    },
    "2013-14": {
-    "model": 0.0194,
+    "model": 0.0028,
     "simple": -0.0139,
     "random": 0.0,
-    "learned": 0.0194,
-    "both": 0.0167,
-    "full": 0.0278,
-    "full_both": 0.0139
+    "learned": 0.0222,
+    "both": 0.0056,
+    "full": 0.025,
+    "full_both": 0.0
    },
    "2014-15": {
     "model": 0.0139,
     "simple": 0.0028,
     "random": -0.0139,
-    "learned": 0.025,
-    "both": 0.0111,
-    "full": 0.025,
-    "full_both": 0.0222
+    "learned": 0.0222,
+    "both": 0.0194,
+    "full": 0.0306,
+    "full_both": 0.0083
    },
    "2015-16": {
-    "model": 0.0333,
+    "model": 0.0278,
     "simple": 0.0083,
     "random": 0.0,
-    "learned": 0.0083,
-    "both": 0.0111,
-    "full": -0.0028,
-    "full_both": 0.0194
+    "learned": 0.0167,
+    "both": 0.0194,
+    "full": 0.025,
+    "full_both": 0.0083
    },
    "2016-17": {
-    "model": 0.0167,
+    "model": 0.0139,
     "simple": 0.0194,
     "random": -0.0028,
-    "learned": 0.0194,
-    "both": 0.0,
-    "full": 0.0167,
+    "learned": 0.0306,
+    "both": 0.0139,
+    "full": 0.0083,
     "full_both": 0.0111
    },
    "2017-18": {
-    "model": 0.0611,
+    "model": 0.05,
     "simple": 0.0333,
     "random": -0.0028,
-    "learned": 0.0528,
-    "both": 0.0028,
-    "full": 0.05,
-    "full_both": 0.0083
+    "learned": 0.0611,
+    "both": 0.0111,
+    "full": 0.0556,
+    "full_both": 0.0194
    },
    "2018-19": {
     "model": 0.0472,
     "simple": 0.0222,
     "random": -0.025,
-    "learned": -0.0111,
-    "both": -0.0083,
-    "full": -0.0028,
-    "full_both": -0.0139
+    "learned": -0.025,
+    "both": -0.0056,
+    "full": -0.0111,
+    "full_both": -0.0056
    },
    "2021-22": {
-    "model": -0.0028,
+    "model": -0.0056,
     "simple": 0.0,
     "random": -0.0028,
-    "learned": 0.0028,
-    "both": 0.0139,
-    "full": 0.0111,
-    "full_both": 0.0167
+    "learned": 0.0083,
+    "both": 0.0222,
+    "full": -0.0056,
+    "full_both": 0.0
    },
    "2022-23": {
-    "model": 0.0444,
+    "model": 0.0694,
     "simple": 0.0222,
     "random": -0.0167,
-    "learned": 0.0528,
-    "both": -0.0056,
-    "full": 0.0667,
-    "full_both": 0.0056
+    "learned": 0.0556,
+    "both": 0.0028,
+    "full": 0.05,
+    "full_both": 0.0083
    }
   }
  }

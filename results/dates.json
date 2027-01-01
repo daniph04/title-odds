@@ -63,5 +63,22 @@
   "players": 18,
   "said_as_healthy": 0.891,
   "played": 0.81
+ },
+ "rest": {
+  "lists": 23,
+  "from": "2026-12-20",
+  "to": "2027-01-01",
+  "out": {
+   "cases": 7,
+   "played": 6,
+   "said_as_healthy": 0.89,
+   "said_as_injured": 0.373
+  },
+  "day_to_day": {
+   "cases": 6,
+   "played": 6,
+   "said_as_healthy": 0.894,
+   "said_as_injured": 0.54
+  }
  }
 }

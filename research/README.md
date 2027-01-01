@@ -6,11 +6,12 @@ How Title Odds was tested, what went wrong, and what I would not trust yet. The 
 
 Every constant was fitted on 2024-25 and 2025-26. The first version was then frozen in a commit and run once on 11 other seasons, from 2003-04 to 2022-23, with 1,320 made-up leagues scored with real box scores.
 
-Three things came later and were graded on the same 11 seasons, so those numbers are a second look and not a fresh out-of-sample test:
+Four things came later and were graded on the same 11 seasons, so those numbers are a later look and not a fresh out-of-sample test:
 
 - The learned correction, trained walk-forward: each season only sees the ones before it.
 - Opponents and missing teammates.
 - The chance to play after ESPN's return date.
+- The December 2026 review: the rest rule and the substitutes.
 
 The clean test is this season. The page grades every Monday's forecast each morning.
 
@@ -23,9 +24,9 @@ The clean test is this season. The page grades every Monday's forecast each morn
 | No trade | 9.1% | | | |
 | Random swap at the same price | 8.6% | −0.5 (−1.3 to +0.4) | 1 of 11 | +0.8 |
 | Simple rule, no simulation | 10.5% | +1.4 (+0.3 to +2.5) | 8 of 11 | −1.6 |
-| **Title Odds, best for you** | **12.2%** | **+3.2** (+1.4 to +4.9) | 9 of 11 | −2.6 |
-| Title Odds, good for both teams | 9.9% | +0.8 (+0.1 to +1.5) | 8 of 11 | +0.4 |
-| Best for you, without opponents and teammates | 12.0% | +2.9 (+1.2 to +4.5) | 10 of 11 | −2.4 |
+| **Title Odds, best for you** | **11.9%** | **+2.8** (+0.9 to +4.6) | 8 of 11 | −2.0 |
+| Title Odds, good for both teams | 9.4% | +0.4 (−0.2 to +1.0) | 6 of 11 | +0.2 |
+| Best for you, without opponents, teammates and the rest rule | 12.5% | +3.4 (+1.3 to +5.5) | 10 of 11 | −2.9 |
 
 ## Title odds
 
@@ -35,16 +36,17 @@ The clean test is this season. The page grades every Monday's forecast each morn
 | The standings | 2.054 | 23% |
 | Each team keeps its scoring pace | 1.997 | 26% |
 | Season averages, nobody gets hurt | 1.890 | 27% |
-| The formula alone | 1.852 | 29% |
-| With the learned correction | 1.841 | 30% |
-| **With opponents and teammates too, what the page runs** | 1.842 | 30% |
+| The formula alone | 1.850 | 30% |
+| With the learned correction | 1.838 | 30% |
+| **With opponents, teammates and the rest rule too, what the page runs** | 1.846 | 30% |
+| The page before the December 2026 review | 1.842 | 30% |
 
 Two ideas made it worse: a neural net for the correction, and correcting each player by his own recent misses. Most of a hot month is luck.
 
 ## What each part adds
 
 - **Learned correction.** Gradient boosting trained on old forecasts and what happened next. The average miss in points per game for the rest of the season goes from 3.67 to 3.61 with CatBoost, the one that ships ([`results/ml.json`](../results/ml.json)).
-- **Opponents and teammates.** Up to about 9% for the easiest and hardest defences, 1% for home or away, and a few percent when a big teammate is out or comes back. It cut the miss per game by 0.5% and helped in all 11 seasons ([`results/context.json`](../results/context.json)). On the title odds it made no difference you can tell from luck: log loss 1.842 with it and 1.841 without. The same goes for trades, 12.2% of titles against 12.0%.
+- **Opponents and teammates.** Up to about 9% for the easiest and hardest defences, 1% for home or away, and a few percent when a big teammate is out or comes back. It cut the miss per game by 0.5% and helped in all 11 seasons ([`results/context.json`](../results/context.json)). On the title odds it made no difference you can tell from luck when it was added: log loss 1.842 with it and 1.841 without. The same went for trades, 12.2% of titles against 12.0%.
 - **Back from injury.** The old version treated a player as still out after his return date, and gave about 15% to first-week games that he then played 88% of the time. Now he gets 91% of a healthy player's chance. Players back from 8 or more missed games played 78% of their games, and it says 72%, where it used to say 38% ([`results/returns.json`](../results/returns.json)).
 - **First game back.** A regular back from 8 or more missed games scores about 16% under his forecast in that game, then close to normal. The plan was to discount his first seven games. That failed on the exam, so the first game alone is a second try: it cut the squared error in that game by 9% (1.2% to 16.8%), in 10 of 11 seasons ([`results/ramp.json`](../results/ramp.json)).
 
@@ -97,7 +99,7 @@ A player with a return date from ESPN does not get this cut. I tried it on the g
 
 ## The December 2026 review
 
-A full pass over the forecast, after a player's playoff value fell by a fifth because his team lost one game. Nine things were wrong. Each fix has its own check, and the small samples are marked.
+A full pass over the forecast, after a player's playoff value fell by a fifth because his team lost one game. Nine things were wrong, and a tenth, the night off, turned up on 1 January. Each fix has its own check, and the small samples are marked.
 
 | What was wrong | What it does now | Check |
 |---|---|---|
@@ -106,6 +108,7 @@ A full pass over the forecast, after a player's playoff value fell by a fifth be
 | ESPN's return dates were taken at their word. | A discount that fades over about two weeks after the date, and a smaller one when the date is today. | 90 cases, 56 players: they made the first game on or after the date 38% of the time (28% to 49%) where the page said 82%. **Provisional**: eight days of lists ([`dates.py`](dates.py), [`results/dates.json`](../results/dates.json)) |
 | "Day-to-day" meant nothing to the page. | His chance for the next two games is capped at what those players did. | They played 54% of their next games (86 cases) and 59% of the ones after (68). The third game was back to normal. **Provisional** |
 | A regular who sat out and is on no injury list was read as hurt. | He is read as healthy: he rested. | 21 cases: they played 81%, a healthy player's forecast says 89%. Under 22 minutes a game the rule is off, because there the missed game is more often the coach's choice. **Provisional** |
+| A night off was read as an injury: a player ESPN lists as out for rest got the doubt of a hurt one, for that game and for weeks after. | From the date ESPN gives, he plays like anybody healthy. Not if he has already missed three or more. | 7 cases up to 1 January: 6 played the game they were due back for. Read as injured it said 37%, as healthy it says 89%. The day after, ESPN still called 6 of them day-to-day, and all 6 played. **Provisional**, and the smallest sample here (`python -m research.dates rest`) |
 | A player back after missing most of the season was read as somebody who would keep missing games. | The share of games he played before the absence is never read below 60%, where the study of returns starts. | 81 players over 23 seasons: it said 59%, they played 70%, and with the floor it says 64% ([`returns.py`](returns.py)) |
 | Lineups were the best lineup of expected points. That forgets the substitute who plays when a starter sits, so deep teams and teams with doubtful stars ran low. | The expected lineup, exactly, over who turns up. | Inside one league and week, the teams it lifts most do score more: slope 1.14 (1.05 to 1.24), and the error falls in 5 of 5 seasons. Forecasts were 3.7% low and are now 1.9% low ([`lineups.py`](lineups.py), [`results/lineups.json`](../results/lineups.json)) |
 | A team with a player in the injured place was counted with one player more than it can have. | The day he can be back, the player who costs fewest points goes. The page shows your title odds for each choice. | Tests |
@@ -123,25 +126,37 @@ Running `python -m title_odds fit` also erased every setting that was not its ow
 
 Read it plainly: better in every recent season, and no range leaves zero out. The rest rule was sized on the five recent seasons, so those are not a clean test of it, and it does not travel back to the years when teams rested players less. The page only forecasts today's NBA, so it ships. This season is the clean test.
 
+**The full backtest, played again.** The tables at the top are from the same 1,320 leagues with the reviewed page. The old page, run again next to it, gave its old numbers to the last digit.
+
+| | Before | After | Difference (95% range) |
+|---|---|---|---|
+| Best trade for you | +3.2 | +2.8 | −0.4 (−1.5 to +0.8), up in 4 of 11 seasons |
+| Trade good for both teams | +0.8 | +0.4 | −0.4 (−1.1 to +0.2), up in 4 of 11 |
+| Log loss of the title odds | 1.842 | 1.846 | 0.004 worse (0.027 worse to 0.018 better), better in 7 of 11 |
+
+So on seasons up to 2022-23 the review bought nothing you can see, and trades that suit both teams are no longer clear of luck. On 2024-25 and 2025-26 the log loss went from 1.913 to 1.835 and the best trades from +2.8 to +4.7, but those are two of the seasons the rest rule was sized on.
+
 The same run suggests that favourites win less often than the page says. Teams it gave 25% or more won 2.9 points less often than that (−6.2 to +0.3 over the fourteen seasons), and 1.5 less before the review (−5.6 to +2.6). On the five recent seasons the two are alike, 4.5 and 3.9. The simulation's noise is not the cause: measured again on what the page runs, it came out at 0.039, 0.028 and 0.121, a little under the 0.041, 0.032 and 0.128 in use, so it stays. It is in the weak spots below.
 
 ## Checks from quant trading
 
-The checks a trading desk runs on a backtest, each with its rule written down before the result ([`results/edge.json`](../results/edge.json), [`results/quant.json`](../results/quant.json)).
+The checks a trading desk runs on a backtest, each with its rule written down before the result ([`results/edge.json`](../results/edge.json), [`results/quant.json`](../results/quant.json)). They were run again on the reviewed page in December 2026.
 
-- **Is the trade edge luck?** The best trades add 3.2 points a season, with t = 4.0 over 11 seasons. A strategy with no edge gets there 0.1% of the time, and the best of 30 useless ones 3.6%. That is a deflated Sharpe ratio of 0.96 ([Bailey and López de Prado, 2014](https://doi.org/10.3905/jpm.2014.40.5.094)). Luck becomes a real worry only after about 100 tries (11%).
-- **Do trades deliver what they promise?** The trades it picked promised 4.0 points of title odds and delivered 3.2 (+1.4 to +4.9). The best of many estimates usually disappoints, the [optimizer's curse](https://doi.org/10.1287/mnsc.1050.0451), but this gap of 0.8 (−0.9 to +2.5) is not clear of luck.
-- **Small promises.** Trades that promised under 1 point delivered nothing you can tell from luck: +0.7 (−0.9 to +2.2). The page already ignores changes under 0.8 points.
-- **Choosing the rule by backtest is overfitting.** Picking the best of 13 trade rules on half the seasons put it below the median on the other half 66% of the time, the [probability of backtest overfitting](https://doi.org/10.21314/JCF.2016.322). The rule set before the test stays.
-- **Rejected:** recalibrating the title odds (worse in 8 of 11 seasons), mixing in each team's scoring pace (no gain), trading only when the formula and the season average agree (no gain), and a second model that picks among the trades, known as meta-labeling (−0.2 and −0.4 points of title odds, 3 of 11 seasons up).
+- **Is the trade edge luck?** The best trades add 2.8 points a season, with t = 3.3 over 11 seasons. A strategy with no edge gets there 0.4% of the time, and the best of 30 useless ones 11%. That is a deflated Sharpe ratio of 0.86 ([Bailey and López de Prado, 2014](https://doi.org/10.3905/jpm.2014.40.5.094)). Before the December review it was 0.96 and 3.6%, so the case is weaker than it was: probably not luck, but not settled.
+- **Do trades deliver what they promise?** The trades it picked promised 4.3 points of title odds and delivered 2.8 (+0.9 to +4.6). The best of many estimates usually disappoints, the [optimizer's curse](https://doi.org/10.1287/mnsc.1050.0451). The gap of 1.5 (−0.3 to +3.3) is not quite clear of luck. Before the review it was 0.8.
+- **Small promises.** Trades that promised over 3 points delivered +3.9 (+1.5 to +6.2). The ones that promised less delivered +0.8 (−0.3 to +1.9), which luck alone could do, though they did add points in the playoffs, 80 on average (39 to 122). The line at 3 was drawn after seeing the results. The page ignores changes under 0.8 points.
+- **Choosing the rule by backtest.** Picking the best of 13 trade rules on half the seasons put it below the median on the other half 4% of the time, the [probability of backtest overfitting](https://doi.org/10.21314/JCF.2016.322). Before the review it was 66%. A number that moves this much on 11 seasons is not one to lean on, so the rule set before the test stays.
+- **Rejected:** recalibrating the title odds (+0.001 of log loss, better in 6 of 11 seasons), trading only when the formula and the season average agree (no gain you can tell from luck), and a second model that picks among the trades, known as meta-labeling (−0.4 and −0.7 points of title odds, 3 of 11 seasons up).
+- **Waiting for this season:** mixing 10% of each team's scoring pace into the title odds. It failed before the review and passes now, +0.006 of log loss (+0.001 to +0.011), in 9 of 11 seasons. Trying the same ideas again until one passes is how luck gets in, so it does not ship on this alone.
 - **Teammates' nights.** Two regulars of the same team move together by a correlation of 0.02 (0.018 to 0.024), against 0.00 for players on different teams. Real, but under the 0.05 set beforehand as worth modelling.
 
 ## Known weak spots
 
-- **Recent seasons.** On 2024-25 and 2025-26, the tuning seasons, the model's best trades added 2.8 points of title odds and the simple rule 2.6. Two seasons are few, but they are the ones most like today ([`results/tuning.json`](../results/tuning.json)).
-- **Season averages are hard to beat.** The model beat them in 10 of 11 seasons. On the five seasons with all 30 teams it won four, and the range includes zero.
+- **Recent seasons.** On 2024-25 and 2025-26, the tuning seasons, the page's best trades added 4.7 points of title odds and the simple rule 2.6. The page won one season (7.2 against 1.9) and lost the other (2.2 against 3.3), so it settles nothing ([`results/tuning.json`](../results/tuning.json)).
+- **Trades that suit both teams.** They added 0.4 points (−0.2 to +1.0). Luck alone could do that.
+- **Season averages are hard to beat.** The page beat them in 8 of 11 seasons and the formula alone in 10. On the five seasons with all 30 teams the formula won four, and the range includes zero.
 - **Old seasons had less rest.** Up to 2018-19 it expected players in 75% of games and they played 81%.
-- **Return dates.** They slip, and the discount for it is sized on eight days of saved lists. So are the day-to-day cap and the rule for players who rested. All three will be sized again as the lists pile up.
+- **Return dates.** They slip, and the discount for it is sized on eight days of saved lists. So are the day-to-day cap and the rule for players who rested, and the one for players ESPN lists as resting stands on seven cases. All of them will be sized again as the lists pile up.
 - **Favourites.** Teams it gave 25% or more won about 3 points less often than it said, and the range runs from 6 less to about even. Read a 30% as a little under 30%.
 - **The rest rule is for today's NBA.** On seasons before 2019-20 it made the title forecast slightly worse.
 - **Frozen rosters.** The title odds do not count future pickups, and every trade is accepted. A player due back from the injured place does push somebody out.

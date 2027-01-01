@@ -66,6 +66,14 @@ const d = play((l) => { l.teams[0].roster.entries[5].playerPoolEntry.player.inju
 out.doubt = [16, 18, 20].map((day) => [d.E.chance("6", day), a.E.chance("6", day)]);
 const h = play((l) => { l.teams[0].roster.entries[7].playerPoolEntry.player.injuryStatus = "OUT"; });
 out.cleared = [16, 30].map((day) => [a.E.chance("8", day), h.E.chance("8", day)]);
+// Listed for rest: out until day 18 after playing his last game, out after missing one, day-to-day after missing
+// one, day-to-day before sitting any out, and out for rest but with four games missed already.
+out.resting = [{ back: 18, streak: 0 }, { back: 18, streak: 1 }, { doubt: true, streak: 1 }, { doubt: true, streak: 0 }, { back: 18, streak: 4 }].map((change) => {
+  const one = new Engine(X.convert(X.parsePaste(JSON.stringify(league)), now)), two = new Engine(X.convert(X.parsePaste(JSON.stringify(league)), now));
+  Object.assign(one.d.players["6"], { listed: true, resting: true, ...change }); Object.assign(two.d.players["6"], { listed: true, ...change });
+  return [16, 18, 20, 34].map((day) => [one.chance("6", day), two.chance("6", day)]);
+});
+out.carried = [X.convert(X.parsePaste(JSON.stringify(league)), { ...now, players: { ...now.players, 6: { ...now.players[6], resting: true } } }).players["6"].resting, a.D.players["6"].resting];
 // Out, and the date ESPN gives for his return is today.
 const due = X.convert(X.parsePaste(JSON.stringify(league)), { ...now, players: { ...now.players, 2: { ...now.players[2], back: 16 } } });
 out.due = new Engine(due).chance("2", 16);
@@ -208,6 +216,25 @@ class RealLeague(unittest.TestCase):
             self.assertEqual(fine, live.chance({**p, "listed": False}, 16 + ahead, 16))
             self.assertEqual(hurt, live.chance({**p, "listed": True}, 16 + ahead, 16))
         self.assertGreater(self.out["cleared"][0][0], self.out["cleared"][0][1] + .2)
+
+    def test_a_night_off_is_not_an_injury(self):
+        p, days = {**self.now["players"]["6"], "listed": True}, self.now["nba"]["3"]
+        cases = [{"back": 18, "streak": 0}, {"back": 18, "streak": 1}, {"doubt": True, "streak": 1}, {"doubt": True, "streak": 0}, {"back": 18, "streak": 4}]
+        for change, rows in zip(cases, self.out["resting"]):
+            for d, (rest, hurt) in zip((16, 18, 20, 34), rows):                       # the page and live.py agree
+                self.assertAlmostEqual(rest, live.chance({**p, **change, "resting": True}, d, 16, None, days), places=9)
+                self.assertAlmostEqual(hurt, live.chance({**p, **change}, d, 16, None, days), places=9)
+        out, missed, tag, before, long = self.out["resting"]
+        healthy = [play_probability(d - 16, 0, p["rate"]) for d in (16, 18, 20, 34)]
+        self.assertEqual(out[0][0], 0)                                                # still out tonight
+        for rows in (out, missed):
+            for (rest, hurt), fine in list(zip(rows, healthy))[1:]:
+                self.assertAlmostEqual(rest, fine, places=9)                          # from his date, like anybody healthy
+                self.assertGreater(rest, hurt)
+        self.assertEqual([r for r, _ in tag], healthy)
+        self.assertEqual(before[0], [PARAMS["day_to_day"][0]] * 2)                    # he may still sit tonight
+        self.assertTrue(all(rest == hurt for rest, hurt in long))                     # four missed games is no night off
+        self.assertEqual(self.out["carried"], [True, None])
 
     def test_due_back_today(self):
         p = {**self.now["players"]["2"], "back": 16}

@@ -146,8 +146,11 @@
     slotsOf(pid) { const p = this.player(pid); return p.slots || this.slots[p.pos] || this.slots.F; }
     chance(pid, day) {
       const p = this.player(pid), P = this.d.params;
-      if (p.back) {
-        if (day < p.back) return 0;                             // on the injury list with a return date
+      if (p.back && day < p.back) return 0;                     // on the injury list with a return date
+      // Listed for rest: a night off, not an injury. From the date he plays like anybody healthy, unless he has
+      // already missed three or more (research/dates.py).
+      const off = !!p.resting && !(p.streak > 2);
+      if (p.back && !off) {
         // From that date he is a player who just came back, not one still out: they play almost like healthy
         // players (research/returns.py). The share he played before this absence, not counting it. But the date
         // itself often slips, unless it is today, and less so as the days go by (research/dates.py).
@@ -158,10 +161,11 @@
       }
       const ahead = Math.max(0, day - this.first);
       // A regular who missed his last game or two and is not on ESPN's injury list: rested, not hurt.
-      const fine = p.regular && p.listed === false && (p.streak === 1 || p.streak === 2);
+      const fine = (off || (p.regular && p.listed === false)) && (p.streak === 1 || p.streak === 2);
       const c = p.chance && !fine ? this.rested(p.chance[Math.min(p.chance.length - 1, Math.floor(ahead / 14))], p, day)       // learned, by fortnight
         : playProbability(ahead, fine ? 0 : p.streak, p.rate, P);
-      if (!p.doubt || !P.day_to_day) return c;
+      // Back from a night off, ESPN still calls him day-to-day for a day. Before it, the tag means he may sit.
+      if (!p.doubt || !P.day_to_day || (off && p.streak)) return c;
       // Listed day-to-day: his next two games are closer to a coin toss, whoever he is (research/dates.py).
       const game = (this.d.nba[p.team] || []).filter((d) => d >= this.first && d < day).length;
       return game < P.day_to_day.length ? Math.min(c, P.day_to_day[game]) : c;

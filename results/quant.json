@@ -1,159 +1,159 @@
 {
  "deflated_sharpe": {
-  "1": 1.0,
-  "10": 0.9891,
-  "30": 0.9632,
-  "100": 0.9076,
-  "1000": 0.7228
+  "1": 0.9989,
+  "10": 0.9387,
+  "30": 0.8558,
+  "100": 0.7323,
+  "1000": 0.4679
  },
  "best_of_useless": {
-  "1": 0.0012,
-  "10": 0.0121,
-  "30": 0.0359,
-  "100": 0.1147,
-  "1000": 0.7043
+  "1": 0.0038,
+  "10": 0.0377,
+  "30": 0.1089,
+  "100": 0.3192,
+  "1000": 0.9786
  },
- "t": 4.03,
+ "t": 3.33,
  "rules": {
   "page": {
-   "mean": 0.0316,
-   "low": 0.0141,
-   "high": 0.0491,
-   "seasons_up": 9,
+   "mean": 0.0278,
+   "low": 0.0092,
+   "high": 0.0464,
+   "seasons_up": 8,
    "seasons": 11
   },
   "most_points": {
-   "mean": 0.0323,
-   "low": 0.0154,
-   "high": 0.0493,
-   "seasons_up": 10,
+   "mean": 0.0194,
+   "low": 0.0048,
+   "high": 0.0341,
+   "seasons_up": 9,
    "seasons": 11
   },
   "formula": {
-   "mean": 0.0301,
-   "low": 0.0174,
-   "high": 0.0427,
+   "mean": 0.0313,
+   "low": 0.0146,
+   "high": 0.048,
    "seasons_up": 10,
    "seasons": 11
   },
   "season_average": {
-   "mean": 0.0318,
-   "low": 0.0224,
-   "high": 0.0413,
+   "mean": 0.0354,
+   "low": 0.0213,
+   "high": 0.0495,
    "seasons_up": 10,
    "seasons": 11
   },
   "first_found": {
-   "mean": 0.0288,
-   "low": 0.0096,
-   "high": 0.0479,
-   "seasons_up": 9,
-   "seasons": 11
-  },
-  "last_found": {
-   "mean": 0.0149,
-   "low": 0.0085,
-   "high": 0.0213,
-   "seasons_up": 11,
-   "seasons": 11
-  },
-  "over_1": {
-   "mean": 0.0311,
-   "low": 0.0134,
-   "high": 0.0487,
-   "seasons_up": 9,
-   "seasons": 11
-  },
-  "over_2": {
-   "mean": 0.0285,
-   "low": 0.0115,
-   "high": 0.0456,
-   "seasons_up": 9,
-   "seasons": 11
-  },
-  "over_3": {
-   "mean": 0.023,
-   "low": 0.0065,
-   "high": 0.0395,
+   "mean": 0.0184,
+   "low": 0.003,
+   "high": 0.0338,
    "seasons_up": 8,
    "seasons": 11
   },
-  "over_5": {
-   "mean": 0.0149,
-   "low": 0.002,
-   "high": 0.0278,
+  "last_found": {
+   "mean": 0.0157,
+   "low": 0.0059,
+   "high": 0.0254,
+   "seasons_up": 10,
+   "seasons": 11
+  },
+  "over_1": {
+   "mean": 0.0268,
+   "low": 0.0088,
+   "high": 0.0447,
+   "seasons_up": 8,
+   "seasons": 11
+  },
+  "over_2": {
+   "mean": 0.026,
+   "low": 0.0086,
+   "high": 0.0434,
+   "seasons_up": 8,
+   "seasons": 11
+  },
+  "over_3": {
+   "mean": 0.025,
+   "low": 0.0093,
+   "high": 0.0407,
    "seasons_up": 9,
    "seasons": 11
   },
+  "over_5": {
+   "mean": 0.0157,
+   "low": 0.0026,
+   "high": 0.0287,
+   "seasons_up": 8,
+   "seasons": 11
+  },
   "formula_agrees": {
-   "mean": 0.0318,
-   "low": 0.0142,
-   "high": 0.0494,
+   "mean": 0.0288,
+   "low": 0.0101,
+   "high": 0.0475,
    "seasons_up": 9,
    "seasons": 11
   },
   "average_agrees": {
-   "mean": 0.0318,
-   "low": 0.0142,
-   "high": 0.0494,
-   "seasons_up": 10,
+   "mean": 0.0288,
+   "low": 0.0108,
+   "high": 0.0468,
+   "seasons_up": 8,
    "seasons": 11
   },
   "both_agree": {
-   "mean": 0.0316,
-   "low": 0.0141,
-   "high": 0.049,
+   "mean": 0.0303,
+   "low": 0.0122,
+   "high": 0.0484,
    "seasons_up": 10,
    "seasons": 11
   }
  },
  "overfitting": {
   "splits": 462,
-  "below_median": 0.656,
-  "gain_lost_on_unseen_seasons": 0.0079,
-  "chosen_rule_minus_page": -0.0034
+  "below_median": 0.035,
+  "gain_lost_on_unseen_seasons": 0.0045,
+  "chosen_rule_minus_page": 0.004
  },
  "meta": {
   "linear": {
    "title": {
-    "mean": 0.0301,
+    "mean": 0.0235,
     "better": {
-     "mean": -0.0015,
-     "low": -0.0124,
-     "high": 0.0094,
+     "mean": -0.0043,
+     "low": -0.0109,
+     "high": 0.0023,
      "seasons_up": 3,
      "seasons": 11
     }
    },
    "points": {
-    "mean": 97.7513,
+    "mean": 90.4818,
     "better": {
-     "mean": 10.8,
-     "low": -2.8,
-     "high": 24.3,
-     "seasons_up": 8,
+     "mean": 4.2,
+     "low": -14.4,
+     "high": 22.9,
+     "seasons_up": 7,
      "seasons": 11
     }
    }
   },
   "trees": {
    "title": {
-    "mean": 0.0275,
+    "mean": 0.0212,
     "better": {
-     "mean": -0.004,
-     "low": -0.0131,
-     "high": 0.005,
+     "mean": -0.0066,
+     "low": -0.0184,
+     "high": 0.0052,
      "seasons_up": 3,
      "seasons": 11
     }
    },
    "points": {
-    "mean": 86.4058,
+    "mean": 90.1765,
     "better": {
-     "mean": -0.6,
-     "low": -18.0,
-     "high": 16.9,
-     "seasons_up": 6,
+     "mean": 3.9,
+     "low": -8.8,
+     "high": 16.7,
+     "seasons_up": 4,
      "seasons": 11
     }
    }
