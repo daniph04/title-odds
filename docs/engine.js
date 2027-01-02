@@ -162,8 +162,10 @@
       const ahead = Math.max(0, day - this.first);
       // A regular who missed his last game or two and is not on ESPN's injury list: rested, not hurt.
       const fine = (off || (p.regular && p.listed === false)) && (p.streak === 1 || p.streak === 2);
-      const c = p.chance && !fine ? this.rested(p.chance[Math.min(p.chance.length - 1, Math.floor(ahead / 14))], p, day)       // learned, by fortnight
-        : playProbability(ahead, fine ? 0 : p.streak, p.rate, P);
+      // He gets the chance he would have without those missed games (research/nightoff.py).
+      const steps = fine ? p.well : p.chance, streak = fine ? 0 : p.streak;
+      const c = steps ? this.rested(steps[Math.min(steps.length - 1, Math.floor(ahead / 14))], p, day, streak)       // learned, by fortnight
+        : playProbability(ahead, streak, p.rate, P);
       // Back from a night off, ESPN still calls him day-to-day for a day. Before it, the tag means he may sit.
       if (!p.doubt || !P.day_to_day || (off && p.streak)) return c;
       // Listed day-to-day: his next two games are closer to a coin toss, whoever he is (research/dates.py).
@@ -176,7 +178,7 @@
     // teams rest their players and the others play more than it says. That one grows over the last ten weeks and
     // slides with the team's record, so one win or one loss never flips it. A regular who has missed just his
     // last game or two also plays more than it says. Same as rested() in title_odds/model.py.
-    rested(c, p, day) {
+    rested(c, p, day, streak = p.streak) {
       const r = this.d.params.rest;
       if (!r || this.d.nbaEnd == null || !(c > 0 && c < 1)) return c;       // a league from before this change
       let x = Math.log(c / (1 - c)) + r.every_game;
@@ -192,7 +194,7 @@
         const losing = 1 / (1 + Math.exp((share - r.losing) / r.losing_width));
         x += late * (r.late_losing * losing + r.late_other * (1 - losing));
       }
-      if (p.streak === 1 || p.streak === 2) x += r.missed * Math.min(1, Math.max(0, (p.rate - r.missed_from) / (r.missed_to - r.missed_from)));
+      if (streak === 1 || streak === 2) x += r.missed * Math.min(1, Math.max(0, (p.rate - r.missed_from) / (r.missed_to - r.missed_from)));
       return 1 / (1 + Math.exp(-x));
     }
 

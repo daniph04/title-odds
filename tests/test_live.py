@@ -7,7 +7,7 @@ import subprocess
 import unittest
 from pathlib import Path
 
-from title_odds import live
+from title_odds import learned, live
 from title_odds.league import DEFAULT_SCORING
 from title_odds.model import PARAMS, back_chance, late_shift, play_probability, points_per_game, rested
 
@@ -74,6 +74,14 @@ out.resting = [{ back: 18, streak: 0 }, { back: 18, streak: 1 }, { doubt: true, 
   return [16, 18, 20, 34].map((day) => [one.chance("6", day), two.chance("6", day)]);
 });
 out.carried = [X.convert(X.parsePaste(JSON.stringify(league)), { ...now, players: { ...now.players, 6: { ...now.players[6], resting: true } } }).players["6"].resting, a.D.players["6"].resting];
+// The learned chance, as it is and as if he had not missed his last game. Rested, hurt, and four games missed.
+const two = { chance: [.6, .7, .65], well: [.95, .9, .85] }, calm = { nbaEnd: 60, nbaRecord: { T1: [20, 24] }, secondNights: {} };
+out.well = [{ listed: false, streak: 1 }, { listed: true, streak: 1 }, { listed: true, streak: 1, resting: true, doubt: true }, { listed: false, streak: 4 }, { listed: false, streak: 0 }].map((change) => {
+  const x = X.convert(X.parsePaste(JSON.stringify(league)), { ...now, ...calm, players: { ...now.players, 8: { ...now.players[8], ...two } } });
+  const kept = x.players["8"].well; Object.assign(x.players["8"], change);
+  return [kept, [16, 30, 44, 58].map((day) => new Engine(x).chance("8", day))];
+});
+out.free = X.convert(X.parsePaste(JSON.stringify(league)), { ...now, players: { ...now.players, 999: { ...now.players[8], ...two, games: 20, name: "Free", slots: [1, 11], team: "T1" } } }).players["999"].well;
 // Out, and the date ESPN gives for his return is today.
 const due = X.convert(X.parsePaste(JSON.stringify(league)), { ...now, players: { ...now.players, 2: { ...now.players[2], back: 16 } } });
 out.due = new Engine(due).chance("2", 16);
@@ -235,6 +243,36 @@ class RealLeague(unittest.TestCase):
         self.assertEqual(before[0], [PARAMS["day_to_day"][0]] * 2)                    # he may still sit tonight
         self.assertTrue(all(rest == hurt for rest, hurt in long))                     # four missed games is no night off
         self.assertEqual(self.out["carried"], [True, None])
+
+    def test_one_night_off_costs_nothing_later(self):
+        # The learned chance without the missed game for the one who rested, with it for the one who is hurt.
+        chance, well, days = [.6, .7, .65], [.95, .9, .85], (16, 30, 44, 58)
+        p = {**self.now["players"]["8"], "chance": chance, "well": well, "team": "T1"}
+        when = {**self.now, "nbaEnd": 60, "nbaRecord": {**self.now["nbaRecord"], p["team"]: [20, 24]}, "secondNights": {}}
+        cases = [{"listed": False, "streak": 1}, {"listed": True, "streak": 1}, {"listed": True, "streak": 1, "resting": True, "doubt": True},
+                 {"listed": False, "streak": 4}, {"listed": False, "streak": 0}]
+        for change, (kept, rows) in zip(cases, self.out["well"]):
+            self.assertEqual(kept, well)
+            for d, c in zip(days, rows):                                              # the page and live.py agree
+                self.assertAlmostEqual(c, live.chance({**p, **change}, d, 16, when, self.now["nba"]["1"]), places=9)
+        rested_, hurt, listed, long, healthy = (rows for _, rows in self.out["well"])
+        for k, d in enumerate(days):
+            want = lambda steps, streak: rested(steps[min(2, k)], d, (), when["nbaRecord"][p["team"]], 60, streak=streak, rate=p["rate"])
+            self.assertAlmostEqual(rested_[k], want(well, 0), places=9)               # nothing is added for the missed game
+            self.assertAlmostEqual(hurt[k], want(chance, 1), places=9)
+            self.assertAlmostEqual(long[k], want(chance, 4), places=9)
+            self.assertAlmostEqual(healthy[k], want(chance, 0), places=9)
+        self.assertEqual(listed, rested_)                                             # listed for rest: the same
+        self.assertEqual(self.out["free"], well)                                      # free agents carry it too
+
+    def test_as_if_he_had_not_missed(self):
+        row = lambda streak: {"pid": str(streak), "x": [0, 0, 0, 0, 20, streak, .8, 30], "cut": 50, "days": [[50, 54], [66], []], "said": [.1, .1, .1]}
+        out = learned.unmissed([row(0), row(1), row(2), row(3)])
+        self.assertEqual([(r["pid"], r["x"][5], r["x"][6]) for r in out], [("1", 0, .8), ("2", 0, .8)])
+        self.assertAlmostEqual(out[0]["said"][0], (play_probability(0, 0, .8) + play_probability(4, 0, .8)) / 2)
+        self.assertAlmostEqual(out[0]["said"][1], play_probability(16, 0, .8))
+        self.assertTrue(math.isnan(out[0]["said"][2]))
+        self.assertEqual(row(1)["x"][5], 1)
 
     def test_due_back_today(self):
         p = {**self.now["players"]["2"], "back": 16}

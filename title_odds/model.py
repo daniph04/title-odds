@@ -120,7 +120,8 @@ def resting(player):
 
 def cleared(player):
     """He missed his team's last game or two, and it was rest: a regular who is not on ESPN's injury list, or
-    anybody ESPN lists as resting. He plays the next one like anybody healthy (research/dates.py)."""
+    anybody ESPN lists as resting. He plays the next one like anybody healthy (research/dates.py), and the ones
+    after it too: with the learned chance he would have without those missed games (research/nightoff.py)."""
     rest = resting(player) or bool(player.get("regular")) and player.get("listed") is False
     return rest and player.get("streak") in (1, 2)
 

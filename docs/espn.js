@@ -170,6 +170,7 @@
         slots: new Set(p.eligibleSlots.map(String)), mean: n ? value(n.mean) : 0, average: n ? value(n.average) : null,
         games: n ? n.games : 0, rate: n ? n.rate : 0, streak: n ? n.streak : 99 };
       if (n && n.chance) players[pid].chance = n.chance;
+      if (n && n.well) players[pid].well = n.well;
       if (n && n.back) players[pid].back = n.back;
       if (n && n.resting) players[pid].resting = true;
       if (n && n.mates) players[pid].mates = n.mates;
@@ -193,7 +194,7 @@
       players[pid] = { id: pid, name: n.name, pos: n.pos || "F", team: n.team,
         slots: new Set(n.slots.map(String)), mean: value(n.mean), average: value(n.average),
         games: n.games, rate: n.rate, streak: n.streak };
-      for (const key of ["chance", "back", "mates", "regular", "doubt", "listed", "resting"]) if (n[key] !== undefined) players[pid][key] = n[key];
+      for (const key of ["chance", "well", "back", "mates", "regular", "doubt", "listed", "resting"]) if (n[key] !== undefined) players[pid][key] = n[key];
       if (n.recent) players[pid].recent = value(n.recent);
       freeAgents.push(pid);
     }

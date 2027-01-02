@@ -1,0 +1,164 @@
+{
+ "seasons": [
+  "2021-22",
+  "2022-23",
+  "2023-24",
+  "2024-25",
+  "2025-26"
+ ],
+ "log_loss_gain": {
+  "healthy": {
+   "by_season": [
+    0.0056,
+    0.0122,
+    0.0077,
+    0.0134,
+    0.0069
+   ],
+   "seasons_better": 5,
+   "this_season": 0.0051
+  },
+  "missed": {
+   "by_season": [
+    0.0087,
+    0.0109,
+    0.0062,
+    0.003,
+    0.0109
+   ],
+   "seasons_better": 5,
+   "this_season": 0.0274
+  }
+ },
+ "five_seasons": {
+  "healthy": {
+   "first two weeks": {
+    "games": 84024,
+    "formula": 0.871,
+    "learned": 0.881,
+    "played": 0.876,
+    "log_loss_formula": 0.3707,
+    "log_loss_learned": 0.3727
+   },
+   "weeks 3 and 4": {
+    "games": 83712,
+    "formula": 0.822,
+    "learned": 0.829,
+    "played": 0.823,
+    "log_loss_formula": 0.4635,
+    "log_loss_learned": 0.46
+   },
+   "weeks 5 to 8": {
+    "games": 148875,
+    "formula": 0.77,
+    "learned": 0.784,
+    "played": 0.788,
+    "log_loss_formula": 0.514,
+    "log_loss_learned": 0.5053
+   },
+   "later": {
+    "games": 228249,
+    "formula": 0.71,
+    "learned": 0.724,
+    "played": 0.733,
+    "log_loss_formula": 0.5785,
+    "log_loss_learned": 0.5628
+   }
+  },
+  "missed": {
+   "first two weeks": {
+    "games": 9070,
+    "formula": 0.851,
+    "learned": 0.858,
+    "played": 0.601,
+    "log_loss_formula": 0.8727,
+    "log_loss_learned": 0.897
+   },
+   "weeks 3 and 4": {
+    "games": 9111,
+    "formula": 0.8,
+    "learned": 0.802,
+    "played": 0.676,
+    "log_loss_formula": 0.6669,
+    "log_loss_learned": 0.6651
+   },
+   "weeks 5 to 8": {
+    "games": 16150,
+    "formula": 0.744,
+    "learned": 0.755,
+    "played": 0.675,
+    "log_loss_formula": 0.6382,
+    "log_loss_learned": 0.6323
+   },
+   "later": {
+    "games": 24577,
+    "formula": 0.677,
+    "learned": 0.687,
+    "played": 0.678,
+    "log_loss_formula": 0.6245,
+    "log_loss_learned": 0.6126
+   }
+  }
+ },
+ "this_season": {
+  "healthy": {
+   "first two weeks": {
+    "games": 6251,
+    "formula": 0.884,
+    "learned": 0.884,
+    "played": 0.893,
+    "log_loss_formula": 0.3398,
+    "log_loss_learned": 0.3336
+   },
+   "weeks 3 and 4": {
+    "games": 4216,
+    "formula": 0.838,
+    "learned": 0.841,
+    "played": 0.841,
+    "log_loss_formula": 0.4399,
+    "log_loss_learned": 0.4344
+   },
+   "weeks 5 to 8": {
+    "games": 3083,
+    "formula": 0.8,
+    "learned": 0.811,
+    "played": 0.802,
+    "log_loss_formula": 0.4994,
+    "log_loss_learned": 0.4972
+   },
+   "later": {
+    "games": 0
+   }
+  },
+  "missed": {
+   "first two weeks": {
+    "games": 671,
+    "formula": 0.86,
+    "learned": 0.835,
+    "played": 0.593,
+    "log_loss_formula": 0.8989,
+    "log_loss_learned": 0.8548
+   },
+   "weeks 3 and 4": {
+    "games": 444,
+    "formula": 0.811,
+    "learned": 0.785,
+    "played": 0.709,
+    "log_loss_formula": 0.6346,
+    "log_loss_learned": 0.5966
+   },
+   "weeks 5 to 8": {
+    "games": 370,
+    "formula": 0.771,
+    "learned": 0.753,
+    "played": 0.822,
+    "log_loss_formula": 0.4774,
+    "log_loss_learned": 0.4626
+   },
+   "later": {
+    "games": 0
+   }
+  }
+ },
+ "ships": true
+}

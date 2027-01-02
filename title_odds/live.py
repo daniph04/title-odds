@@ -162,13 +162,15 @@ def chance(p, d, day, rest=None, days=()):
     if p.get("back") and not resting(p):
         g, r = p["games"], p["rate"]
         return back_chance(d - p["back"], min(1, g / max(g, g / r - p["streak"])) if g and r else .85, due=p["back"] <= day)
-    if p.get("chance") and not cleared(p):
-        c, team = p["chance"][min(len(p["chance"]) - 1, (d - day) // 14)], p.get("team")
+    fine = cleared(p)
+    steps = p.get("well") if fine else p.get("chance")
+    if steps:
+        c, team = steps[min(len(steps) - 1, (d - day) // 14)], p.get("team")
         if rest is not None and rest.get("nbaEnd") is not None:
             c = rested(c, d, (rest.get("secondNights") or {}).get(team, ()), (rest.get("nbaRecord") or {}).get(team), rest["nbaEnd"],
-                       streak=p["streak"], rate=p["rate"])
+                       streak=0 if fine else p["streak"], rate=p["rate"])
     else:
-        c = play_probability(d - day, 0 if cleared(p) else p["streak"], p["rate"])
+        c = play_probability(d - day, 0 if fine else p["streak"], p["rate"])
     # Back from a night off, ESPN still calls him day-to-day for a day. Before it, the tag means he may sit.
     return doubtful(c, sum(day <= x < d for x in days)) if p.get("doubt") and not (resting(p) and p["streak"]) else c
 
@@ -293,7 +295,8 @@ def build(year=None, date=None):
     f, players, weeks = Forecast(s, day), {}, fantasy_weeks(nba)
     sched, model = {abbrev[t]: d for t, d in nba.items()}, json.loads(learned.PATH.read_text())
     week = next((w for w, d in enumerate(weeks) if d[0] <= day <= d[-1]), len(weeks) - 1)
-    better = learned.forecast(learned.snapshot(s, day, week, raw, older, sched, weeks[-1][-1]), model)
+    snap = learned.snapshot(s, day, week, raw, older, sched, weeks[-1][-1])
+    better, well = learned.forecast(snap, model), learned.forecast(learned.unmissed(snap), model)
     for pid in sorted(set(raw) | set(prev), key=int):
         rows = [g for g in raw.get(pid, {}).get("games", []) if g[4] > 0 and s.day(g[0]) < day]
         old = [g for g in prev.get(pid, {}).get("games", []) if g[4] > 0]
@@ -318,6 +321,9 @@ def build(year=None, date=None):
             mu, chance = better[pid]
             k = min(1.3, max(.75, mu / f.mean(pid)))
             players[pid].update(mean=[round(k * x, 3) for x in projected], chance=[round(c, 3) for c in chance])
+        if pid in well:
+            # The same chance if he had not missed his last game or two, for when it turns out he only rested.
+            players[pid]["well"] = [round(c, 3) for c in well[pid][1]]
     hurt = data._get(INJURIES)
     for pid, d in returns(hurt, monday, day).items():
         if pid in players:

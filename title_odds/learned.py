@@ -63,7 +63,20 @@ def snapshot(s, cut, week, raw, older, sched=None, end=None, top=220):
             if cut <= d <= end and (d - cut) // 14 < BUCKETS:
                 days[(d - cut) // 14].append(d)
         said = [mean([play_probability(d - cut, streak, rate) for d in b]) for b in days]
-        out.append({"pid": pid, "rank": rank, "x": x, "avg": avg, "formula": x[1], "team": team, "days": days, "said": said})
+        out.append({"pid": pid, "rank": rank, "x": x, "avg": avg, "formula": x[1], "team": team, "cut": cut, "days": days, "said": said})
+    return out
+
+
+def unmissed(rows):
+    """The same rows for the players who missed their last game or two, as if they had not: for a night off
+    (research/nightoff.py). The games missed still count in the share he has played."""
+    out = []
+    for r in rows:
+        if r["x"][5] in (1, 2):
+            x, rate = [*r["x"]], r["x"][6]
+            x[5] = 0
+            # Each fortnight is asked with the formula's own answer for a healthy player.
+            out.append({**r, "x": x, "said": [mean([play_probability(d - r["cut"], 0, rate) for d in b]) for b in r["days"]]})
     return out
 
 
